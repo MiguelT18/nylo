@@ -53,7 +53,7 @@ Relaciona cada requisito del documento fuente con su documentación, módulo del
 | `supabase/` | Esquema, RLS, Edge Functions, webhook | [04-modelo-datos](04-modelo-de-datos.md), [05-procesos](05-procesos-de-negocio.md), [12-despliegue](12-despliegue-y-operacion.md) |
 | `docs/` | Documentación y ADRs | [README](README.md) |
 | `scripts/` | Automatización y utilidades | [12-despliegue](12-despliegue-y-operacion.md) |
-| `.github/workflows/` | CI (pendiente) | [11-pruebas](11-pruebas-y-validacion.md) |
+| `.github/workflows/` | CI | [11-pruebas](11-pruebas-y-validacion.md) |
 
 ## Decisiones de arquitectura
 
