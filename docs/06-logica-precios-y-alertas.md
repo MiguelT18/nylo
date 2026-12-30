@@ -39,7 +39,7 @@ FIN
 3. **Solo coma:**
    - Exactamente 2 dígitos después de la coma → decimal (`19,99` → `19.99`).
    - En cualquier otro caso → separador de miles, se elimina (`1,299` → `1299`).
-4. **Solo punto:** se interpreta como decimal estándar (`19.99` → `19.99`). Si hay varios puntos sin coma (p. ej. `1.299.000`), se toma el último como decimal y los anteriores como miles (extensión derivada; el pseudocódigo original no lo cubre).
+4. **Solo punto:** un único punto es siempre decimal (`19.99` → `19.99`, `1.299` → `1.299`), como en el pseudocódigo: `1.299` y `1299` son cifras distintas (DEC-016). Varios puntos sin coma no pueden ser decimales, así que son miles (`1.299.000` → `1299000`; extensión derivada).
 5. **Sin dígitos** o resultado no parseable → error `INVALID_PRICE`.
 6. **Precisión:** usar aritmética decimal (no coma flotante binaria) para comparar importes; como mínimo, comparar con dos decimales.
 
@@ -53,7 +53,8 @@ FIN
 | `19,99 €` | Europeo | `19.99` |
 | `19.99` | Decimal estándar | `19.99` |
 | `1,299 €` | Miles sin decimales | `1299` |
-| `1.299 €` | Miles europeo sin decimales (extensión) | `1299` |
+| `1.299 €` | Un solo punto: decimal (DEC-016) | `1.299` |
+| `1.299.000` | Varios puntos: miles (extensión) | `1299000` |
 | `1.299.000,00` | Europeo con millones | `1299000.00` |
 | `0,50` | Europeo | `0.50` |
 | `12` | Entero | `12` |
@@ -147,6 +148,8 @@ Checked: {recorded_at}
 
 ## Límites y decisiones
 
+- **Limitación de DEC-016:** en una tienda que escribe mil doscientos noventa y nueve como `1.299 €`, bajar a `999 €` se lee como subida (`1.299` → `999`) y `PRICE_DROP` no avisa. No afecta a Shopify por JSON ni a precios con decimales (`1.299,00 €`). La regla `ANY` sí avisa.
+- El separador decimal canónico es el punto.
 - Los precios pueden tener decimales variables por moneda; no se redondea el valor almacenado, solo en la presentación.
 - El símbolo de moneda **no** forma parte de la comparación numérica; el MVP asume que un monitor compara la misma tienda/moneda. Cambios de moneda no se detectan (mejora futura).
 - Si el selector captura un precio con texto adicional (`Desde 19,99 €`), `EliminarCaracteresNoNumericos` deja `19,99` y funciona; si captura varios precios concatenados (`19,9929,99`), el resultado es inválido y se registra error. El selector debe apuntar al precio principal.

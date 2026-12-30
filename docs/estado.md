@@ -19,7 +19,7 @@
 |---|---|
 | Documentación (`docs/01`–`13`, ADRs, trazabilidad, proceso) | Completa para el MVP |
 | Árbol de directorios (`extension/`, `dashboard/`, `packages/shared/`, `supabase/`, `scripts/`, `.github/`) | Creado con READMEs de módulo y `.gitkeep` |
-| Esquema SQL y RLS (`supabase/migrations/0001_init.sql`) | Se aplica en un Postgres temporal; tiene fallos de cuotas y permisos por corregir (T-000). Pendiente Supabase local (T-002) |
+| Esquema SQL y RLS (`supabase/migrations/0001` y `0002`) | Probado con PGlite en `npm test`; pendiente Supabase local (T-002) |
 | Diccionarios i18n `es`/`en` en extensión y panel | Creados (65 claves, paridad verificada) |
 | Script de verificación documental (`scripts/verify-docs.py`) | Creado y ejecutado |
 | Repositorio Git (`.git`, `main`, `dev`) | Publicado en `origin`; hooks en `.githooks/`, hook Stop en `.claude/settings.json` y CI en `.github/workflows/ci.yml` |
@@ -28,13 +28,13 @@
 
 ## Siguiente paso
 
-1. Corregir **T-000** según la revisión de [`docs/tablero.md`](tablero.md); los puntos 5 y 6 esperan una decisión de Miguel. Otra sesión revisa **T-001**.
+1. Otra sesión revisa **T-000** (corregida) y **T-001** en [`docs/tablero.md`](tablero.md).
 2. Después T-002 (Supabase local + migración probada con RLS) y T-003 (`packages/shared` con pruebas).
 
 ## Pendientes
 
 - Publicar `v0.1.0` cuando se apruebe T-001 y Miguel autorice pasar a `main`.
-- Probar la migración `0001_init.sql` contra Supabase local (T-002).
+- Probar las migraciones contra Supabase local (T-002).
 - Implementar y probar la lógica pura de dominio (T-003).
 - Implementar extensión, motor de revisión, alertas, panel y webhook MoR (T-004–T-008).
 - Validación con 10 tiendas Shopify y 5 no Shopify; envío a Chrome Web Store (T-009).
@@ -74,10 +74,10 @@ Los puertos `5180` y `5181` se eligieron para no chocar con otros proyectos Vite
 
 Para probar la extensión como extensión: `npm run build` y cargar `extension/dist` en Chrome, Brave u Opera. `npm run dev:extension` solo sirve el popup como vista previa web.
 
-Resultado de la última ejecución (2026-12-30): `npm install`, `npm test` (35 pruebas), `npm run lint`, `npm run typecheck` y `npm run build` pasan; ambos servidores de desarrollo responden `200` y renderizan el placeholder en Edge headless (360 px y 1280 px, claro y oscuro); `python scripts/verify-docs.py` pasa.
+Resultado de la última ejecución (2026-12-30): `npm install`, `npm test` (59 pruebas), `npm run lint`, `npm run typecheck` y `npm run build` pasan; ambos servidores de desarrollo responden `200` y renderizan el placeholder en Edge headless (360 px y 1280 px, claro y oscuro); `python scripts/verify-docs.py` pasa.
 
 ## Lo que no se pudo probar
 
-- Migración SQL contra PostgreSQL/Supabase real (no hay Supabase CLI/proyecto local levantado).
+- Migraciones en Supabase real y altas simultáneas con varias conexiones (T-002).
 - Carga de `extension/dist` como extensión desempaquetada en Chrome, Brave u Opera (solo se verificó el popup en vista previa web).
 - Flujos reales de producto (auth, monitores, alertas, panel y cobros).

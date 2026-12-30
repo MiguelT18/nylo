@@ -12,6 +12,7 @@ Cada monitor tiene una frecuencia de revisión (`interval_hours` de 1, 6 o 24 h)
 
 - Un único **cron horario** invoca la Edge Function `check-monitors`.
 - La función selecciona los monitores con `status = 'ACTIVE'` y `(NOW() - last_checked_at) >= interval_hours` (o `last_checked_at IS NULL`), ordenados por `last_checked_at` y limitados a `REVIEW_BATCH_SIZE`.
+- Incluye también los monitores en `ERROR` con `retry_at` cumplido (hasta 3 reintentos, DEC-017).
 - Procesa cada monitor de forma aislada: si la extracción falla, marca `ERROR` y continúa.
 - Tras una extracción exitosa: compara, inserta historial si hay cambio, evalúa la regla (`ANY` / `PRICE_DROP` / `STOCK`), dispara P3 si procede y actualiza `last_value` y `last_checked_at`.
 - La función se protege con `CRON_SECRET` para invocaciones programadas; la revisión manual usa el mismo pipeline para un único monitor con rate limit.

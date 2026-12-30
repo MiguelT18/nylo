@@ -30,6 +30,8 @@ erDiagram
         timestamptz last_checked_at
         int interval_hours
         monitor_status status
+        int failed_attempts
+        timestamptz retry_at
         timestamptz created_at
         timestamptz updated_at
     }
@@ -87,6 +89,8 @@ erDiagram
 | `last_checked_at` | `TIMESTAMPTZ` | `NULL` | Fecha/hora de la última revisión exitosa |
 | `interval_hours` | `INT` | `NOT NULL`, `CHECK (interval_hours IN (1,6,24))` | Frecuencia de revisión en horas |
 | `status` | `monitor_status` | `NOT NULL`, `DEFAULT 'ACTIVE'` | Estado: `ACTIVE`, `PAUSED` o `ERROR` |
+| `failed_attempts` | `INT` | `NOT NULL`, `DEFAULT 0` | Fallos seguidos de lectura; vuelve a 0 al salir de `ERROR` (campo de soporte, DEC-017) |
+| `retry_at` | `TIMESTAMPTZ` | `NULL` | Próximo reintento automático; `NULL` en `ERROR` significa que hace falta el usuario (campo de soporte, DEC-017) |
 | `created_at` | `TIMESTAMPTZ` | `NOT NULL`, `DEFAULT NOW()` | Alta del monitor (campo de soporte) |
 | `updated_at` | `TIMESTAMPTZ` | `NOT NULL`, `DEFAULT NOW()` | Última modificación (campo de soporte) |
 
@@ -115,26 +119,29 @@ erDiagram
 |---|---|---|
 | `monitors_user_id_status_idx` | `monitors(user_id, status)` | Listar monitores del usuario y contar activos para cuota |
 | `monitors_due_idx` | `monitors(status, last_checked_at)` | Motor de revisión: monitores `ACTIVE` vencidos |
+| `monitors_retry_idx` | `monitors(retry_at)` parcial | Motor de revisión: monitores en `ERROR` con reintento pendiente |
 | `history_monitor_recorded_idx` | `history(monitor_id, recorded_at DESC)` | Historial y gráficas del panel |
 | `history_recorded_at_idx` | `history(recorded_at)` | Retención/limpieza opcional |
 
 ## Reglas de integridad derivadas
 
-1. **Cuota por plan:** un trigger `BEFORE INSERT OR UPDATE` sobre `monitors` comprueba:
+1. **Cuota por plan:** un trigger `BEFORE INSERT OR UPDATE` sobre `monitors` comprueba la cuota solo al crear, activar o cambiar la frecuencia:
    - que `interval_hours` no sea menor que el mínimo del plan del usuario;
-   - que al activar un monitor (`status = 'ACTIVE'`) el número de monitores activos no supere el máximo del plan.
+   - que al activar un monitor (`status = 'ACTIVE'`) el número de monitores activos no supere el máximo del plan. Bloquea la fila del usuario para que dos altas simultáneas no superen el límite.
+
+   Al cambiar `plan_tier`, el trigger `users_apply_plan_limits` ajusta la frecuencia y pausa los sobrantes.
 2. **Aislamiento multi-tenant:** `user_id` es siempre el propietario; todas las consultas de usuario filtran por `auth.uid()` vía RLS.
-3. **Historial inmutable para el usuario:** el cliente puede leer su historial, pero solo el motor (service role) inserta registros.
+3. **Historial inmutable para el usuario:** el cliente puede leer su historial, pero solo insertan el motor (service role) y la RPC `create_monitor`, que guarda el monitor y su historial inicial en una transacción.
 4. **Borrado en cascada:** eliminar un usuario elimina sus monitores; eliminar un monitor elimina su historial.
-5. **Idempotencia de cobros:** `webhook_events.event_id` es PK; el webhook inserta el evento con `ON CONFLICT DO NOTHING` antes de modificar `plan_tier` y marca `processed_at`.
-6. **`plan_tier` no auto-editable:** el rol `authenticated` solo puede actualizar `email`, `telegram_chat_id` y `language` en su fila de `users`; `plan_tier` lo cambia el webhook con service role.
+5. **Idempotencia de cobros:** `webhook_events.event_id` es PK; la RPC `apply_subscription_event` registra el evento, cambia `plan_tier` y marca `processed_at` en una sola transacción.
+6. **Columnas que escribe el cliente:** en `users`, solo `language`; en `monitors`, solo `title`, `alert_rule`, `interval_hours` y `status`. `email` se sincroniza desde Auth, `telegram_chat_id` lo escribe el servidor tras verificar el código, `plan_tier` lo cambia el webhook y las lecturas (`last_value`, `last_checked_at`, `css_selector`, reintentos) las escribe el servidor.
 
 ## Políticas RLS
 
 | Tabla | SELECT | INSERT | UPDATE | DELETE |
 |---|---|---|---|---|
-| `users` | propia fila | solo trigger `handle_new_user` / service role | propia fila, columnas `email`, `telegram_chat_id`, `language` | solo service role (cascada de Auth) |
-| `monitors` | propios (`user_id = auth.uid()`) | propios (`WITH CHECK user_id = auth.uid()`) | propios | propios |
+| `users` | propia fila | solo trigger `handle_new_user` / service role | propia fila, solo `language` | solo service role (cascada de Auth) |
+| `monitors` | propios (`user_id = auth.uid()`) | solo RPC `create_monitor` | propios, columnas `title`, `alert_rule`, `interval_hours`, `status` | propios |
 | `history` | historial de monitores propios | solo service role | solo service role | solo service role (o cascada) |
 | `webhook_events` | solo service role | solo service role | solo service role | solo service role |
 
@@ -145,6 +152,7 @@ El motor de revisión y el webhook usan `SUPABASE_SERVICE_ROLE_KEY`, por lo que 
 El esquema completo, enums, índices, trigger de alta de usuario, trigger de cuotas y políticas RLS están en:
 
 - [`supabase/migrations/0001_init.sql`](../supabase/migrations/0001_init.sql)
+- [`supabase/migrations/0002_harden_quotas_and_permissions.sql`](../supabase/migrations/0002_harden_quotas_and_permissions.sql): cuotas, permisos, reintentos y RPC
 
 ## Extensiones previstas (fuera del MVP inicial)
 
@@ -161,9 +169,10 @@ El esquema completo, enums, índices, trigger de alta de usuario, trigger de cuo
 -- Monitores vencidos para el motor de revisión
 select *
 from public.monitors
-where status = 'ACTIVE'
-  and (last_checked_at is null
-       or now() - last_checked_at >= make_interval(hours => interval_hours))
+where (status = 'ACTIVE'
+       and (last_checked_at is null
+            or now() - last_checked_at >= make_interval(hours => interval_hours)))
+   or (status = 'ERROR' and retry_at <= now())
 order by last_checked_at nulls first;
 
 -- Conteo de monitores activos para cuota

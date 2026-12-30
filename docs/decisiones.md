@@ -19,6 +19,10 @@ Registro de decisiones del proyecto en formato `DEC-XXX`. Las decisiones derivad
 | DEC-013 | 2026-12-30 | Las alertas respetan el canal del plan: `FREE` solo email; `PRO`/`AGENCY` Telegram si hay `telegram_chat_id`, más email | Tabla de planes del PDF frente al pseudocódigo de P3 | **Decisión derivada** |
 | DEC-014 | 2026-12-30 | La vinculación de Telegram usa un código de un solo uso enviado al bot | El PDF no detalla el flujo, solo exige `telegram_chat_id` | **Supuesto / decisión derivada** |
 | DEC-015 | 2026-12-30 | Lint con oxlint en lugar de ESLint | El proyecto usa TypeScript 7 y `typescript-eslint` solo admite versiones anteriores a la 6.1; oxlint no depende del compilador | **Decisión derivada** |
+| DEC-016 | 2026-12-30 | Un único punto es siempre separador decimal: `1.299` y `1299` son cifras distintas. El separador canónico es el punto; varios puntos sin coma son miles | Miguel: son cifras diferentes y el separador lo expresa. Coincide con el pseudocódigo del PDF | **Aprobada** por Miguel; el separador canónico y el caso de varios puntos son **decisión derivada**. Limitación en [`06`](06-logica-precios-y-alertas.md#límites-y-decisiones) |
+| DEC-017 | 2026-12-30 | Los monitores en `ERROR` se reintentan solos 3 veces, una por hora, antes de avisar al usuario | Un fallo de red puntual no debe detener un monitor | Reintentos **aprobados** por Miguel; número y ritmo son **decisión derivada** |
+| DEC-018 | 2026-12-30 | El alta de monitores y los cambios de plan pasan por las RPC `create_monitor` y `apply_subscription_event` (sustituye a `claim_webhook_event` de DEC-005); el cliente solo escribe columnas concretas | Evita saltarse cuotas, correos ajenos y pagos sin efecto | **Decisión derivada** (revisión de T-000) |
+| DEC-019 | 2026-12-30 | Las migraciones se prueban con PGlite en `npm test` | Es Postgres real sin Docker y corre en CI; no sustituye la prueba en Supabase local (T-002) | **Decisión derivada** |
 
 ## Cómo añadir una decisión
 

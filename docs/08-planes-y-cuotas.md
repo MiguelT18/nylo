@@ -54,7 +54,7 @@ Estas constantes deben existir en un único módulo (`packages/shared/src/plans/
    - `es`: «Has alcanzado el límite de tu plan. Actualiza a Pro.»
    - `en`: «You've reached your plan limit. Upgrade to Pro.»
 2. **API / Edge Function:** valida plan, conteo y frecuencia antes de insertar o actualizar; devuelve códigos de error tipados (`PLAN_LIMIT_REACHED`, `PLAN_INTERVAL_NOT_ALLOWED`).
-3. **PostgreSQL (trigger `enforce_monitor_plan_limits`):** última barrera; rechaza inserciones/actualizaciones que violen el máximo de monitores activos o el intervalo mínimo. Impide que un cliente manipulado evite la cuota.
+3. **PostgreSQL (trigger `enforce_monitor_plan_limits`):** última barrera; rechaza crear, activar o cambiar la frecuencia si viola el máximo de monitores activos o el intervalo mínimo. No interviene al guardar lecturas, marcar `ERROR` o pausar. Impide que un cliente manipulado evite la cuota.
 4. **Motor de revisión:** solo procesa monitores cuyo `interval_hours` cumple; no hay ruta alternativa que revise más rápido.
 
 ### Mensaje de límite
@@ -79,12 +79,12 @@ Se recomienda adaptar el nombre del siguiente plan (`Pro` o `Agencia`) cuando el
 
 ### Política de downgrade (decisión derivada)
 
-El PDF no define qué ocurre con los monitores sobrantes al bajar de plan. Propuesta para el MVP:
+El PDF no define qué ocurre con los monitores sobrantes al bajar de plan. Propuesta para el MVP (los puntos 1 a 4 los aplica el trigger `users_apply_plan_limits`):
 
 1. No se elimina ningún monitor ni historial.
-2. Los monitores que excedan el nuevo límite pasan a `PAUSED` automáticamente (los más antiguos primero o los seleccionados por el usuario mediante la UI de gestión).
+2. Los monitores que excedan el nuevo límite pasan a `PAUSED` automáticamente (los más antiguos primero); después el usuario puede elegir otros desde la UI de gestión.
 3. El usuario puede reactivar hasta el máximo de su nuevo plan; el trigger/API bloquea el resto.
-4. La frecuencia de los monitores que queden activos se ajusta a la mínima permitida por el nuevo plan si era más agresiva (o se pausan hasta que el usuario elija).
+4. La frecuencia de los monitores que queden activos se ajusta a la mínima permitida por el nuevo plan si era más agresiva.
 5. Se muestra aviso en la UI y se envía un email informativo.
 
 ### Upgrade

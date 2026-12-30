@@ -133,7 +133,7 @@ Lógica pura y sin dependencias del navegador, reutilizada por extensión, panel
 |---|---|
 | **Auth** | Google OAuth + Magic Link; emite JWT con `sub` = `auth.users.id` |
 | **PostgreSQL** | Tablas `users`, `monitors`, `history`, `webhook_events`; enums; índices |
-| **RLS** | Cada usuario solo lee/escribe sus filas; el motor usa `service_role` |
+| **RLS** | Cada usuario solo accede a sus filas y solo escribe las columnas permitidas; el motor usa `service_role` |
 | **Trigger `handle_new_user`** | Crea la fila `public.users` al registrarse en Auth |
 | **`check-monitors`** | Cron horario; selecciona monitores vencidos, extrae valor, compara, inserta historial y llama a alertas |
 | **`mor-webhook`** | Verifica firma del MoR, registra `event_id` de forma idempotente y actualiza `plan_tier` |
@@ -180,15 +180,13 @@ sequenceDiagram
         P->>S: GET URL (o /products/[handle].json)
         alt JSON Shopify válido (HTTP 200)
             S-->>P: product {title, variants}
-            P->>DB: INSERT monitor (is_shopify=true, status=ACTIVE, last_checked_at=NOW)
-            P->>DB: INSERT history (valor inicial)
+            P->>DB: RPC create_monitor (is_shopify=true): monitor + historial inicial
             P-->>U: Confirmación visual
         else No Shopify o sin JSON
             P->>CS: Activar selector visual
             U->>CS: Clic en elemento
             CS-->>P: css_selector único + valor visible
-            P->>DB: INSERT monitor (is_shopify=false, css_selector, status=ACTIVE)
-            P->>DB: INSERT history (valor inicial)
+            P->>DB: RPC create_monitor (css_selector): monitor + historial inicial
             P-->>U: Confirmación visual
         end
     end
@@ -204,7 +202,7 @@ sequenceDiagram
     participant Shared as packages/shared
     participant Alert as Telegram / Resend
 
-    Cron->>DB: SELECT monitores ACTIVE con (NOW - last_checked_at) >= interval_hours
+    Cron->>DB: SELECT monitores ACTIVE vencidos y ERROR con retry_at cumplido
     loop Cada monitor
         alt is_shopify
             Cron->>Store: GET URL + ".json"
@@ -212,7 +210,7 @@ sequenceDiagram
             Cron->>Store: GET HTML y aplicar css_selector
         end
         alt Extracción falla
-            Cron->>DB: UPDATE status = 'ERROR'
+            Cron->>DB: UPDATE status = 'ERROR', failed_attempts, retry_at
         else Extracción correcta
             Cron->>Shared: Normalizar precio / evaluar regla
             alt Valor nuevo != last_value

@@ -23,6 +23,7 @@ monitor.is_shopify == true:
       notificar al usuario con acción "Volver a seleccionar elemento"
 ```
 
+- El aviso se envía al agotar los 3 reintentos automáticos (DEC-017); mientras tanto, el estado `ERROR` ya se ve en la interfaz.
 - Notificación al usuario: email/aviso en la UI indicando que el monitor no pudo leerse y que puede revisar el selector o la URL.
 - No se inserta historial con valores vacíos ni se modifica `last_value`.
 - `last_checked_at` conserva la última revisión **exitosa** (RNF-02).
@@ -38,7 +39,7 @@ monitor.is_shopify == true:
 ### Desarrollo del caso 3 — Webhooks duplicados del MoR
 
 - El webhook calcula/extrae un `event_id` estable (ID del proveedor o hash del payload + tipo).
-- En la misma transacción/RPC:
+- En la misma transacción (RPC `apply_subscription_event`):
   1. `INSERT INTO webhook_events(event_id, provider, event_type) VALUES (...) ON CONFLICT (event_id) DO NOTHING RETURNING event_id`.
   2. Si no hay fila devuelta → el evento ya fue procesado; responder `200` sin cambiar `plan_tier`.
   3. Si hay fila → actualizar `users.plan_tier`, marcar `processed_at = NOW()` y confirmar.
@@ -49,8 +50,8 @@ monitor.is_shopify == true:
 
 | # | Escenario | Acción propuesta |
 |---|---|---|
-| D1 | Timeout de red al leer la tienda | Timeout `FETCH_TIMEOUT_MS` (15 s); contar como fallo de extracción → `ERROR` tras el intento; reintento acotado en la siguiente ejecución |
-| D2 | Tienda devuelve 429/5xx | No modificar `last_value`; reintentar con backoff en ejecuciones posteriores; no alertar como cambio |
+| D1 | Timeout de red al leer la tienda | Timeout `FETCH_TIMEOUT_MS` (15 s); contar como fallo de extracción → `ERROR` con hasta 3 reintentos, uno por hora (DEC-017) |
+| D2 | Tienda devuelve 429/5xx | No modificar `last_value`; mismos reintentos que D1; no alertar como cambio |
 | D3 | Producto eliminado (404) | `status = 'ERROR'`; avisar al usuario; conservar historial |
 | D4 | URL con variantes/query (`?variant=123`) | Normalizar en la creación; conservar el `variant_id` si es la variante principal; para Shopify usar el path del producto |
 | D5 | Precio no parseable (`gratis`, `Consultar`) | `ANY` puede alertar por cambio de texto; `PRICE_DROP` no alerta y registra error de evaluación |

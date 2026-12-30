@@ -8,7 +8,8 @@ Contiene todo lo que se despliega en Supabase: migraciones SQL, políticas RLS, 
 supabase/
 ├── README.md
 ├── migrations/
-│   └── 0001_init.sql             # enums, tablas, índices, triggers, RLS
+│   ├── 0001_init.sql             # enums, tablas, índices, triggers, RLS
+│   └── 0002_harden_quotas_and_permissions.sql  # cuotas, permisos, reintentos, RPC
 ├── functions/
 │   ├── README.md
 │   ├── check-monitors/           # cron horario: P2 + P3
@@ -29,7 +30,8 @@ supabase/
   - `monitors_enforce_plan_limits` → aplica máximo de monitores activos y frecuencia mínima por plan.
   - `users_set_updated_at`, `monitors_set_updated_at`.
 - RLS activa en todas las tablas; el cliente autenticado solo accede a lo propio.
-- `webhook_events` solo accesible por `service_role`; RPC `claim_webhook_event` para idempotencia.
+- `webhook_events` solo accesible por `service_role`; la RPC `apply_subscription_event` aplica cada evento una vez.
+- `0002` valida cuotas solo al crear, activar o cambiar la frecuencia, añade reintentos y crea la RPC `create_monitor`, única vía de alta.
 
 Ver el diccionario completo en [Modelo de datos](../docs/04-modelo-de-datos.md).
 
@@ -75,5 +77,5 @@ Configurar con `supabase secrets set`:
 
 ## Pruebas
 
-- `supabase/tests/`: RLS (usuario A no ve datos de B), cuotas, trigger de alta, idempotencia de `claim_webhook_event`, procesos P1/P2/P3 con tiendas simuladas.
+- `supabase/tests/`: RLS (usuario A no ve datos de B), cuotas, trigger de alta, reintentos e idempotencia de eventos con Vitest y PGlite (`npm test`). Pendiente: procesos P1/P2/P3 con tiendas simuladas.
 - Ver [Pruebas y validación](../docs/11-pruebas-y-validacion.md).

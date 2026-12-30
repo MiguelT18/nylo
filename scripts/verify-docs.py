@@ -81,12 +81,12 @@ def check_content_patterns():
 
 
 def check_sql_migration():
-    path = os.path.join(ROOT, "supabase", "migrations", "0001_init.sql")
-    if not os.path.exists(path):
-        errors.append("missing supabase/migrations/0001_init.sql")
-        return
-    with open(path, encoding="utf-8") as handle:
-        sql = handle.read().lower()
+    folder = os.path.join(ROOT, "supabase", "migrations")
+    sql = ""
+    for name in sorted(os.listdir(folder)):
+        if name.endswith(".sql"):
+            with open(os.path.join(folder, name), encoding="utf-8") as handle:
+                sql += handle.read().lower()
     required = [
         "create table public.users",
         "create table public.monitors",
@@ -95,7 +95,8 @@ def check_sql_migration():
         "enable row level security",
         "handle_new_user",
         "enforce_monitor_plan_limits",
-        "claim_webhook_event",
+        "create_monitor",
+        "apply_subscription_event",
     ]
     for token in required:
         if token not in sql:

@@ -8,9 +8,9 @@ Funciones serverless de Supabase (Deno/TypeScript). Se despliegan con `supabase 
 
 - **Disparo:** cron horario protegido con cabecera `x-cron-secret: <CRON_SECRET>`; también admite revisión manual de un monitor (desde la extensión/panel, autenticada con JWT de usuario).
 - **Lógica:**
-  1. Seleccionar monitores `ACTIVE` vencidos (`NOW() - last_checked_at >= interval_hours` o `last_checked_at IS NULL`), ordenados por `last_checked_at`, límite `REVIEW_BATCH_SIZE`.
+  1. Seleccionar monitores `ACTIVE` vencidos (`NOW() - last_checked_at >= interval_hours` o `last_checked_at IS NULL`) y monitores en `ERROR` con `retry_at <= NOW()`, ordenados por `last_checked_at`, límite `REVIEW_BATCH_SIZE`.
   2. Por monitor: `is_shopify` → `GET url + ".json"`; si no → `GET` HTML + `css_selector`.
-  3. Fallo de extracción → `status = 'ERROR'`, conservar `last_value`, notificar según caso borde 1/2, continuar.
+  3. Fallo de extracción → `status = 'ERROR'`, conservar `last_value`, sumar `failed_attempts` y programar `retry_at` (+1 h). Al cuarto fallo, `retry_at = NULL` y se avisa al usuario. Continuar.
   4. Éxito y cambio → insertar `history`, evaluar regla (`ANY`/`PRICE_DROP`/`STOCK`), disparar P3, actualizar `last_value`; siempre actualizar `last_checked_at` y `status = 'ACTIVE'`.
 - **Lotes y concurrencia:** evitar solapamientos por monitor (`FOR UPDATE SKIP LOCKED` o bloqueo lógico); timeout por fetch (`FETCH_TIMEOUT_MS`).
 - **Rate limit manual:** 1 revisión por monitor cada 60 s.
@@ -19,10 +19,9 @@ Funciones serverless de Supabase (Deno/TypeScript). Se despliegan con `supabase 
 
 1. Verificar firma con `MOR_WEBHOOK_SECRET`.
 2. Extraer/derivar `event_id`.
-3. Llamar a `claim_webhook_event(event_id, provider, event_type)`; si devuelve `false`, responder `200` sin efectos.
-4. Mapear producto/precio del MoR a `PRO` o `AGENCY` (o `FREE` en cancelación/expiración); identificar usuario por `user_id` en metadatos o por `email`.
-5. Actualizar `public.users.plan_tier` y marcar `processed_at`.
-6. Responder `200`; eventos sin usuario se registran y se alerta en logs.
+3. Mapear producto/precio del MoR a `PRO` o `AGENCY` (o `FREE` en cancelación/expiración); identificar usuario por `user_id` en metadatos o por `email`.
+4. Llamar a `apply_subscription_event(...)`, que registra el evento, cambia `plan_tier` y marca `processed_at` en una transacción.
+5. Responder `200` a `APPLIED` y `DUPLICATE`; también a `USER_NOT_FOUND` y `UNKNOWN_PLAN`, con alerta en logs. Si la llamada falla, responder `5xx` para que el MoR reintente.
 
 ## `_shared/`
 

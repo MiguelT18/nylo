@@ -21,6 +21,7 @@
     "prepare": "git config core.hooksPath .githooks || exit 0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "@types/node": "^24.19.5",
     "oxlint": "^1.100.0",
     "typescript": "^7.0.2",

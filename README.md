@@ -126,7 +126,8 @@ nylo/
 ├── supabase/
 │   ├── README.md
 │   ├── migrations/
-│   │   └── 0001_init.sql           # Esquema, enums, índices, trigger y RLS
+│   │   ├── 0001_init.sql           # Esquema, enums, índices, trigger y RLS
+│   │   └── 0002_harden_quotas_and_permissions.sql
 │   ├── functions/
 │   │   ├── README.md
 │   │   ├── check-monitors/         # Motor de revisión P2 (cron horario)

@@ -5,5 +5,5 @@
     "types": ["node"],
     "allowImportingTsExtensions": true
   },
-  "include": [".", "../vitest.config.ts"]
+  "include": [".", "../supabase/tests", "../vitest.config.ts"]
 }

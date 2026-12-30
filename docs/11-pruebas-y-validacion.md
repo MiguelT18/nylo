@@ -14,6 +14,7 @@
 |---|---|---|---|
 | Unitarias | Normalización de precios, reglas de alerta, límites de plan, detección de URL Shopify, formateo de mensajes | `packages/shared/tests/` | Vitest |
 | Unitarias UI | Componentes, diccionarios i18n, paridad de claves | `extension/tests/`, `dashboard/tests/` | Vitest + Testing Library |
+| Esquema, cuotas y permisos | Migraciones, triggers, RLS, RPC e idempotencia | `supabase/tests/` | Vitest + PGlite (`npm test`, sin Docker) |
 | Integración backend | P1 (alta), P2 (revisión), P3 (alertas), trigger de cuotas, RLS, webhook idempotente | `supabase/tests/` | Deno test + Supabase local/emulador |
 | E2E extensión | Instalación MV3, login, selector visual, alta, revisión manual, alertas | `extension/tests/e2e/` (propuesto) | Playwright con Chrome/Brave/Opera |
 | Validación manual real | 10 tiendas Shopify + 5 no Shopify | Checklist de abajo | Navegador real + extensión cargada |
@@ -32,6 +33,8 @@
 | T-PRICE-08 | `0,50` | `0.50` |
 | T-PRICE-09 | `12` | `12` |
 | T-PRICE-10 | `gratis` / texto vacío | error `INVALID_PRICE` |
+| T-PRICE-11 | `1.299 €` | `1.299` (distinto de `1299`, DEC-016) |
+| T-PRICE-12 | `1.299.000` | `1299000` |
 
 ## Casos de prueba — reglas de alerta
 
@@ -67,7 +70,9 @@ Ver la matriz completa en [Planes y cuotas](08-planes-y-cuotas.md#pruebas-de-cuo
 | T-P1-03 | Usuario cancela selector (`Esc`) | No se crea monitor ni historial |
 | T-P2-01 | Monitor `ACTIVE` con intervalo vencido, sin cambio | Solo actualiza `last_checked_at` |
 | T-P2-02 | Cambio de valor | Inserta `history`, evalúa regla, actualiza `last_value` y `last_checked_at` |
-| T-P2-03 | Extracción falla | `status=ERROR`; no se toca `last_value`; se conserva `last_checked_at`; se notifica |
+| T-P2-03 | Extracción falla | `status=ERROR`; no se toca `last_value`; se conserva `last_checked_at`; se programa un reintento |
+| T-P2-06 | Monitor en `ERROR` con `retry_at` cumplido | Se reintenta; si lee bien vuelve a `ACTIVE` con `failed_attempts = 0` |
+| T-P2-07 | Cuarto fallo seguido | `retry_at = NULL`, un solo aviso y sin más reintentos |
 | T-P2-04 | Monitor `PAUSED` | No se selecciona por el cron |
 | T-P2-05 | Monitor con intervalo 6 h revisado hace 3 h | No se selecciona |
 | T-P3-01 | Regla cumple y Telegram vinculado (Pro) | Envía Telegram y email |
@@ -75,7 +80,7 @@ Ver la matriz completa en [Planes y cuotas](08-planes-y-cuotas.md#pruebas-de-cuo
 | T-P3-03 | Regla cumple, sin Telegram | Solo email |
 | T-P3-04 | Fallo de Telegram o Resend | Historial y `last_value` permanecen; se registra error |
 | T-EDGE-01 | Shopify `.json` devuelve 403, hay `css_selector` | Fallback HTML exitoso; sin estado `ERROR` |
-| T-EDGE-02 | Shopify `.json` falla y fallback falla | `ERROR` + aviso + `last_value` conservado |
+| T-EDGE-02 | Shopify `.json` falla y fallback falla | `ERROR` + `last_value` conservado; aviso al agotar los reintentos |
 | T-EDGE-03 | Selector ya no existe | `ERROR`, botón «Volver a seleccionar elemento» |
 | T-EDGE-04 | Same webhook reenviado 2 veces | `plan_tier` cambia una sola vez |
 | T-EDGE-05 | Firma de webhook inválida | Rechazado, sin cambio de plan |
@@ -87,9 +92,10 @@ Ver la matriz completa en [Planes y cuotas](08-planes-y-cuotas.md#pruebas-de-cuo
 | ID | Escenario | Resultado esperado |
 |---|---|---|
 | T-RLS-01 | Usuario A intenta leer monitores de B | 0 filas / denegado |
-| T-RLS-02 | Usuario A intenta insertar monitor con `user_id=B` | Rechazado por `WITH CHECK` |
+| T-RLS-02 | Usuario A intenta insertar monitor con `user_id=B` | Denegado: el alta solo pasa por `create_monitor`, que usa el usuario de la sesión |
 | T-RLS-03 | Usuario A intenta actualizar `users.plan_tier` | Denegado (columna sin permiso) |
 | T-RLS-04 | Usuario A inserta `history` directamente | Denegado (solo service role) |
+| T-RLS-07 | Usuario A intenta cambiar `email`, `telegram_chat_id`, `last_checked_at` o `last_value` | Denegado (columna sin permiso) |
 | T-RLS-05 | Usuario A intenta leer `webhook_events` | Denegado |
 | T-RLS-06 | Consulta con `service_role` del motor | Acceso permitido; RLS omitido |
 | T-AUTH-01 | Magic Link caducado o reutilizado | Rechazado; se puede solicitar otro |

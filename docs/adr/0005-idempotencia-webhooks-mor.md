@@ -18,7 +18,7 @@ Los proveedores MoR reintentan la entrega de webhooks ante timeouts o errores. P
    - `processed_at TIMESTAMPTZ NULL`.
 2. El endpoint `mor-webhook`:
    - verifica la **firma** con `MOR_WEBHOOK_SECRET`;
-   - ejecuta en una transacción/RPC: intenta insertar `event_id` (`ON CONFLICT DO NOTHING`);
+   - ejecuta en una transacción (RPC `apply_subscription_event`): intenta insertar `event_id` (`ON CONFLICT DO NOTHING`);
    - si ya existe, responde `200` sin efectos;
    - si es nuevo, mapea el evento a `plan_tier`, actualiza `users.plan_tier` y marca `processed_at`;
    - si la transacción falla, no deja el evento como procesado y el reintento puede aplicarlo.
