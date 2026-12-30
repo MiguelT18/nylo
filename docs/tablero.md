@@ -12,6 +12,8 @@
 
 | ID | Tarea | RF/RNF | Dependencias |
 |---|---|---|---|
+| T-000 | Documentación técnica, árbol y migración inicial: aplicar el cambio de la segunda revisión (abajo) | RF-05, RF-06, RNF-02 | — |
+| T-001 | Infraestructura del repositorio: aplicar los cambios de la revisión (abajo) | RNF-01, RNF-04 | — |
 | T-002 | Supabase local: `supabase init`, `supabase start`, aplicar `0001_init.sql`, y `0002_harden_quotas_and_permissions.sql`, repetir las pruebas en Supabase real y comprobar dos altas simultáneas al límite de cuota | RF-01, RF-06 | T-001 |
 | T-003 | Dominio compartido: `packages/shared` con normalización de precios, reglas de alerta, límites de plan, Shopify y pruebas T-PRICE/T-ALERT | RF-02, RF-05, RF-06 | T-001 |
 | T-004 | Extensión base: popup React + TS, cliente Supabase, Google OAuth y Magic Link | RF-01, RNF-01, RNF-03 | T-001, T-002 |
@@ -22,11 +24,33 @@
 | T-009 | Pruebas con 10 tiendas Shopify + 5 no Shopify, capturas, política de privacidad y envío a Chrome Web Store | RNF-01, RF-02, RF-03 | T-005, T-006, T-007 |
 | T-010 | Contenido y lanzamiento: clip de 15 s, demo de 20 s, videos Días 12–14, página de instalación | Meta de validación | T-006, T-009 |
 
+### Cambios pedidos en T-000
+
+- **Revisión:** 2026-12-30, sesión Claude Code distinta de las que implementaron y corrigieron. **Segunda devolución:** a la tercera, la tarea se bloquea.
+- **Correcto:** en un clon limpio pasan lint, tipos, 59 pruebas y build; `verify-docs.py` pasa; el SQL y los documentos recogen las ocho correcciones.
+
+1. **La CI de `dev` está en rojo (commit `3d8dbfa`).** La prueba «al bajar de plan ajusta la frecuencia, pausa los más antiguos…» de `supabase/tests/migrations.test.ts` es inestable: espera que se pausen las dos primeras altas, pero PGlite guarda `created_at` en milisegundos y, si dos coinciden, decide el `id` aleatorio. Fijar en la prueba un `created_at` distinto para cada monitor y comprobar que la CI pasa.
+
+Nota para T-006 (no bloquea): al recuperar un monitor en `ERROR` con el cupo lleno, la base responde `PLAN_LIMIT_REACHED`; el motor debe guardar la lectura con `status = 'PAUSED'`, como dice [`05`](05-procesos-de-negocio.md#p2--evaluación-periódica-y-disparo-de-alertas-cron). Añadir la prueba.
+
+### Cambios pedidos en T-001
+
+- **Revisión:** 2026-12-30, sesión Claude Code distinta de la que implementó. Primera devolución.
+- **Correcto:** en un clon limpio pasan `npm ci`, lint, tipos, pruebas y build; los tres hooks bloquean lo que deben; panel y popup renderizan sin desbordes a 320 y 1280 px en claro y oscuro; `extension/dist` carga como extensión en Edge.
+
+1. **El título pisa el lema en el panel de escritorio.** A 1280 px, la cola de la «y» de «Nylo» se monta sobre «precios» (`.wordmark` y `.masthead` en `dashboard/src/styles.css`). Separarlos y revisarlo renderizado.
+2. **Los hooks no hacen nada en Node 24.0 y 24.1.** Los scripts dependen de `import.meta.main`, que llega en Node 24.2, y `package.json` admite `>=24`: un commit no válido pasaría sin aviso. Exigir `>=24.2` en `engines` y en el `README.md`.
+3. **«Siguientes pasos» del `README.md`** solo menciona `0001_init.sql`; enlazar al tablero en vez de repetir la lista.
+
 ## En curso
 
 Ninguna tarea actualmente en curso.
 
 ## En revisión
+
+Ninguna tarea en revisión.
+
+## Historial de entregas devueltas
 
 ### T-000 — Documentación técnica, árbol y migración inicial
 
@@ -45,7 +69,7 @@ Ninguna tarea actualmente en curso.
 - **Comandos para comprobarlo:** `npm test` y `python scripts/verify-docs.py`.
 - **Resultados obtenidos (2026-12-30):** 59 pruebas pasan, 24 de ellas sobre las migraciones en PGlite.
 - **Sin probar:** el punto 4 con dos conexiones a la vez (PGlite solo admite una) y las migraciones en Supabase real; quedan en T-002.
-- **Revisor:** pendiente (ni la sesión opencode ni esta).
+- **Revisor:** devuelta el 2026-12-30 (segunda vez).
 
 ### T-001 — Infraestructura del repositorio
 
@@ -69,7 +93,7 @@ Ninguna tarea actualmente en curso.
   ```
 
 - **Resultados obtenidos (2026-12-30):** todo pasa en local (35 pruebas). Cada hook se probó con un caso válido y otro que debe bloquear.
-- **Revisor:** pendiente (otra sesión).
+- **Revisor:** devuelta el 2026-12-30 (primera vez).
 
 ## Bloqueado
 

@@ -4,7 +4,7 @@
 
 ## Fase actual
 
-**Fundaciones documentales completadas; infraestructura del repositorio lista, pendiente de revisión.** El repositorio contiene la documentación técnica derivada del PDF fuente, el árbol de directorios del MVP, la migración inicial de Supabase, los diccionarios i18n base y la ficha de verificación documental. `main` y `dev` están publicadas en `origin` (`git@github.com:MiguelT18/nylo.git`), con hooks y CI. Existe `package.json` raíz con workspaces y un scaffold Vite + React + TypeScript del panel y del popup de la extensión; hay lint, pruebas y versión `0.1.0` (sin publicar ni etiquetar). Aún no hay funcionalidades de producto.
+**Fundaciones documentales completadas; T-000 y T-001 devueltas en revisión; la CI de `dev` falló en `3d8dbfa` por una prueba inestable.** El repositorio contiene la documentación técnica derivada del PDF fuente, el árbol de directorios del MVP, la migración inicial de Supabase, los diccionarios i18n base y la ficha de verificación documental. `main` y `dev` están publicadas en `origin` (`git@github.com:MiguelT18/nylo.git`), con hooks y CI. Existe `package.json` raíz con workspaces y un scaffold Vite + React + TypeScript del panel y del popup de la extensión; hay lint, pruebas y versión `0.1.0` (sin publicar ni etiquetar). Aún no hay funcionalidades de producto.
 
 ## Fuente de verdad
 
@@ -28,7 +28,7 @@
 
 ## Siguiente paso
 
-1. Otra sesión revisa **T-000** (corregida) y **T-001** en [`docs/tablero.md`](tablero.md).
+1. Aplicar los cambios pedidos en **T-000** y **T-001** ([`docs/tablero.md`](tablero.md)) y que otra sesión los revise.
 2. Después T-002 (Supabase local + migración probada con RLS) y T-003 (`packages/shared` con pruebas).
 
 ## Pendientes
@@ -79,5 +79,5 @@ Resultado de la última ejecución (2026-12-30): `npm install`, `npm test` (59 p
 ## Lo que no se pudo probar
 
 - Migraciones en Supabase real y altas simultáneas con varias conexiones (T-002).
-- Carga de `extension/dist` como extensión desempaquetada en Chrome, Brave u Opera (solo se verificó el popup en vista previa web).
+- Carga de `extension/dist` en Chrome, Brave u Opera (en la revisión cargó en Edge headless).
 - Flujos reales de producto (auth, monitores, alertas, panel y cobros).
