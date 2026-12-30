@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
 import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { PLAN_LIMITS } from '../../packages/shared/src/index.ts';
 
 const A = '00000000-0000-0000-0000-00000000000a';
 const B = '00000000-0000-0000-0000-00000000000b';
@@ -98,6 +99,12 @@ describe('alta de monitores', () => {
 });
 
 describe('cuotas', () => {
+  it.each(Object.entries(PLAN_LIMITS))('los límites SQL de %s coinciden con packages/shared', async (plan, limits) => {
+    expect(await rows('select plan_max_monitors($1) as max, plan_min_interval_hours($1) as min', [plan])).toEqual([
+      { max: limits.maxActiveMonitors, min: limits.allowedIntervals[0] },
+    ]);
+  });
+
   it.each([
     ['FREE', 3, 6],
     ['PRO', 30, 1],
