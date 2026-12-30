@@ -1,0 +1,27 @@
+# Decisiones
+
+Registro de decisiones del proyecto en formato `DEC-XXX`. Las decisiones derivadas del PDF fuente o de huecos detectados se marcan como tales; las que requieren aprobación explícita de Miguel se indican como **Pendiente de confirmar**.
+
+| ID | Fecha | Decisión | Motivo | Origen / estado |
+|---|---|---|---|---|
+| DEC-001 | 2026-12-30 | Stack del MVP: TypeScript + React + Vite (Manifest V3), Supabase (Auth + PostgreSQL + RLS), Edge Functions (alternativa Cloudflare Workers), Telegram Bot + Resend, panel en Vercel y cobros con Merchant of Record | Máxima velocidad de desarrollo asistido por IA, empaquetado sencillo, costo marginal mínimo y requisitos del PDF | Fuente: PDF §3. **Aprobada** (por el documento y confirmación del plan) |
+| DEC-002 | 2026-12-30 | El PDF fuente vive en `docs/fuente/` como documento de solo lectura; el resto de documentos enlazan a él | Mantener la raíz limpia y la fuente de verdad localizable dentro de `docs/` | Miguel confirmó mover el archivo (2026-12-30). **Aprobada** |
+| DEC-003 | 2026-12-30 | Nombre de trabajo `Nylo` en la documentación y el repositorio; alternativas de marca del PDF (Zeko, Lumo, Kiro, Vexi, Zapi, Rivo, PinPrice, RivalPing) quedan como candidatos | El directorio del proyecto es `nylo`; el PDF no cierra nombre definitivo | **Supuesto / decisión derivada**; nombre definitivo pendiente |
+| DEC-004 | 2026-12-30 | Añadir columnas de auditoría `created_at`/`updated_at` a `users` y `monitors` | Soporte operativo sin alterar las columnas especificadas en el PDF | **Decisión derivada** |
+| DEC-005 | 2026-12-30 | Añadir tabla `webhook_events` y función `claim_webhook_event` para idempotencia del MoR | El caso borde 3 exige registrar `event_id` antes de modificar `plan_tier`, pero el diccionario del PDF no define tabla | **Decisión derivada** (obligada por el caso borde) |
+| DEC-006 | 2026-12-30 | Aplicar cuotas de plan con trigger SQL `enforce_monitor_plan_limits` además de UI/API | RNF/seguridad: manipular la extensión no puede saltarse cuotas | **Decisión derivada** |
+| DEC-007 | 2026-12-30 | El conteo de cuota usa monitores con `status = 'ACTIVE'` y el mensaje de rechazo es «Has alcanzado el límite de tu plan. Actualiza a Pro.» | Texto y criterio literal de P1 en el PDF | Fuente: PDF P1. **Aprobada** |
+| DEC-008 | 2026-12-30 | En `AGENCY`, «3 usuarios» se pospone a una extensión `workspace_members`; el MVP no lo implementa | El modelo de datos del PDF no tiene organizaciones/asientos; evita bloquear el lanzamiento | **Decisión derivada**; requiere definición comercial antes de vender `AGENCY` multi-usuario. **Pendiente de confirmar** |
+| DEC-009 | 2026-12-30 | «Múltiples alertas» de `AGENCY` se interpreta inicialmente como varios canales/destinatarios, pendiente de detalle | El PDF no define el alcance exacto | **Supuesto**; **Pendiente de confirmar** |
+| DEC-010 | 2026-12-30 | Política de downgrade: no borrar datos; pausar monitores sobrantes y ajustar frecuencia mínima; bloquear nuevas activaciones por encima del límite | El PDF no define el comportamiento al bajar de plan; evita pérdida de datos | **Decisión derivada**. **Pendiente de confirmar** |
+| DEC-011 | 2026-12-30 | El motor de revisión es un cron horario único con lotes y selección de vencidos, no un cron por monitor | Encaja con RNF-04 (costo mínimo) y los intervalos 1/6/24 h | **Decisión derivada** (ADR 0004) |
+| DEC-012 | 2026-12-30 | El fallback de Shopify prueba JSON primero y, si falla, HTML/CSS; si ambos fallan deja `ERROR`, conserva `last_value` y ofrece reselección | Casos borde 1 y 2 del PDF | Fuente: PDF §7 y RF-02/RF-03 |
+| DEC-013 | 2026-12-30 | Las alertas respetan el canal del plan: `FREE` solo email; `PRO`/`AGENCY` Telegram si hay `telegram_chat_id`, más email | Tabla de planes del PDF frente al pseudocódigo de P3 | **Decisión derivada** |
+| DEC-014 | 2026-12-30 | La vinculación de Telegram usa un código de un solo uso enviado al bot | El PDF no detalla el flujo, solo exige `telegram_chat_id` | **Supuesto / decisión derivada** |
+
+## Cómo añadir una decisión
+
+1. Asignar el siguiente `DEC-XXX`.
+2. Fecha en formato `AAAA-MM-DD`.
+3. Escribir decisión y motivo; si no está en el PDF, marcar **decisión derivada** o **supuesto**.
+4. Si requiere aprobación de Miguel, dejar estado **Pendiente de confirmar** hasta que la confirme.
