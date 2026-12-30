@@ -4,7 +4,7 @@
 
 ## Fase actual
 
-**Fundaciones documentales completadas.** El repositorio contiene la documentación técnica derivada del PDF fuente, el árbol de directorios del MVP, la migración inicial de Supabase, los diccionarios i18n base y la ficha de verificación documental. Git está inicializado en local (`main` y `dev`) con los cambios confirmados en `dev`, todavía **sin remoto ni hooks**. No hay código de aplicación, `package.json` ni proyectos Vite inicializados.
+**Fundaciones documentales completadas; scaffold Vite mínimo listo.** El repositorio contiene la documentación técnica derivada del PDF fuente, el árbol de directorios del MVP, la migración inicial de Supabase, los diccionarios i18n base y la ficha de verificación documental. Git está inicializado en local (`main` y `dev`) con los cambios previos confirmados en `dev`, todavía **sin remoto ni hooks**. Existe `package.json` raíz con workspaces y un scaffold Vite + React + TypeScript del panel y del popup de la extensión; aún no hay funcionalidades de producto, pruebas, linters ni CI. Los archivos del scaffold están en el árbol de trabajo, pendientes de confirmar en T-001.
 
 ## Fuente de verdad
 
@@ -23,25 +23,24 @@
 | Diccionarios i18n `es`/`en` en extensión y panel | Creados (65 claves, paridad verificada) |
 | Script de verificación documental (`scripts/verify-docs.py`) | Creado y ejecutado |
 | Repositorio Git (`.git`, `main`, `dev`) | Inicializado en local; hooks y remoto pendientes (T-001) |
-| `package.json`, Vite, TypeScript, CI | Pendiente (T-001) |
-| Código de aplicación (extensión, panel, funciones) | Pendiente (Semanas 1–2) |
+| `package.json` raíz, workspaces y scaffold Vite/TypeScript | Creado: scripts `dev`, `dev:extension`, `build` y `typecheck`; panel en `:5180` y popup en `:5181`; pendiente linters, pruebas, CI y versionado (T-001) |
+| Código de aplicación (extensión, panel, funciones) | Placeholder visual mínimo; funcionalidades pendientes (Semanas 1–2) |
 
 ## Siguiente paso
 
 1. Otra sesión revisa **T-000** en [`docs/tablero.md`](tablero.md) con `python scripts/verify-docs.py` y la lista de verificación.
 2. Cuando Miguel cree el remoto, se configura `origin` y se hace `git push -u origin main` y `git push -u origin dev`.
-3. Completar **T-001 (Infraestructura del repositorio)**: hooks `.githooks/`, `package.json`, TypeScript/Vite, CI y scripts documentados.
+3. Completar **T-001 (Infraestructura del repositorio)**: revisar y confirmar el scaffold Vite, hooks `.githooks/`, linters, Vitest, CI, versionado, `CHANGELOG.md` y scripts documentados.
 4. Después T-002 (Supabase local + migración probada con RLS) y T-003 (`packages/shared` con pruebas).
 
 ## Pendientes
 
 - Configurar el remoto `origin` y publicar `main` y `dev` (no existe remoto todavía; los commits locales ya están en `dev`).
-- Crear y activar los hooks `.githooks/` en T-001.
-- Definir scripts npm y dependencias (T-001).
+- Cerrar T-001: confirmar el scaffold en Git, crear hooks, añadir linters, pruebas, CI, versión inicial y `CHANGELOG.md`.
 - Probar la migración `0001_init.sql` contra Supabase local (T-002).
 - Implementar y probar la lógica pura de dominio (T-003).
 - Implementar extensión, motor de revisión, alertas, panel y webhook MoR (T-004–T-008).
-- Validación con 10 tiendas Shopify y 5 no Shopify; envío a Chrome Web Store (T-008).
+- Validación con 10 tiendas Shopify y 5 no Shopify; envío a Chrome Web Store (T-009).
 - Definir el alcance de «múltiples alertas» y «3 usuarios» para `AGENCY` (ver [`decisiones.md`](decisiones.md)).
 
 ## Decisiones recientes
@@ -61,18 +60,27 @@ Detalle en [`docs/decisiones.md`](decisiones.md).
 
 ## Comandos y comprobaciones disponibles
 
-Todavía no hay scripts `npm` (se crean en T-001). Única comprobación disponible hoy:
+Desde la raíz:
 
 ```sh
+npm install
+npm run dev            # panel Vite en http://localhost:5180
+npm run dev:extension  # vista previa web del popup en http://localhost:5181
+npm run typecheck      # TypeScript estricto en los tres workspaces
+npm run build          # shared + panel + extensión; salidas en dashboard/dist y extension/dist
 python scripts/verify-docs.py
 ```
 
-Comprueba: JSON i18n válido y paridad `es`/`en`, enlaces locales en Markdown, patrones sospechosos y presencia de tablas/funciones clave en la migración SQL.
+Los puertos `5180` y `5181` se eligieron para no chocar con otros proyectos Vite locales. `npm test` y `npm run lint` todavía no existen (se añaden en T-001).
 
-Resultado de la última ejecución (2026-12-30): ver [`docs/tablero.md`](tablero.md) (T-000).
+Para probar la extensión como extensión: `npm run build` y cargar `extension/dist` en Chrome, Brave u Opera. `npm run dev:extension` solo sirve el popup como vista previa web.
+
+Resultado de la última ejecución (2026-12-30): `npm install`, `npm run typecheck` y `npm run build` pasan; ambos servidores de desarrollo responden `200` y renderizan el placeholder en Edge headless (360 px y 1280 px, claro y oscuro); `python scripts/verify-docs.py` pasa.
 
 ## Lo que no se pudo probar
 
 - Migración SQL contra PostgreSQL/Supabase real (no hay Supabase CLI/proyecto local levantado).
-- Renderizado de UI (no hay aplicación todavía).
+- Carga de `extension/dist` como extensión desempaquetada en Chrome, Brave u Opera (solo se verificó el popup en vista previa web).
+- Flujos reales de producto (auth, monitores, alertas, panel y cobros).
+- `npm test` y `npm run lint` (aún no existen; T-001).
 - Push a `origin/dev` (no hay remoto configurado; los commits locales están en `dev`).

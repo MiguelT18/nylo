@@ -71,15 +71,17 @@ No crees cuentas ni contrates servicios: las claves y cuentas las crea y las pon
 
 ## Comandos
 
-El repositorio está en su esqueleto documental: aún no hay `package.json` raíz ni proyectos Vite inicializados. La primera tarea de infraestructura define los scripts y los deja documentados aquí y en `README.md`; a partir de ahí los comandos habituales son, desde la raíz:
+El repositorio tiene `package.json` raíz con workspaces (`packages/shared`, `extension` y `dashboard`) y un scaffold Vite + React + TypeScript. Los comandos disponibles hoy, desde la raíz, son:
 
 ```sh
 npm install
-npm test               # vitest: dominio en packages/shared/tests, i18n, extension y dashboard
-npm run typecheck      # TypeScript estricto
-npm run lint
-npm run build          # build de extensión y panel
+npm run dev            # panel Vite en http://localhost:5180
+npm run dev:extension  # vista previa web del popup en http://localhost:5181
+npm run typecheck      # TypeScript estricto en los tres workspaces
+npm run build          # shared + panel + extensión; salidas en dashboard/dist y extension/dist
 ```
+
+`npm test`, `npm run lint` y CI aún no existen: se añaden al completar T-001. Para probar la extensión como extensión, ejecuta `npm run build` y carga `extension/dist` en Chrome, Brave u Opera; `npm run dev:extension` solo sirve el popup como vista previa web.
 
 Supabase se desarrolla y se prueba siempre contra la base **local**; producción solo recibe migraciones ya probadas:
 

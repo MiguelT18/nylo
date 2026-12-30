@@ -2,7 +2,7 @@
 
 Micro-SaaS B2B con suscripción recurrente que permite a vendedores de Shopify, e-commerce y agencias monitorizar el precio y el stock de sus competidores con un clic y recibir alertas fiables por Telegram o correo electrónico.
 
-> **Estado:** documentación técnica completa y esqueleto del repositorio. La implementación del MVP comienza en la Semana 1 del [plan de ejecución](docs/10-plan-de-ejecucion.md).
+> **Estado:** documentación técnica completa y scaffold Vite + React + TypeScript mínimo para panel y extensión. Las funcionalidades del MVP se implementan desde la Semana 1 del [plan de ejecución](docs/10-plan-de-ejecucion.md).
 >
 > **Nombre de trabajo:** `Nylo` (tomado del directorio del repositorio). El documento fuente propone como alternativas de marca: Zeko, Lumo, Kiro, Vexi, Zapi, Rivo, PinPrice y RivalPing.
 
@@ -44,6 +44,9 @@ Detalle completo en [Planes y cuotas](docs/08-planes-y-cuotas.md).
 ```text
 nylo/
 ├── README.md
+├── package.json                    # workspaces y scripts raíz
+├── package-lock.json
+├── tsconfig.base.json              # TypeScript estricto compartido
 ├── .env.example
 ├── .gitignore
 ├── docs/
@@ -76,7 +79,12 @@ nylo/
 │       └── 0005-idempotencia-webhooks-mor.md
 ├── extension/                      # Extensión Chrome/Brave/Opera (MV3)
 │   ├── README.md
+│   ├── index.html                  # Entrada del popup
+│   ├── package.json
+│   ├── tsconfig.json
+│   ├── vite.config.ts              # Dev en :5181; build MV3 a dist/
 │   ├── public/
+│   │   ├── manifest.json           # Manifest V3 mínimo (popup)
 │   │   └── icons/                  # Iconos de la extensión (pendiente)
 │   ├── src/
 │   │   ├── popup/                  # UI React del popup
@@ -88,6 +96,10 @@ nylo/
 │   └── tests/                      # Pruebas unitarias y de integración
 ├── dashboard/                      # Panel web (Vercel)
 │   ├── README.md
+│   ├── index.html
+│   ├── package.json
+│   ├── tsconfig.json
+│   ├── vite.config.ts              # Dev en :5180; build a dist/
 │   ├── public/
 │   ├── src/
 │   │   ├── pages/                  # Login, monitores, historial, facturación
@@ -98,6 +110,8 @@ nylo/
 ├── packages/
 │   └── shared/                     # Lógica de dominio compartida (TypeScript)
 │       ├── README.md
+│       ├── package.json
+│       ├── tsconfig.json
 │       ├── src/
 │       │   ├── pricing/            # Normalización de precios internacionales
 │       │   ├── alerts/             # Evaluación de reglas ANY / PRICE_DROP / STOCK
@@ -122,6 +136,23 @@ nylo/
 └── .github/
     └── workflows/                  # CI (typecheck, lint, tests)
 ```
+
+## Desarrollo local
+
+Requisitos: Node.js 24 o superior y npm. Desde la raíz:
+
+```sh
+npm install
+npm run dev            # panel: http://localhost:5180
+npm run dev:extension  # vista previa del popup: http://localhost:5181
+npm run typecheck
+npm run build          # dashboard/dist y extension/dist
+python scripts/verify-docs.py
+```
+
+- `npm run dev:extension` sirve el popup como página web; para probarlo como extensión, ejecuta `npm run build` y carga `extension/dist` en `chrome://extensions`, `brave://extensions` u `opera://extensions` (modo desarrollador).
+- `npm test` y `npm run lint` se añadirán al completar T-001.
+- La extensión todavía no tiene login, selector ni service worker; el panel solo muestra el placeholder visual y los textos base de i18n.
 
 ## Documentación
 
@@ -151,7 +182,7 @@ nylo/
 ## Siguientes pasos
 
 1. Revisar la tarea T-000 en el [tablero](docs/tablero.md) con `python scripts/verify-docs.py`.
-2. Configurar el remoto `origin` y subir `main` y `dev`; completar T-001 con hooks, `package.json`, Vite + React + TypeScript, linters y CI.
+2. Configurar el remoto `origin` y subir `main` y `dev`; completar T-001 con los hooks, linters, pruebas, CI, versionado y el commit del scaffold Vite existente.
 3. Levantar Supabase local y aplicar `supabase/migrations/0001_init.sql` (T-002).
 4. Implementar `packages/shared` (normalización de precios, reglas de alerta, límites de plan) con sus pruebas (T-003).
 5. Desarrollar la extensión, el motor de revisión y el panel según los sprints del [plan de ejecución](docs/10-plan-de-ejecucion.md).

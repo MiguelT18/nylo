@@ -1,0 +1,89 @@
+:root {
+  --color-paper-light: #f3efe4;
+  --color-ink-light: #18201a;
+  --color-rule-light: #2f6f52;
+  --color-paper-dark: #0f1410;
+  --color-ink-dark: #edf2e8;
+  --color-rule-dark: #8cc7a2;
+  --color-paper: var(--color-paper-light);
+  --color-ink: var(--color-ink-light);
+  --color-rule: var(--color-rule-light);
+  --font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light dark;
+  font-family: var(--font-sans);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-paper: var(--color-paper-dark);
+    --color-ink: var(--color-ink-dark);
+    --color-rule: var(--color-rule-dark);
+  }
+}
+
+@supports (color: light-dark(white, black)) {
+  :root {
+    --color-paper: light-dark(var(--color-paper-light), var(--color-paper-dark));
+    --color-ink: light-dark(var(--color-ink-light), var(--color-ink-dark));
+    --color-rule: light-dark(var(--color-rule-light), var(--color-rule-dark));
+  }
+}
+
+@media (forced-colors: active) {
+  :root {
+    --color-paper: Canvas;
+    --color-ink: CanvasText;
+    --color-rule: CanvasText;
+  }
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+.shell {
+  box-sizing: border-box;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4rem;
+  padding: clamp(1.5rem, 5vw, 4.5rem);
+  border-inline-start: clamp(0.5rem, 1.2vw, 1rem) solid var(--color-rule);
+}
+
+.masthead {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 64rem;
+}
+
+.wordmark {
+  margin: 0;
+  font-size: clamp(3.5rem, 12vw, 8rem);
+  font-weight: 700;
+  letter-spacing: -0.07em;
+  line-height: 0.88;
+}
+
+.tagline {
+  margin: 0;
+  max-width: 28ch;
+  font-size: clamp(1rem, 2vw, 1.35rem);
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+.baseline {
+  margin: 0;
+  max-width: 34rem;
+  padding-block-start: 1rem;
+  border-block-start: 1px solid var(--color-rule);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}

@@ -1,0 +1,88 @@
+:root {
+  --color-paper-light: #f3efe4;
+  --color-ink-light: #18201a;
+  --color-rule-light: #2f6f52;
+  --color-paper-dark: #0f1410;
+  --color-ink-dark: #edf2e8;
+  --color-rule-dark: #8cc7a2;
+  --color-paper: var(--color-paper-light);
+  --color-ink: var(--color-ink-light);
+  --color-rule: var(--color-rule-light);
+  --font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light dark;
+  font-family: var(--font-sans);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-paper: var(--color-paper-dark);
+    --color-ink: var(--color-ink-dark);
+    --color-rule: var(--color-rule-dark);
+  }
+}
+
+@supports (color: light-dark(white, black)) {
+  :root {
+    --color-paper: light-dark(var(--color-paper-light), var(--color-paper-dark));
+    --color-ink: light-dark(var(--color-ink-light), var(--color-ink-dark));
+    --color-rule: light-dark(var(--color-rule-light), var(--color-rule-dark));
+  }
+}
+
+@media (forced-colors: active) {
+  :root {
+    --color-paper: Canvas;
+    --color-ink: CanvasText;
+    --color-rule: CanvasText;
+  }
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+.shell {
+  box-sizing: border-box;
+  width: 360px;
+  max-width: 100%;
+  min-height: 240px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: 1.25rem;
+  border-inline-start: 4px solid var(--color-rule);
+}
+
+.masthead {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.wordmark {
+  margin: 0;
+  font-size: 2.5rem;
+  font-weight: 700;
+  letter-spacing: -0.06em;
+  line-height: 0.9;
+}
+
+.tagline {
+  margin: 0;
+  max-width: 24ch;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+.baseline {
+  margin: 0;
+  padding-block-start: 0.75rem;
+  border-block-start: 1px solid var(--color-rule);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
