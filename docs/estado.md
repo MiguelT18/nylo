@@ -4,7 +4,7 @@
 
 ## Fase actual
 
-**Fundaciones documentales completadas; T-000 y T-001 corregidas y en revisión.** El repositorio contiene la documentación técnica derivada del PDF fuente, el árbol de directorios del MVP, la migración inicial de Supabase, los diccionarios i18n base y la ficha de verificación documental. `main` y `dev` están publicadas en `origin` (`git@github.com:MiguelT18/nylo.git`), con hooks y CI. Existe `package.json` raíz con workspaces y un scaffold Vite + React + TypeScript del panel y del popup de la extensión; hay lint, pruebas y versión `0.1.0` (sin publicar ni etiquetar). Aún no hay funcionalidades de producto.
+**Fundaciones documentales completadas; T-000, T-001 y T-003 en revisión.** El repositorio contiene la documentación técnica derivada del PDF fuente, el árbol de directorios del MVP, la migración inicial de Supabase, los diccionarios i18n base y la ficha de verificación documental. `main` y `dev` están publicadas en `origin` (`git@github.com:MiguelT18/nylo.git`), con hooks y CI. Existe `package.json` raíz con workspaces y un scaffold Vite + React + TypeScript del panel y del popup de la extensión; hay lint, pruebas y versión `0.1.0` (sin publicar ni etiquetar). Aún no hay funcionalidades de producto.
 
 ## Fuente de verdad
 
@@ -24,18 +24,18 @@
 | Script de verificación documental (`scripts/verify-docs.py`) | Creado y ejecutado |
 | Repositorio Git (`.git`, `main`, `dev`) | Publicado en `origin`; hooks en `.githooks/`, hook Stop en `.claude/settings.json` y CI en `.github/workflows/ci.yml` |
 | `package.json` raíz, workspaces y scaffold Vite/TypeScript | Creado: scripts `dev`, `dev:extension`, `build`, `typecheck`, `test` (Vitest) y `lint` (oxlint); panel en `:5180` y popup en `:5181` |
+| Dominio compartido (`packages/shared`) | Precios, alertas, planes y Shopify con pruebas (T-003, en revisión); la aplicación aún no lo usa |
 | Código de aplicación (extensión, panel, funciones) | Placeholder visual mínimo; funcionalidades pendientes (Semanas 1–2) |
 
 ## Siguiente paso
 
-1. Otra sesión revisa **T-000** y **T-001** ([`docs/tablero.md`](tablero.md)).
-2. Después T-002 (Supabase local + migración probada con RLS) y T-003 (`packages/shared` con pruebas).
+1. Otra sesión revisa **T-000**, **T-001** y **T-003** en [`docs/tablero.md`](tablero.md).
+2. Después T-002 (Supabase local: migraciones probadas con RLS).
 
 ## Pendientes
 
 - Publicar `v0.1.0` cuando se apruebe T-001 y Miguel autorice pasar a `main`.
 - Probar las migraciones contra Supabase local (T-002).
-- Implementar y probar la lógica pura de dominio (T-003).
 - Implementar extensión, motor de revisión, alertas, panel y webhook MoR (T-004–T-008).
 - Validación con 10 tiendas Shopify y 5 no Shopify; envío a Chrome Web Store (T-009).
 - Definir el alcance de «múltiples alertas» y «3 usuarios» para `AGENCY` (ver [`decisiones.md`](decisiones.md)).
@@ -74,7 +74,7 @@ Los puertos `5180` y `5181` se eligieron para no chocar con otros proyectos Vite
 
 Para probar la extensión como extensión: `npm run build` y cargar `extension/dist` en Chrome, Brave u Opera. `npm run dev:extension` solo sirve el popup como vista previa web.
 
-Resultado de la última ejecución (2026-12-30): `npm install`, `npm test` (136 pruebas), `npm run lint`, `npm run typecheck` y `npm run build` pasan; ambos servidores de desarrollo responden `200` y renderizan el placeholder en Edge headless (360 px y 1280 px, claro y oscuro); `python scripts/verify-docs.py` pasa.
+Resultado de la última ejecución (2026-12-30): `npm install`, `npm test` (163 pruebas), `npm run lint`, `npm run typecheck` y `npm run build` pasan; ambos servidores de desarrollo responden `200` y renderizan el placeholder en Edge headless (360 px y 1280 px, claro y oscuro); `python scripts/verify-docs.py` pasa.
 
 ## Lo que no se pudo probar
 

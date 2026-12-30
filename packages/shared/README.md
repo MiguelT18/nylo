@@ -20,21 +20,24 @@ packages/shared/
 
 ### `pricing`
 
-- `normalizePrice(raw: string): string | null` (o resultado tipado con error `INVALID_PRICE`).
-- Implementa el pseudocódigo de `docs/06-logica-precios-y-alertas.md`.
+- `normalizePrice(raw)`: decimal con punto y sin miles, o `null` (`INVALID_PRICE`).
+- `comparePrices(a, b)`: compara dos precios normalizados.
+- `formatPrice(price, locale)`: `1 299,50` en `es` y `1,299.50` en `en`.
+- Implementa las reglas de `docs/06-logica-precios-y-alertas.md`.
 - Aritmética decimal; no usar coma flotante binaria para comparar importes.
 
 ### `alerts`
 
-- `evaluateAlert({ rule, previousValue, nextValue }): boolean`.
+- `evaluateAlert({ rule, previousValue, nextValue }): { changed, notify, error }`. `changed` indica si hay que guardar historial; `error` es `INVALID_PRICE` o `null`.
+- `toStockState(raw)`: reconoce textos completos, no frases.
 - `ANY`: texto distinto (trim).
 - `PRICE_DROP`: precio nuevo < precio anterior (normalizados).
-- `STOCK`: estado de stock normalizado distinto (`IN_STOCK` / `OUT_OF_STOCK` / `UNKNOWN`).
+- `STOCK`: estado de stock normalizado distinto (`IN_STOCK` / `OUT_OF_STOCK` / `UNKNOWN`); dos textos no reconocidos se comparan literalmente.
 - No envía notificaciones; solo decide y permite construir el mensaje.
 
 ### `plans`
 
-- Constantes únicas:
+- `PLAN_LIMITS` y `getPlanLimits(plan)`, que trata un plan ausente o desconocido como `FREE`. `MIN_INTERVAL_HOURS` es el primer valor de `allowedIntervals`.
 
 | Constante | FREE | PRO | AGENCY |
 |---|---|---|---|
@@ -46,12 +49,13 @@ packages/shared/
 | `CSV_EXPORT` | `false` | `true` | `true` |
 | `MAX_SEATS` | 1 | 1 | 3 |
 
-- Deben coincidir con el trigger SQL de `supabase/migrations/0001_init.sql`.
+- Deben coincidir con el trigger SQL; lo comprueba `supabase/tests/migrations.test.ts`.
 
 ### `shopify`
 
-- `toProductJsonUrl(url: string): string` — añade `.json` al path del producto, limpia query/fragmento.
-- `parseShopifyProduct(json: unknown): { title, price, available, variantId } | null`.
+- `normalizeProductUrl(url)`: forma canónica sin colección, parámetros ni fragmento; conserva el prefijo de idioma o país. `null` si no es una URL de producto.
+- `toProductJsonUrl(url)`: la anterior más `.json`.
+- `parseShopifyProduct(json: unknown): { title, price, available, variantId } | null`. Lee la primera variante; `available` es `null` si la tienda no lo publica.
 - Detección: HTTP 200 + estructura `product` válida con `title` y `variants`.
 
 ### `types`
@@ -59,11 +63,13 @@ packages/shared/
 - `PlanTier = 'FREE' | 'PRO' | 'AGENCY'`.
 - `AlertRule = 'ANY' | 'PRICE_DROP' | 'STOCK'`.
 - `MonitorStatus = 'ACTIVE' | 'PAUSED' | 'ERROR'`.
-- `Monitor`, `HistoryEntry`, `UserProfile`, `CreateMonitorInput`.
+- `StockState`, `IntervalHours` y `Locale`.
+- Los tipos de las filas (`Monitor`, `HistoryEntry`, `UserProfile`) saldrán del esquema con `supabase gen types` (T-002).
 
 ## Reglas
 
 - Sin `any` implícito; TypeScript estricto.
+- Las importaciones llevan extensión `.ts` para que el mismo código sirva en Deno (Edge Functions).
 - Sin acceso a red, DOM, base de datos ni variables de entorno.
 - Cada función de dominio tiene pruebas unitarias en `tests/` (ver `docs/11-pruebas-y-validacion.md`).
 - Los casos de precio límite y reglas se cubren con la tabla T-PRICE / T-ALERT.

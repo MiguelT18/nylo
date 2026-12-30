@@ -77,7 +77,7 @@ El repositorio tiene `package.json` raíz con workspaces (`packages/shared`, `ex
 npm install
 npm run dev            # panel Vite en http://localhost:5180
 npm run dev:extension  # vista previa web del popup en http://localhost:5181
-npm test               # vitest: i18n, versión, hooks y migraciones con PGlite (el dominio llega con T-003)
+npm test               # vitest: i18n, versión, hooks, dominio y migraciones con PGlite
 npm run lint           # oxlint; cualquier aviso cuenta como error
 npm run typecheck      # TypeScript estricto en los tres workspaces y en scripts/
 npm run build          # shared + panel + extensión; salidas en dashboard/dist y extension/dist

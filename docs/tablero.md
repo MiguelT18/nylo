@@ -13,7 +13,6 @@
 | ID | Tarea | RF/RNF | Dependencias |
 |---|---|---|---|
 | T-002 | Supabase local: `supabase init`, `supabase start`, aplicar `0001_init.sql`, y `0002_harden_quotas_and_permissions.sql`, repetir las pruebas en Supabase real y comprobar dos altas simultáneas al límite de cuota | RF-01, RF-06 | T-001 |
-| T-003 | Dominio compartido: `packages/shared` con normalización de precios, reglas de alerta, límites de plan, Shopify y pruebas T-PRICE/T-ALERT | RF-02, RF-05, RF-06 | T-001 |
 | T-004 | Extensión base: popup React + TS, cliente Supabase, Google OAuth y Magic Link | RF-01, RNF-01, RNF-03 | T-001, T-002 |
 | T-005 | Alta de monitor: detección Shopify (`/products/[handle].json`) + selector visual y extracción inicial. Comprobar antes si ese JSON incluye `variants[].available` y resolver el respaldo del caso borde 1 (un monitor Shopify no tiene `css_selector`). Definir la RPC para reseleccionar el elemento | RF-02, RF-03 | T-004, T-003 |
 | T-006 | Motor de revisión (`check-monitors`) + alertas Telegram/Resend + «Última revisión» y «Revisar ahora». Al recuperar un monitor en `ERROR` con el cupo lleno, guardar la lectura con `status = 'PAUSED'` ([`05`](05-procesos-de-negocio.md#p2--evaluación-periódica-y-disparo-de-alertas-cron)) y probarlo | RF-04, RF-05, RNF-02, RNF-04 | T-002, T-003, T-004 |
@@ -75,6 +74,19 @@ Ninguna tarea actualmente en curso.
 
 - **Resultados obtenidos (2026-12-30):** todo pasa en local (136 pruebas). Cada hook se probó con un caso válido y otro que debe bloquear.
 - **Revisor:** pendiente; debe ser otra sesión.
+
+### T-003 — Dominio compartido
+
+- **Fecha de paso a revisión:** 2026-12-30
+- **Agente:** sesión Claude Code. Se empezó con T-001 aún en revisión, a petición de Miguel.
+- **Requisitos:** RF-02, RF-05, RF-06.
+- **Qué se hizo:** en `packages/shared`, lectura, comparación y presentación de precios; reglas de alerta y estado de stock; límites por plan, con una prueba que los compara con el SQL; URL y lectura de producto de Shopify.
+- **Se aparta del pseudocódigo del PDF en:** `DEC-020` y `DEC-021`.
+- **Commits:** en `origin/dev`, con ámbitos `precios`, `alertas`, `planes` y `shopify`.
+- **Comandos para comprobarlo:** `npm test`, `npm run lint` y `npm run typecheck`.
+- **Resultados obtenidos (2026-12-30):** 163 pruebas pasan, incluidas todas las `T-PRICE` y `T-ALERT`.
+- **Sin probar:** respuestas de tiendas Shopify reales. Si no publican `available`, la función devuelve `null` y la regla `STOCK` necesitará otra fuente (T-005).
+- **Revisor:** pendiente (otra sesión).
 
 ## Bloqueado
 
