@@ -1,0 +1,174 @@
+# 12 — Despliegue y operación
+
+## Entornos
+
+| Entorno | Supabase | Panel web | Extensión | Uso |
+|---|---|---|---|---|
+| **Local** | Supabase CLI / proyecto de desarrollo | Vite dev server | Carga desempaquetada en Chrome/Brave/Opera | Desarrollo y pruebas |
+| **Staging (recomendado)** | Proyecto Supabase separado o rama | Preview de Vercel | Build de staging cargada manualmente | Validación con tiendas reales |
+| **Producción** | Proyecto Supabase de producción | Dominio principal en Vercel | Paquete publicado en Chrome Web Store | Clientes reales |
+
+Regla: los secretos de producción nunca se usan en desarrollo. Cada entorno tiene su propio proyecto/credenciales de Supabase, bot de Telegram (o chat de pruebas) y clave de Resend.
+
+## Configuración inicial
+
+### 1. Supabase
+
+```text
+supabase init
+supabase link --project-ref <PROJECT_REF>
+supabase db push          # aplica supabase/migrations/0001_init.sql
+supabase functions deploy check-monitors
+supabase functions deploy mor-webhook
+```
+
+- Aplicar la migración `0001_init.sql` (enums, tablas, trigger `handle_new_user`, trigger de cuotas, RLS, `webhook_events`).
+- Activar en Auth los proveedores **Google** y **Email OTP / Magic Link**; deshabilitar contraseñas.
+- Configurar las URLs de redirección permitidas:
+  - panel: `https://<dominio>/auth/callback` (y previews de Vercel si aplica);
+  - extensión: origen `chrome-extension://<ID>` (para el flujo de Magic Link/OAuth).
+- Configurar el correo de Auth (plantilla de Magic Link) y, si aplica, SMTP propio.
+
+### 2. Secretos de Edge Functions
+
+```text
+supabase secrets set \
+  CRON_SECRET=... \
+  TELEGRAM_BOT_TOKEN=... \
+  RESEND_API_KEY=... \
+  ALERT_EMAIL_FROM="Nylo <alertas@tudominio.com>" \
+  MOR_PROVIDER=... \
+  MOR_WEBHOOK_SECRET=... \
+  REVIEW_BATCH_SIZE=25 \
+  FETCH_TIMEOUT_MS=15000
+```
+
+- `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` los inyecta Supabase en Edge Functions; aun así se documentan en `.env.example` para pruebas locales.
+- No versionar secretos; `.env` está en `.gitignore`.
+
+### 3. Programación del motor de revisión
+
+- **Opción A (recomendada):** cron de Supabase (`pg_cron` + `pg_net`) o programación de la Edge Function cada hora (`0 * * * *`) llamando a `check-monitors` con la cabecera `x-cron-secret: <CRON_SECRET>`.
+- **Opción B:** Cloudflare Worker con Cron Trigger que invoque la misma lógica/endpoint cada hora.
+- La función valida `CRON_SECRET` (o firma equivalente) y rechaza invocaciones no autorizadas.
+- Alternativa sin esperar a la hora exacta: el usuario puede usar «Revisar ahora» (RF-04).
+
+### 4. Panel web (Vercel)
+
+```text
+cd dashboard
+npm run build
+# Vercel: framework Vite, output dist
+```
+
+Variables de entorno en Vercel:
+
+| Variable | Entorno | Descripción |
+|---|---|---|
+| `VITE_SUPABASE_URL` | Production / Preview / Development | URL del proyecto Supabase |
+| `VITE_SUPABASE_ANON_KEY` | idem | Clave anónima (protegida por RLS) |
+| `VITE_DASHBOARD_URL` | idem | URL pública del panel (callbacks y enlaces) |
+| `VITE_APP_NAME` | idem | Nombre visible de marca |
+
+La clave `service_role` **nunca** se configura en Vercel.
+
+### 5. Extensión
+
+- Build con Vite a `dist/`.
+- `manifest.json` con MV3, permisos mínimos, `host_permissions: ["<all_urls>"]`, CSP sin scripts remotos.
+- Subir el ZIP a **Chrome Web Store** (Días 10–11) con capturas, descripción en `es`/`en`, política de privacidad y justificación de permisos.
+- Publicar también para Brave y Opera (misma base Chromium; verificar tiendas respectivas si se distribuye allí).
+
+### 6. Telegram
+
+1. Crear bot con `@BotFather` y guardar `TELEGRAM_BOT_TOKEN` como secreto.
+2. Implementar vinculación por código de un solo uso (ver [Procesos](05-procesos-de-negocio.md#vinculación-de-telegram)).
+3. Guardar `users.telegram_chat_id` tras la vinculación.
+4. Probar envío real en staging antes de habilitar `PRO` en producción.
+
+### 7. Resend
+
+- Verificar dominio remitente (SPF/DKIM) y usar un remitente `ALERT_EMAIL_FROM`.
+- Configurar la clave `RESEND_API_KEY` solo en Edge Functions.
+- Emails de alerta en texto/HTML simple con enlace al producto y al panel.
+
+### 8. Merchant of Record
+
+- Configurar en el MoR los productos/precios que correspondan a `PRO` ($19/mes) y `AGENCY` ($49/mes).
+- Apuntar el webhook a `https://<proyecto>.supabase.co/functions/v1/mor-webhook`.
+- Guardar `MOR_WEBHOOK_SECRET`; verificar firma en cada petición.
+- Enviar `user_id` (o email) como metadato al crear el checkout para asociar el evento.
+- Probar eventos `subscription.created`, `subscription.updated` y `subscription.canceled` en staging, incluidos duplicados.
+
+## Matriz de secretos y visibilidad
+
+| Variable | Dónde vive | Visible en cliente |
+|---|---|---|
+| `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` | `extension` build, Vercel | Sí (protegido por RLS) |
+| `SUPABASE_SERVICE_ROLE_KEY` | Edge Functions / local | **No** |
+| `CRON_SECRET` | Edge Functions / scheduler | **No** |
+| `TELEGRAM_BOT_TOKEN` | Edge Functions | **No** |
+| `RESEND_API_KEY`, `ALERT_EMAIL_FROM` | Edge Functions | **No** |
+| `MOR_WEBHOOK_SECRET` | Edge Functions / MoR | **No** |
+
+## Observabilidad y operación
+
+- **Logs estructurados** en Edge Functions: `{ event, monitor_id, user_id, duration_ms, error_code }`; nunca loguear tokens ni emails completos.
+- **Alertas operativas:** si el cron falla o el porcentaje de extracciones fallidas supera un umbral (p. ej. 20 % en una hora), enviar aviso al canal interno.
+- **Métricas mínimas:** monitores activos por plan, ejecuciones del cron, duración media, tasa de `ERROR`, alertas enviadas/fallidas por canal, webhooks procesados/duplicados.
+- **Trazabilidad de revisión:** `last_checked_at` en monitores; logs del cron con inicio/fin.
+- **Privacidad en logs:** no incluir cuerpos completos de páginas ni tokens de sesión.
+
+## Copias de seguridad y retención
+
+- Supabase realiza backups automáticos según el plan contratado; verificar política en producción.
+- Datos críticos: `users`, `monitors`, `history`, `webhook_events`. Un backup lógico periódico (`pg_dump`) es recomendable antes de migraciones.
+- Retención de historial: completa para `PRO`/`AGENCY`; para `FREE` se puede aplicar limpieza de registros antiguos (decisión derivada, fuera del MVP si no se implementa).
+- Borrado de cuenta: cascada sobre `monitors` e `history`.
+
+## Costos (RNF-04)
+
+Objetivo: **costo fijo cercano a cero durante la validación**.
+
+| Servicio | Plan inicial | Costo esperado |
+|---|---|---|
+| Supabase | Free / Pro según uso | $0 en validación; Pro cuando se requiera producción estable |
+| Vercel | Hobby / Pro | $0 en validación |
+| Resend | Free (límite diario/mensual) | $0 en validación |
+| Telegram Bot API | Gratuito | $0 |
+| Chrome Web Store | Tarifa única de desarrollador | Costo puntual (no es servidor) |
+| Dominio | Registro anual | Costo fijo bajo |
+| MoR | Comisión por transacción | Variable, solo sobre ventas |
+
+Palancas de control: cuotas por plan, lotes del cron, timeout de fetch, caché evitando consultas redundantes y ausencia de servidores dedicados.
+
+## Runbook rápido
+
+| Síntoma | Diagnóstico | Acción |
+|---|---|---|
+| Muchos monitores en `ERROR` | Tienda cambió DOM o bloquea acceso | Revisar logs de extracción; usar «Volver a seleccionar elemento»; considerar fallback |
+| El cron no se ejecuta | Programación/secret mal configurados | Verificar cron y `CRON_SECRET`; invocar manualmente la función con el secreto |
+| Alertas no llegan | Tokens/remitente mal configurados o cuota | Revisar logs Resend/Telegram; verificar `telegram_chat_id`, plan y `ALERT_EMAIL_FROM` |
+| Plan no cambia tras pago | Webhook no llega o firma inválida | Revisar entregas del MoR, `MOR_WEBHOOK_SECRET` y tabla `webhook_events` |
+| Webhook duplicado | Reintento del proveedor | Esperado: `event_id` repetido se ignora y responde 200 |
+| Usuario no puede iniciar sesión | Redirect URI no permitida | Revisar URLs de Auth en Supabase y origen de la extensión |
+
+## Lista de verificación de despliegue
+
+- [ ] Migración aplicada y RLS verificada con usuario de prueba.
+- [ ] Trigger de alta de usuario y trigger de cuotas funcionando.
+- [ ] Edge Functions desplegadas y secretos configurados.
+- [ ] Cron horario activo y protegido con `CRON_SECRET`.
+- [ ] Panel en Vercel con variables `VITE_*` correctas.
+- [ ] Auth Google + Magic Link probados en panel y extensión.
+- [ ] Telegram y Resend probados en staging.
+- [ ] Webhook del MoR verificado (incluido duplicado) en staging.
+- [ ] Extensión empaquetada con versión, iconos, capturas y privacidad.
+- [ ] Logs y alertas operativas activas.
+
+## Rollback
+
+- **Migraciones:** mantener migraciones hacia adelante; para emergencias, restaurar backup o aplicar migración correctiva. Probar siempre en staging antes de producción.
+- **Edge Functions:** conservar la versión anterior desplegada/etiquetada y volver a desplegarla si una release rompe el motor.
+- **Panel:** Vercel permite promover un despliegue anterior inmediatamente.
+- **Extensión:** la versión publicada en Chrome Web Store se puede revertir o publicar una corrección; los usuarios actualizan en horas/días, por lo que hay que ser compatible con el esquema durante la transición.

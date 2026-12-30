@@ -1,0 +1,134 @@
+# 09 — Internacionalización (i18n)
+
+## Alcance
+
+- **Idiomas iniciales:** español (`es`) e inglés (`en`), según RNF-03.
+- **Ámbitos cubiertos:** popup de la extensión, selector visual (instrucciones y overlay), panel web, mensajes de error/validación, notificaciones de email y Telegram, estados y etiquetas.
+- **Sin textos hardcodeados** en componentes; todos los textos visibles pasan por el diccionario.
+
+## Fuente de idioma
+
+| Contexto | Fuente | Persistencia |
+|---|---|---|
+| Usuario autenticado | `users.language` (`'es'` por defecto) | PostgreSQL |
+| Antes de autenticarse / selector de idioma en login | Preferencia local de la extensión o `localStorage` del panel | `chrome.storage.local` / `localStorage` |
+| Alertas del servidor | `users.language` del propietario del monitor | Resuelto por el motor antes de enviar |
+| Cambio de idioma | Escritura en `users.language` + estado local | Inmediato en UI; siguientes alertas usan el nuevo idioma |
+
+- El idioma por defecto es `es` (`users.language CHAR(2) DEFAULT 'es'`).
+- Valores permitidos: `'es'` y `'en'` (validado en BD y en TypeScript).
+- Si el idioma guardado no existe en los diccionarios, se cae a `es`.
+
+## Ubicación de diccionarios
+
+```text
+extension/src/i18n/
+  es.json
+  en.json
+dashboard/src/i18n/
+  es.json
+  en.json
+```
+
+- Los diccionarios son **JSON planos con claves con puntos** (`"auth.signInGoogle"`) para facilitar búsqueda y diff; no requieren librería pesada.
+- Estructura de claves: `<área>.<acción|etiqueta>` en inglés, valores en el idioma correspondiente.
+- Las claves deben ser idénticas en `es.json` y `en.json`; un test de paridad falla si falta alguna.
+
+## Catálogo de claves
+
+| Clave | `es` | `en` |
+|---|---|---|
+| `app.name` | Nylo | Nylo |
+| `app.tagline` | Monitor de precios y stock para e-commerce | Price and stock monitor for e-commerce |
+| `auth.signInGoogle` | Continuar con Google | Continue with Google |
+| `auth.magicLink` | Enviar enlace mágico | Send magic link |
+| `auth.magicLinkSent` | Revisa tu correo para continuar | Check your email to continue |
+| `auth.signOut` | Cerrar sesión | Sign out |
+| `nav.monitors` | Monitores | Monitors |
+| `nav.history` | Historial | History |
+| `nav.settings` | Configuración | Settings |
+| `monitors.add` | Añadir monitor | Add monitor |
+| `monitors.urlLabel` | URL del producto competidor | Competitor product URL |
+| `monitors.titleLabel` | Nombre del producto | Product name |
+| `monitors.alertRule` | Regla de alerta | Alert rule |
+| `monitors.rule.any` | Cualquier cambio | Any change |
+| `monitors.rule.priceDrop` | Bajada de precio | Price drop |
+| `monitors.rule.stock` | Cambio de stock | Stock change |
+| `monitors.interval` | Frecuencia de revisión | Check frequency |
+| `monitors.interval.everyHours` | Cada {hours} h | Every {hours} h |
+| `monitors.lastChecked` | Última revisión: {when} | Last checked: {when} |
+| `monitors.neverChecked` | Pendiente de revisión | Not checked yet |
+| `monitors.checkNow` | Revisar ahora | Check now |
+| `monitors.pause` | Pausar | Pause |
+| `monitors.resume` | Reanudar | Resume |
+| `monitors.delete` | Eliminar | Delete |
+| `monitors.deleteConfirm` | ¿Eliminar este monitor y su historial? | Delete this monitor and its history? |
+| `monitors.reselect` | Volver a seleccionar elemento | Select element again |
+| `monitors.shopifyDetected` | Tienda Shopify detectada | Shopify store detected |
+| `monitors.selector.title` | Selecciona el precio o stock | Select the price or stock |
+| `monitors.selector.hint` | Haz clic en el elemento que quieres vigilar. Pulsa Esc para cancelar. | Click the element you want to watch. Press Esc to cancel. |
+| `monitors.selector.confirm` | Usar este valor | Use this value |
+| `monitors.selector.cancel` | Cancelar | Cancel |
+| `monitors.selector.initialValue` | Valor detectado | Detected value |
+| `status.ACTIVE` | Activo | Active |
+| `status.PAUSED` | Pausado | Paused |
+| `status.ERROR` | Error | Error |
+| `plans.limitReached` | Has alcanzado el límite de tu plan. Actualiza a Pro. | You've reached your plan limit. Upgrade to Pro. |
+| `plans.intervalNotAllowed` | Tu plan no permite esta frecuencia. | Your plan doesn't allow this frequency. |
+| `plans.name.FREE` | Gratis | Free |
+| `plans.name.PRO` | Pro | Pro |
+| `plans.name.AGENCY` | Agencia | Agency |
+| `history.exportCsv` | Exportar CSV | Export CSV |
+| `history.empty` | Todavía no hay cambios registrados | No changes recorded yet |
+| `settings.language` | Idioma | Language |
+| `settings.language.es` | Español | Spanish |
+| `settings.language.en` | Inglés | English |
+| `settings.telegram` | Vincular Telegram | Link Telegram |
+| `settings.telegram.linked` | Telegram vinculado | Telegram linked |
+| `settings.telegram.unlink` | Desvincular | Unlink |
+| `common.save` | Guardar | Save |
+| `common.cancel` | Cancelar | Cancel |
+| `common.loading` | Cargando… | Loading… |
+| `common.retry` | Reintentar | Retry |
+| `common.error` | Algo salió mal. Inténtalo de nuevo. | Something went wrong. Please try again. |
+| `errors.PLAN_LIMIT_REACHED` | Has alcanzado el límite de tu plan. Actualiza a Pro. | You've reached your plan limit. Upgrade to Pro. |
+| `errors.PLAN_INTERVAL_NOT_ALLOWED` | Tu plan no permite esta frecuencia. | Your plan doesn't allow this frequency. |
+| `errors.INVALID_URL` | Introduce una URL válida de producto. | Enter a valid product URL. |
+| `errors.INVALID_PRICE` | No se pudo leer un precio válido. | Couldn't read a valid price. |
+| `errors.EXTRACTION_FAILED` | No se pudo leer el producto. Revisa la URL o vuelve a seleccionar el elemento. | Couldn't read the product. Check the URL or select the element again. |
+| `errors.UNAUTHORIZED` | Tu sesión ha caducado. Inicia sesión de nuevo. | Your session expired. Please sign in again. |
+| `alert.emailSubject` | Alerta de cambio: {title} | Price alert: {title} |
+| `alert.before` | Antes | Before |
+| `alert.after` | Ahora | Now |
+| `alert.rule` | Regla | Rule |
+| `alert.reviewedAt` | Revisado | Checked |
+| `alert.product` | Producto | Product |
+
+## Formatos por locale
+
+- **Fechas:** usar `Intl.DateTimeFormat(locale)` con `dateStyle`/`timeStyle` o patrón corto; nunca concatenar fechas manualmente.
+- **«Hace X min»:** calcular la diferencia relativa desde `last_checked_at` y formatear con `Intl.RelativeTimeFormat(locale, { numeric: 'auto' })` (p. ej. «hace 5 minutos» / «5 minutes ago»).
+- **Números y moneda:** los precios se capturan y almacenan como texto crudo; para mostrar el valor normalizado se usa `Intl.NumberFormat(locale)` sin asumir moneda. La moneda se muestra con el símbolo capturado o la del sitio.
+- **Zona horaria:** mostrar en la zona local del navegador; en emails, incluir zona o usar UTC explícito en el pie.
+
+## Notificaciones
+
+- El motor de revisión resuelve las claves `alert.*` con el diccionario correspondiente a `users.language` **en el momento del envío**.
+- El asunto del email es `alert.emailSubject` (`es`: «Alerta de cambio: {title}»; `en`: «Price alert: {title}»).
+- El mensaje de Telegram usa el mismo cuerpo en texto plano.
+- Los enlaces al panel usan `VITE_DASHBOARD_URL` y no contienen texto traducible salvo etiquetas.
+
+## Convenciones para añadir textos
+
+1. Añadir la clave en `es.json` y `en.json` en el mismo cambio.
+2. Usar interpolación `{variable}` simple; no incrustar HTML.
+3. Evitar concatenar fragmentos traducibles (usar plantillas completas).
+4. Para plurales, crear claves explícitas (`one`/`other`) si el caso surge; el MVP evita plurales complejos.
+5. Las claves de error usan el código del backend (`errors.<CODE>`).
+
+## Pruebas
+
+- Test de paridad de claves `es.json` ↔ `en.json`.
+- Test de que no hay textos literales visibles en componentes (revisión manual o lint de i18n).
+- Test de renderizado en ambos idiomas para popup, panel, selector y mensajes de alerta.
+- Verificar cambio de idioma persiste en `users.language` y se aplica a la siguiente alerta enviada.

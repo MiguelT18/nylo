@@ -1,0 +1,186 @@
+# 04 — Modelo de datos
+
+## Diagrama entidad-relación
+
+```mermaid
+erDiagram
+    AUTH_USERS ||--|| USERS : "id (1:1)"
+    USERS ||--o{ MONITORS : "user_id"
+    MONITORS ||--o{ HISTORY : "monitor_id"
+
+    USERS {
+        uuid id PK
+        varchar email UK
+        plan_tier plan_tier
+        varchar telegram_chat_id
+        char(2) language
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    MONITORS {
+        uuid id PK
+        uuid user_id FK
+        text url
+        varchar title
+        boolean is_shopify
+        text css_selector
+        alert_rule alert_rule
+        varchar last_value
+        timestamptz last_checked_at
+        int interval_hours
+        monitor_status status
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    HISTORY {
+        uuid id PK
+        uuid monitor_id FK
+        varchar value
+        timestamptz recorded_at
+    }
+
+    WEBHOOK_EVENTS {
+        text event_id PK
+        text provider
+        text event_type
+        timestamptz received_at
+        timestamptz processed_at
+    }
+```
+
+## Enumeraciones
+
+| Enum | Valores | Valor por defecto | Uso |
+|---|---|---|---|
+| `plan_tier` | `FREE`, `PRO`, `AGENCY` | `FREE` | Nivel de suscripción del usuario |
+| `alert_rule` | `ANY`, `PRICE_DROP`, `STOCK` | — (obligatorio) | Regla que dispara la alerta |
+| `monitor_status` | `ACTIVE`, `PAUSED`, `ERROR` | `ACTIVE` | Estado operativo del monitor |
+
+## Diccionario de entidades
+
+### `users`
+
+| Campo | Tipo | Restricciones | Descripción |
+|---|---|---|---|
+| `id` | `UUID` | PK, FK → `auth.users(id)` `ON DELETE CASCADE` | Identificador único vinculado a Supabase Auth |
+| `email` | `VARCHAR` | `UNIQUE`, `NOT NULL` | Correo electrónico del usuario |
+| `plan_tier` | `plan_tier` | `NOT NULL`, `DEFAULT 'FREE'` | Nivel de plan: `FREE`, `PRO` o `AGENCY` |
+| `telegram_chat_id` | `VARCHAR` | `NULL` | Identificador de chat para alertas de Telegram |
+| `language` | `CHAR(2)` | `NOT NULL`, `DEFAULT 'es'`, `CHECK (language IN ('es','en'))` | Preferencia de idioma (`es` / `en`) |
+| `created_at` | `TIMESTAMPTZ` | `NOT NULL`, `DEFAULT NOW()` | Alta del usuario (campo de soporte) |
+| `updated_at` | `TIMESTAMPTZ` | `NOT NULL`, `DEFAULT NOW()` | Última modificación (campo de soporte) |
+
+### `monitors`
+
+| Campo | Tipo | Restricciones | Descripción |
+|---|---|---|---|
+| `id` | `UUID` | PK, `DEFAULT gen_random_uuid()` | Identificador único del monitor |
+| `user_id` | `UUID` | FK → `users.id` `ON DELETE CASCADE`, `NOT NULL` | Propietario del monitor |
+| `url` | `TEXT` | `NOT NULL` | URL del producto competidor (normalizada, sin `.json`) |
+| `title` | `VARCHAR` | `NOT NULL` | Nombre del producto detectado |
+| `is_shopify` | `BOOLEAN` | `NOT NULL`, `DEFAULT false` | Indica uso de lectura nativa JSON en Shopify |
+| `css_selector` | `TEXT` | `NULL` | Selector CSS de respaldo para sitios no Shopify |
+| `alert_rule` | `alert_rule` | `NOT NULL` | Regla: `ANY`, `PRICE_DROP` o `STOCK` |
+| `last_value` | `VARCHAR` | `NOT NULL` | Último precio o estado de stock registrado |
+| `last_checked_at` | `TIMESTAMPTZ` | `NULL` | Fecha/hora de la última revisión exitosa |
+| `interval_hours` | `INT` | `NOT NULL`, `CHECK (interval_hours IN (1,6,24))` | Frecuencia de revisión en horas |
+| `status` | `monitor_status` | `NOT NULL`, `DEFAULT 'ACTIVE'` | Estado: `ACTIVE`, `PAUSED` o `ERROR` |
+| `created_at` | `TIMESTAMPTZ` | `NOT NULL`, `DEFAULT NOW()` | Alta del monitor (campo de soporte) |
+| `updated_at` | `TIMESTAMPTZ` | `NOT NULL`, `DEFAULT NOW()` | Última modificación (campo de soporte) |
+
+### `history`
+
+| Campo | Tipo | Restricciones | Descripción |
+|---|---|---|---|
+| `id` | `UUID` | PK, `DEFAULT gen_random_uuid()` | Identificador del registro histórico |
+| `monitor_id` | `UUID` | FK → `monitors.id` `ON DELETE CASCADE`, `NOT NULL` | Monitor al que pertenece el dato |
+| `value` | `VARCHAR` | `NOT NULL` | Valor capturado en ese instante |
+| `recorded_at` | `TIMESTAMPTZ` | `NOT NULL`, `DEFAULT NOW()` | Marca de tiempo de la captura |
+
+### `webhook_events` (extensión mínima por caso borde 3)
+
+| Campo | Tipo | Restricciones | Descripción |
+|---|---|---|---|
+| `event_id` | `TEXT` | PK | Identificador del evento del MoR |
+| `provider` | `TEXT` | `NOT NULL` | Proveedor de cobro (p. ej. `polar`, `lemonsqueezy`, `paddle`) |
+| `event_type` | `TEXT` | `NULL` | Tipo de evento normalizado (`subscription.created`, etc.) |
+| `received_at` | `TIMESTAMPTZ` | `NOT NULL`, `DEFAULT NOW()` | Primer intento recibido |
+| `processed_at` | `TIMESTAMPTZ` | `NULL` | Momento en que se aplicó el efecto |
+
+## Índices
+
+| Índice | Tabla | Uso |
+|---|---|---|
+| `monitors_user_id_status_idx` | `monitors(user_id, status)` | Listar monitores del usuario y contar activos para cuota |
+| `monitors_due_idx` | `monitors(status, last_checked_at)` | Motor de revisión: monitores `ACTIVE` vencidos |
+| `history_monitor_recorded_idx` | `history(monitor_id, recorded_at DESC)` | Historial y gráficas del panel |
+| `history_recorded_at_idx` | `history(recorded_at)` | Retención/limpieza opcional |
+
+## Reglas de integridad derivadas
+
+1. **Cuota por plan:** un trigger `BEFORE INSERT OR UPDATE` sobre `monitors` comprueba:
+   - que `interval_hours` no sea menor que el mínimo del plan del usuario;
+   - que al activar un monitor (`status = 'ACTIVE'`) el número de monitores activos no supere el máximo del plan.
+2. **Aislamiento multi-tenant:** `user_id` es siempre el propietario; todas las consultas de usuario filtran por `auth.uid()` vía RLS.
+3. **Historial inmutable para el usuario:** el cliente puede leer su historial, pero solo el motor (service role) inserta registros.
+4. **Borrado en cascada:** eliminar un usuario elimina sus monitores; eliminar un monitor elimina su historial.
+5. **Idempotencia de cobros:** `webhook_events.event_id` es PK; el webhook inserta el evento con `ON CONFLICT DO NOTHING` antes de modificar `plan_tier` y marca `processed_at`.
+6. **`plan_tier` no auto-editable:** el rol `authenticated` solo puede actualizar `email`, `telegram_chat_id` y `language` en su fila de `users`; `plan_tier` lo cambia el webhook con service role.
+
+## Políticas RLS
+
+| Tabla | SELECT | INSERT | UPDATE | DELETE |
+|---|---|---|---|---|
+| `users` | propia fila | solo trigger `handle_new_user` / service role | propia fila, columnas `email`, `telegram_chat_id`, `language` | solo service role (cascada de Auth) |
+| `monitors` | propios (`user_id = auth.uid()`) | propios (`WITH CHECK user_id = auth.uid()`) | propios | propios |
+| `history` | historial de monitores propios | solo service role | solo service role | solo service role (o cascada) |
+| `webhook_events` | solo service role | solo service role | solo service role | solo service role |
+
+El motor de revisión y el webhook usan `SUPABASE_SERVICE_ROLE_KEY`, por lo que omiten RLS. La clave nunca se expone en la extensión ni en el panel.
+
+## DDL
+
+El esquema completo, enums, índices, trigger de alta de usuario, trigger de cuotas y políticas RLS están en:
+
+- [`supabase/migrations/0001_init.sql`](../supabase/migrations/0001_init.sql)
+
+## Extensiones previstas (fuera del MVP inicial)
+
+| Extensión | Motivo | Propuesta |
+|---|---|---|
+| `workspace_members` | El plan `AGENCY` incluye «acceso para 3 usuarios» y el modelo base no lo contempla | Tabla `(workspace_id, user_id, role)` con RLS por pertenencia; monitores pasan a pertenecer a un workspace. Diseñar antes de vender `AGENCY` |
+| `alert_deliveries` | Auditoría de envíos y reintentos | `(id, monitor_id, channel, status, error, sent_at)` |
+| `monitor_variants` | Monitorizar variantes específicas de Shopify | Guardar `variant_id` y `variant_title` en `monitors` |
+| Retención de historial | Crecimiento indefinido en plan `FREE` | Política de retención de 30 días para `FREE`, completa para `PRO`/`AGENCY` (alineado con el plan) |
+
+## Consultas clave
+
+```sql
+-- Monitores vencidos para el motor de revisión
+select *
+from public.monitors
+where status = 'ACTIVE'
+  and (last_checked_at is null
+       or now() - last_checked_at >= make_interval(hours => interval_hours))
+order by last_checked_at nulls first;
+
+-- Conteo de monitores activos para cuota
+select count(*)
+from public.monitors
+where user_id = $1 and status = 'ACTIVE';
+
+-- Historial de un monitor para el panel
+select value, recorded_at
+from public.history
+where monitor_id = $1
+order by recorded_at desc;
+```
+
+## Retención y privacidad
+
+- Los datos mínimos personales son: email, idioma, `telegram_chat_id` y monitores.
+- El email se usa para autenticación, alertas y facturación (esta última la gestiona el MoR).
+- No se almacenan contraseñas, datos de pago ni contenido completo de las páginas.
+- Al eliminar la cuenta se eliminan `users`, `monitors` e `history` en cascada.

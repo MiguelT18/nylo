@@ -1,0 +1,153 @@
+# 06 — Lógica de precios y alertas
+
+## Normalización de precios internacionales
+
+Los precios se almacenan como **texto** en `monitors.last_value` y `history.value` porque una misma regla `STOCK` puede guardar valores no numéricos (`in_stock`, `out_of_stock`, etc.). Antes de comparar precios se normaliza el texto a un número decimal.
+
+### Pseudocódigo fuente
+
+```text
+FUNCION NormalizarPrecio(texto_crudo: CADENA) -> DECIMAL
+INICIO
+  limpio <- EliminarCaracteresNoNumericos(texto_crudo, permitir=".,")
+  SI limpio contiene "," Y "." ENTONCES
+    SI Posicion(",") > Posicion(".") ENTONCES
+      // Formato europeo: 1.299,50
+      limpio <- Reemplazar(limpio, ".", "")
+      limpio <- Reemplazar(limpio, ",", ".")
+    SINO
+      // Formato estadounidense: 1,299.50
+      limpio <- Reemplazar(limpio, ",", "")
+    FIN SI
+  SINO SI limpio contiene "," ENTONCES
+    SI CantidadDigitosDespuesDe(",") == 2 ENTONCES
+      limpio <- Reemplazar(limpio, ",", ".")
+    SINO
+      limpio <- Reemplazar(limpio, ",", "")
+    FIN SI
+  FIN SI
+  RETORNAR ConvertirADecimal(limpio)
+FIN
+```
+
+### Reglas precisas
+
+1. **Eliminar caracteres no numéricos** excepto dígitos, `.` y `,`. También se eliminan espacios, símbolos de moneda (`$`, `€`, `£`, `¥`), letras y separadores de miles no estándar.
+2. **Ambos separadores presentes:** el que aparece **más a la derecha** es el separador decimal.
+   - `,` más a la derecha → formato europeo (`1.299,50` → `1299.50`).
+   - `.` más a la derecha → formato estadounidense (`1,299.50` → `1299.50`).
+3. **Solo coma:**
+   - Exactamente 2 dígitos después de la coma → decimal (`19,99` → `19.99`).
+   - En cualquier otro caso → separador de miles, se elimina (`1,299` → `1299`).
+4. **Solo punto:** se interpreta como decimal estándar (`19.99` → `19.99`). Si hay varios puntos sin coma (p. ej. `1.299.000`), se toma el último como decimal y los anteriores como miles (extensión derivada; el pseudocódigo original no lo cubre).
+5. **Sin dígitos** o resultado no parseable → error `INVALID_PRICE`.
+6. **Precisión:** usar aritmética decimal (no coma flotante binaria) para comparar importes; como mínimo, comparar con dos decimales.
+
+### Ejemplos de prueba
+
+| Entrada | Formato | Resultado |
+|---|---|---|
+| `$1,299.50` | EE. UU. | `1299.50` |
+| `1,299.50 USD` | EE. UU. | `1299.50` |
+| `1.299,50 €` | Europeo | `1299.50` |
+| `19,99 €` | Europeo | `19.99` |
+| `19.99` | Decimal estándar | `19.99` |
+| `1,299 €` | Miles sin decimales | `1299` |
+| `1.299 €` | Miles europeo sin decimales (extensión) | `1299` |
+| `1.299.000,00` | Europeo con millones | `1299000.00` |
+| `0,50` | Europeo | `0.50` |
+| `12` | Entero | `12` |
+| `gratis` | No numérico | error `INVALID_PRICE` |
+
+## Reglas de alerta
+
+| Regla | Condición de disparo | Comparación | Notas |
+|---|---|---|---|
+| `ANY` | `valor_nuevo_raw != monitor.last_value` | Texto exacto (tras recortar espacios) | Detecta cualquier cambio de precio o stock, incluso subidas |
+| `PRICE_DROP` | `precio_nuevo < precio_anterior` | Normalizado decimal | Solo bajadas de precio; una subida actualiza `last_value` e historial pero no alerta |
+| `STOCK` | `EsEstadoStockDiferente(last_value, valor_nuevo_raw)` | Estado de stock normalizado | Cambios de disponibilidad |
+
+### `ANY`
+
+- Compara el texto capturado con `monitors.last_value` (ambos normalizados con `trim`).
+- Se dispara con cualquier diferencia, incluyendo cambios de formato que representen el mismo importe (`$19.99` → `19,99 €`). Para reducir ruido, opcionalmente comparar primero el valor normalizado; el pseudocódigo fuente usa el texto crudo, por lo que se respeta y se documenta como comportamiento esperado.
+
+### `PRICE_DROP`
+
+- Requiere que ambos valores sean precios normalizables; si alguno es inválido, no se dispara la alerta y se registra un error de evaluación.
+- `precio_nuevo < precio_anterior` estrictamente menor; igual no alerta.
+- Una bajada dispara alerta; una subida actualiza `last_value` y `history` sin alerta.
+
+### `STOCK`
+
+`EsEstadoStockDiferente` compara el estado de disponibilidad normalizado, no el texto literal. Estados canónicos propuestos:
+
+| Estado canónico | Valores de entrada reconocidos (ejemplos) |
+|---|---|
+| `IN_STOCK` | `in stock`, `available`, `en stock`, `disponible`, `true`, `1` |
+| `OUT_OF_STOCK` | `out of stock`, `sold out`, `agotado`, `no disponible`, `false`, `0`, `unavailable` |
+| `UNKNOWN` | cualquier otro texto no reconocido |
+
+- La comparación distingue `IN_STOCK` ↔ `OUT_OF_STOCK`; si un valor pasa a `UNKNOWN`, se trata como cambio (y puede provocar falsos positivos por cambio de diseño de la tienda).
+- En Shopify, el estado se deriva de `variant.available` (boolean) → `IN_STOCK` / `OUT_OF_STOCK`.
+- Para el selector visual, el texto o atributo capturado se mapea con la tabla anterior; si no se reconoce, se guarda el texto crudo y se compara literalmente.
+
+### Flujo de evaluación
+
+```text
+nuevo = trim(valor_nuevo_raw)
+anterior = trim(monitor.last_value)
+si nuevo == anterior: no hay cambio (no historial, no alerta)
+
+si hay cambio:
+  insertar history(monitor_id, nuevo, NOW())
+  según alert_rule:
+    ANY        -> notificar = (nuevo != anterior)
+    PRICE_DROP -> notificar = parse(nuevo) < parse(anterior)
+    STOCK      -> notificar = estado(nuevo) != estado(anterior)
+  si notificar: construir mensaje y enviar según plan/canales
+  actualizar last_value = nuevo
+```
+
+## Mensajes de alerta
+
+Plantillas base (los diccionarios contienen las claves; el servidor las resuelve según `users.language`):
+
+**Español (`es`)**
+
+```text
+Asunto: Alerta de cambio: {title}
+
+Producto: {title}
+Antes: {last_value}
+Ahora: {new_value}
+Regla: {alert_rule_label}
+URL: {url}
+Revisado: {recorded_at}
+```
+
+**Inglés (`en`)**
+
+```text
+Subject: Price alert: {title}
+
+Product: {title}
+Before: {last_value}
+Now: {new_value}
+Rule: {alert_rule_label}
+URL: {url}
+Checked: {recorded_at}
+```
+
+| Regla | Etiqueta `es` | Etiqueta `en` |
+|---|---|---|
+| `ANY` | Cualquier cambio | Any change |
+| `PRICE_DROP` | Bajada de precio | Price drop |
+| `STOCK` | Cambio de stock | Stock change |
+
+## Límites y decisiones
+
+- Los precios pueden tener decimales variables por moneda; no se redondea el valor almacenado, solo en la presentación.
+- El símbolo de moneda **no** forma parte de la comparación numérica; el MVP asume que un monitor compara la misma tienda/moneda. Cambios de moneda no se detectan (mejora futura).
+- Si el selector captura un precio con texto adicional (`Desde 19,99 €`), `EliminarCaracteresNoNumericos` deja `19,99` y funciona; si captura varios precios concatenados (`19,9929,99`), el resultado es inválido y se registra error. El selector debe apuntar al precio principal.
+- Las funciones viven en `packages/shared/src/pricing/normalize-price.ts` y `packages/shared/src/alerts/evaluate-alert.ts` y deben tener pruebas unitarias exhaustivas (ver [Pruebas y validación](11-pruebas-y-validacion.md)).
