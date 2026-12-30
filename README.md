@@ -182,7 +182,7 @@ python scripts/verify-docs.py
 ## Siguientes pasos
 
 1. Revisar la tarea T-000 en el [tablero](docs/tablero.md) con `python scripts/verify-docs.py`.
-2. Configurar el remoto `origin` y subir `main` y `dev`; completar T-001 con los hooks, linters, pruebas, CI, versionado y el commit del scaffold Vite existente.
+2. Completar T-001 con los hooks, linters, pruebas, CI y versionado.
 3. Levantar Supabase local y aplicar `supabase/migrations/0001_init.sql` (T-002).
 4. Implementar `packages/shared` (normalización de precios, reglas de alerta, límites de plan) con sus pruebas (T-003).
 5. Desarrollar la extensión, el motor de revisión y el panel según los sprints del [plan de ejecución](docs/10-plan-de-ejecucion.md).

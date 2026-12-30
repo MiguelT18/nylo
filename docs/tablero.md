@@ -12,7 +12,7 @@
 
 | ID | Tarea | RF/RNF | Dependencias |
 |---|---|---|---|
-| T-001 | Infraestructura del repositorio: hooks `.githooks/`, `package.json` raíz y workspaces, TypeScript/Vite, linters, CI y scripts documentados; remoto `origin` y push (`main`/`dev` ya inicializados en local) | RNF-01, RNF-04 | T-000 revisada; remoto `origin` |
+| T-001 | Infraestructura del repositorio: hooks `.githooks/`, `package.json` raíz y workspaces, TypeScript/Vite, linters, CI y scripts documentados (remoto `origin` y scaffold Vite ya publicados) | RNF-01, RNF-04 | T-000 revisada |
 | T-002 | Supabase local: `supabase init`, `supabase start`, aplicar `0001_init.sql`, pruebas de trigger `handle_new_user`, cuotas y RLS | RF-01, RF-06 | T-001 |
 | T-003 | Dominio compartido: `packages/shared` con normalización de precios, reglas de alerta, límites de plan, Shopify y pruebas T-PRICE/T-ALERT | RF-02, RF-05, RF-06 | T-001 |
 | T-004 | Extensión base: popup React + TS, cliente Supabase, Google OAuth y Magic Link | RF-01, RNF-01, RNF-03 | T-001, T-002 |
@@ -38,7 +38,7 @@ Ninguna tarea actualmente en curso.
   - Documentación completa: `docs/01`–`docs/13`, `docs/trazabilidad.md`, `docs/decisiones.md`, `docs/ideas-y-propuestas.md`, `docs/estado.md`, `docs/tablero.md` y ADRs `0001`–`0005`.
   - Árbol de directorios: `extension/`, `dashboard/`, `packages/shared/`, `supabase/`, `scripts/`, `.github/workflows/` con `.gitkeep` y READMEs de módulo.
   - Artefactos base: `supabase/migrations/0001_init.sql` (enums, tablas, índices, triggers de alta y cuotas, RLS, `claim_webhook_event`), diccionarios `es.json`/`en.json` (65 claves) en extensión y panel, `.env.example`, `.gitignore`, `scripts/verify-docs.py`.
-- **Commits:** locales en `dev`, sin publicar (ver `git log`): `docs(especificacion)`, `feat(supabase)`, `chore(shared)` y `docs(contexto)`. **Pendiente para la definición de hecho:** configurar `origin` y hacer push a `origin/dev` (no hay remoto todavía).
+- **Commits:** publicados en `origin/dev` (ver `git log`): `docs(especificacion)`, `feat(supabase)`, `chore(shared)` y `docs(contexto)`.
 - **Comandos para comprobarlo:**
 
   ```powershell
@@ -51,7 +51,7 @@ Ninguna tarea actualmente en curso.
 
 ## Bloqueado
 
-Ninguna tarea bloqueada. Nota: el repositorio está inicializado en local (`main` + `dev`) pero no tiene `origin`; el push de T-000 queda pendiente hasta que exista el remoto.
+Ninguna tarea bloqueada.
 
 ## Hecho
 

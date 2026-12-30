@@ -4,7 +4,7 @@
 
 ## Fase actual
 
-**Fundaciones documentales completadas; scaffold Vite mínimo listo.** El repositorio contiene la documentación técnica derivada del PDF fuente, el árbol de directorios del MVP, la migración inicial de Supabase, los diccionarios i18n base y la ficha de verificación documental. Git está inicializado en local (`main` y `dev`) con los cambios previos confirmados en `dev`, todavía **sin remoto ni hooks**. Existe `package.json` raíz con workspaces y un scaffold Vite + React + TypeScript del panel y del popup de la extensión; aún no hay funcionalidades de producto, pruebas, linters ni CI. Los archivos del scaffold están en el árbol de trabajo, pendientes de confirmar en T-001.
+**Fundaciones documentales completadas; scaffold Vite mínimo listo.** El repositorio contiene la documentación técnica derivada del PDF fuente, el árbol de directorios del MVP, la migración inicial de Supabase, los diccionarios i18n base y la ficha de verificación documental. `main` y `dev` están publicadas en `origin` (`git@github.com:MiguelT18/nylo.git`), todavía **sin hooks**. Existe `package.json` raíz con workspaces y un scaffold Vite + React + TypeScript del panel y del popup de la extensión; aún no hay funcionalidades de producto, pruebas, linters ni CI. El scaffold está confirmado en `dev`; el resto de T-001 sigue pendiente.
 
 ## Fuente de verdad
 
@@ -22,21 +22,19 @@
 | Esquema SQL y RLS (`supabase/migrations/0001_init.sql`) | Creado; pendiente probar en Supabase local (T-002) |
 | Diccionarios i18n `es`/`en` en extensión y panel | Creados (65 claves, paridad verificada) |
 | Script de verificación documental (`scripts/verify-docs.py`) | Creado y ejecutado |
-| Repositorio Git (`.git`, `main`, `dev`) | Inicializado en local; hooks y remoto pendientes (T-001) |
+| Repositorio Git (`.git`, `main`, `dev`) | Publicado en `origin`; hooks pendientes (T-001) |
 | `package.json` raíz, workspaces y scaffold Vite/TypeScript | Creado: scripts `dev`, `dev:extension`, `build` y `typecheck`; panel en `:5180` y popup en `:5181`; pendiente linters, pruebas, CI y versionado (T-001) |
 | Código de aplicación (extensión, panel, funciones) | Placeholder visual mínimo; funcionalidades pendientes (Semanas 1–2) |
 
 ## Siguiente paso
 
 1. Otra sesión revisa **T-000** en [`docs/tablero.md`](tablero.md) con `python scripts/verify-docs.py` y la lista de verificación.
-2. Cuando Miguel cree el remoto, se configura `origin` y se hace `git push -u origin main` y `git push -u origin dev`.
-3. Completar **T-001 (Infraestructura del repositorio)**: revisar y confirmar el scaffold Vite, hooks `.githooks/`, linters, Vitest, CI, versionado, `CHANGELOG.md` y scripts documentados.
-4. Después T-002 (Supabase local + migración probada con RLS) y T-003 (`packages/shared` con pruebas).
+2. Completar **T-001 (Infraestructura del repositorio)**: revisar el scaffold Vite y añadir hooks `.githooks/`, linters, Vitest, CI, versionado, `CHANGELOG.md` y scripts documentados.
+3. Después T-002 (Supabase local + migración probada con RLS) y T-003 (`packages/shared` con pruebas).
 
 ## Pendientes
 
-- Configurar el remoto `origin` y publicar `main` y `dev` (no existe remoto todavía; los commits locales ya están en `dev`).
-- Cerrar T-001: confirmar el scaffold en Git, crear hooks, añadir linters, pruebas, CI, versión inicial y `CHANGELOG.md`.
+- Cerrar T-001: crear hooks, añadir linters, pruebas, CI, versión inicial y `CHANGELOG.md`.
 - Probar la migración `0001_init.sql` contra Supabase local (T-002).
 - Implementar y probar la lógica pura de dominio (T-003).
 - Implementar extensión, motor de revisión, alertas, panel y webhook MoR (T-004–T-008).
@@ -83,4 +81,3 @@ Resultado de la última ejecución (2026-12-30): `npm install`, `npm run typeche
 - Carga de `extension/dist` como extensión desempaquetada en Chrome, Brave u Opera (solo se verificó el popup en vista previa web).
 - Flujos reales de producto (auth, monitores, alertas, panel y cobros).
 - `npm test` y `npm run lint` (aún no existen; T-001).
-- Push a `origin/dev` (no hay remoto configurado; los commits locales están en `dev`).
