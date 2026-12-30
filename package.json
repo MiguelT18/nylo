@@ -1,5 +1,6 @@
 {
   "name": "nylo",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
   "workspaces": [
@@ -14,9 +15,15 @@
     "dev": "npm run dev -w dashboard",
     "dev:extension": "npm run dev -w extension",
     "build": "npm run build -w packages/shared && npm run build -w dashboard && npm run build -w extension",
-    "typecheck": "npm run typecheck --workspaces --if-present"
+    "typecheck": "npm run typecheck --workspaces --if-present && tsc -p scripts",
+    "test": "vitest run",
+    "lint": "oxlint --deny-warnings",
+    "prepare": "git config core.hooksPath .githooks || exit 0"
   },
   "devDependencies": {
-    "typescript": "^7.0.2"
+    "@types/node": "^24.19.5",
+    "oxlint": "^1.100.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
   }
 }

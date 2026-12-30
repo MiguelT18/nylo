@@ -77,11 +77,13 @@ El repositorio tiene `package.json` raíz con workspaces (`packages/shared`, `ex
 npm install
 npm run dev            # panel Vite en http://localhost:5180
 npm run dev:extension  # vista previa web del popup en http://localhost:5181
-npm run typecheck      # TypeScript estricto en los tres workspaces
+npm test               # vitest: i18n, versión y hooks (el dominio llega con T-003)
+npm run lint           # oxlint; cualquier aviso cuenta como error
+npm run typecheck      # TypeScript estricto en los tres workspaces y en scripts/
 npm run build          # shared + panel + extensión; salidas en dashboard/dist y extension/dist
 ```
 
-`npm test`, `npm run lint` y CI aún no existen: se añaden al completar T-001. Para probar la extensión como extensión, ejecuta `npm run build` y carga `extension/dist` en Chrome, Brave u Opera; `npm run dev:extension` solo sirve el popup como vista previa web.
+`npm install` activa los hooks de `.githooks/` (`commit-msg` valida el mensaje; `pre-commit` bloquea archivos prohibidos y, si hay código, ejecuta lint, tipos y pruebas). `.claude/settings.json` añade el hook Stop, que avisa una vez si queda algo sin confirmar o subir. La CI (`.github/workflows/ci.yml`) repite las comprobaciones en `dev`, `main` y los PR. Para probar la extensión como extensión, ejecuta `npm run build` y carga `extension/dist` en Chrome, Brave u Opera; `npm run dev:extension` solo sirve el popup como vista previa web.
 
 Supabase se desarrolla y se prueba siempre contra la base **local**; producción solo recibe migraciones ya probadas:
 

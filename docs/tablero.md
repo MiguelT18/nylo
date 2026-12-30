@@ -12,7 +12,6 @@
 
 | ID | Tarea | RF/RNF | Dependencias |
 |---|---|---|---|
-| T-001 | Infraestructura del repositorio: hooks `.githooks/`, `package.json` raíz y workspaces, TypeScript/Vite, linters, CI y scripts documentados (remoto `origin` y scaffold Vite ya publicados) | RNF-01, RNF-04 | T-000 revisada |
 | T-002 | Supabase local: `supabase init`, `supabase start`, aplicar `0001_init.sql`, pruebas de trigger `handle_new_user`, cuotas y RLS | RF-01, RF-06 | T-001 |
 | T-003 | Dominio compartido: `packages/shared` con normalización de precios, reglas de alerta, límites de plan, Shopify y pruebas T-PRICE/T-ALERT | RF-02, RF-05, RF-06 | T-001 |
 | T-004 | Extensión base: popup React + TS, cliente Supabase, Google OAuth y Magic Link | RF-01, RNF-01, RNF-03 | T-001, T-002 |
@@ -47,7 +46,31 @@ Ninguna tarea actualmente en curso.
 
 - **Resultados obtenidos (2026-12-30):** `ALL CHECKS PASSED` — i18n extensión 65 claves con paridad `es`/`en`; i18n panel 65 claves con paridad `es`/`en`; 31 archivos Markdown sin enlaces locales rotos; migración SQL con tablas/funciones clave; PDF fuente presente en `docs/fuente/`.
 - **Criterios de aceptación:** los documentos solicitados existen y son coherentes con el PDF; el PDF está en `docs/fuente/`; el árbol refleja la arquitectura; la migración no contradice el modelo de datos; i18n tiene las mismas claves en ambos idiomas.
-- **Revisor:** pendiente (otra sesión distinta a la implementadora). Al aprobar, mover a **Hecho** y continuar con T-001.
+- **Revisor:** pendiente (otra sesión distinta a la implementadora). Al aprobar, mover a **Hecho**.
+
+### T-001 — Infraestructura del repositorio
+
+- **Fecha de paso a revisión:** 2026-12-30
+- **Agente:** sesión Claude Code (implementación; pendiente de revisión por otra sesión). Se empezó antes de revisar T-000 a petición de Miguel.
+- **Requisitos:** RNF-01, RNF-04.
+- **Qué se hizo:**
+  - Scaffold Vite, React y TypeScript con workspaces, y remoto `origin` con `main` y `dev`.
+  - Hooks `commit-msg` y `pre-commit` en `.githooks/`, que `npm install` activa, y hook Stop de Claude Code.
+  - Lint con oxlint (`DEC-015`), que rechaza `any` y textos visibles sin i18n en JSX.
+  - Pruebas con Vitest: paridad i18n, versión frente a `CHANGELOG.md` y manifiesto, y lógica de los hooks.
+  - CI en GitHub Actions; versión `0.1.0` en `package.json` y `CHANGELOG.md`, sin etiqueta hasta publicarla.
+- **Commits:** en `origin/dev`, desde `build(repo): añadir scaffold Vite y React con workspaces` (ver `git log`).
+- **Comandos para comprobarlo:**
+
+  ```sh
+  npm ci
+  npm run lint && npm run typecheck && npm test && npm run build
+  python scripts/verify-docs.py
+  git config core.hooksPath   # .githooks
+  ```
+
+- **Resultados obtenidos (2026-12-30):** todo pasa en local (35 pruebas). Cada hook se probó con un caso válido y otro que debe bloquear.
+- **Revisor:** pendiente (otra sesión).
 
 ## Bloqueado
 

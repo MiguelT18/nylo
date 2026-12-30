@@ -4,7 +4,7 @@
 
 ## Fase actual
 
-**Fundaciones documentales completadas; scaffold Vite mínimo listo.** El repositorio contiene la documentación técnica derivada del PDF fuente, el árbol de directorios del MVP, la migración inicial de Supabase, los diccionarios i18n base y la ficha de verificación documental. `main` y `dev` están publicadas en `origin` (`git@github.com:MiguelT18/nylo.git`), todavía **sin hooks**. Existe `package.json` raíz con workspaces y un scaffold Vite + React + TypeScript del panel y del popup de la extensión; aún no hay funcionalidades de producto, pruebas, linters ni CI. El scaffold está confirmado en `dev`; el resto de T-001 sigue pendiente.
+**Fundaciones documentales completadas; infraestructura del repositorio lista, pendiente de revisión.** El repositorio contiene la documentación técnica derivada del PDF fuente, el árbol de directorios del MVP, la migración inicial de Supabase, los diccionarios i18n base y la ficha de verificación documental. `main` y `dev` están publicadas en `origin` (`git@github.com:MiguelT18/nylo.git`), con hooks y CI. Existe `package.json` raíz con workspaces y un scaffold Vite + React + TypeScript del panel y del popup de la extensión; hay lint, pruebas y versión `0.1.0` (sin publicar ni etiquetar). Aún no hay funcionalidades de producto.
 
 ## Fuente de verdad
 
@@ -22,19 +22,18 @@
 | Esquema SQL y RLS (`supabase/migrations/0001_init.sql`) | Creado; pendiente probar en Supabase local (T-002) |
 | Diccionarios i18n `es`/`en` en extensión y panel | Creados (65 claves, paridad verificada) |
 | Script de verificación documental (`scripts/verify-docs.py`) | Creado y ejecutado |
-| Repositorio Git (`.git`, `main`, `dev`) | Publicado en `origin`; hooks pendientes (T-001) |
-| `package.json` raíz, workspaces y scaffold Vite/TypeScript | Creado: scripts `dev`, `dev:extension`, `build` y `typecheck`; panel en `:5180` y popup en `:5181`; pendiente linters, pruebas, CI y versionado (T-001) |
+| Repositorio Git (`.git`, `main`, `dev`) | Publicado en `origin`; hooks en `.githooks/`, hook Stop en `.claude/settings.json` y CI en `.github/workflows/ci.yml` |
+| `package.json` raíz, workspaces y scaffold Vite/TypeScript | Creado: scripts `dev`, `dev:extension`, `build`, `typecheck`, `test` (Vitest) y `lint` (oxlint); panel en `:5180` y popup en `:5181` |
 | Código de aplicación (extensión, panel, funciones) | Placeholder visual mínimo; funcionalidades pendientes (Semanas 1–2) |
 
 ## Siguiente paso
 
-1. Otra sesión revisa **T-000** en [`docs/tablero.md`](tablero.md) con `python scripts/verify-docs.py` y la lista de verificación.
-2. Completar **T-001 (Infraestructura del repositorio)**: revisar el scaffold Vite y añadir hooks `.githooks/`, linters, Vitest, CI, versionado, `CHANGELOG.md` y scripts documentados.
-3. Después T-002 (Supabase local + migración probada con RLS) y T-003 (`packages/shared` con pruebas).
+1. Otra sesión revisa **T-000** y **T-001** en [`docs/tablero.md`](tablero.md) con los comandos indicados allí.
+2. Después T-002 (Supabase local + migración probada con RLS) y T-003 (`packages/shared` con pruebas).
 
 ## Pendientes
 
-- Cerrar T-001: crear hooks, añadir linters, pruebas, CI, versión inicial y `CHANGELOG.md`.
+- Publicar `v0.1.0` cuando se apruebe T-001 y Miguel autorice pasar a `main`.
 - Probar la migración `0001_init.sql` contra Supabase local (T-002).
 - Implementar y probar la lógica pura de dominio (T-003).
 - Implementar extensión, motor de revisión, alertas, panel y webhook MoR (T-004–T-008).
@@ -64,20 +63,21 @@ Desde la raíz:
 npm install
 npm run dev            # panel Vite en http://localhost:5180
 npm run dev:extension  # vista previa web del popup en http://localhost:5181
-npm run typecheck      # TypeScript estricto en los tres workspaces
+npm test               # vitest
+npm run lint           # oxlint
+npm run typecheck      # TypeScript estricto en los tres workspaces y en scripts/
 npm run build          # shared + panel + extensión; salidas en dashboard/dist y extension/dist
 python scripts/verify-docs.py
 ```
 
-Los puertos `5180` y `5181` se eligieron para no chocar con otros proyectos Vite locales. `npm test` y `npm run lint` todavía no existen (se añaden en T-001).
+Los puertos `5180` y `5181` se eligieron para no chocar con otros proyectos Vite locales.
 
 Para probar la extensión como extensión: `npm run build` y cargar `extension/dist` en Chrome, Brave u Opera. `npm run dev:extension` solo sirve el popup como vista previa web.
 
-Resultado de la última ejecución (2026-12-30): `npm install`, `npm run typecheck` y `npm run build` pasan; ambos servidores de desarrollo responden `200` y renderizan el placeholder en Edge headless (360 px y 1280 px, claro y oscuro); `python scripts/verify-docs.py` pasa.
+Resultado de la última ejecución (2026-12-30): `npm install`, `npm test` (35 pruebas), `npm run lint`, `npm run typecheck` y `npm run build` pasan; ambos servidores de desarrollo responden `200` y renderizan el placeholder en Edge headless (360 px y 1280 px, claro y oscuro); `python scripts/verify-docs.py` pasa.
 
 ## Lo que no se pudo probar
 
 - Migración SQL contra PostgreSQL/Supabase real (no hay Supabase CLI/proyecto local levantado).
 - Carga de `extension/dist` como extensión desempaquetada en Chrome, Brave u Opera (solo se verificó el popup en vista previa web).
 - Flujos reales de producto (auth, monitores, alertas, panel y cobros).
-- `npm test` y `npm run lint` (aún no existen; T-001).

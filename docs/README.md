@@ -55,6 +55,6 @@ Estos puntos no están completamente definidos en el PDF y se documentan con una
 | Esquema SQL y RLS (`supabase/migrations/0001_init.sql`) | Creado |
 | Diccionarios i18n (`extension/src/i18n`, `dashboard/src/i18n`) | Creados con claves base |
 | Verificación documental (`scripts/verify-docs.py`) | Creada y en verde |
-| Configuración de build (Vite, TypeScript, package.json) | Scaffold Vite/TypeScript creado; linters, pruebas y CI pendientes (T-001) |
+| Configuración de build (Vite, TypeScript, package.json) | Scaffold, lint, pruebas y CI creados (T-001) |
 | Código de aplicación | Placeholder mínimo de panel y popup; funcionalidades pendientes (Semanas 1–2) |
-| Repositorio Git | Inicializado en local (`main` + `dev`); remoto y hooks pendientes (T-001) |
+| Repositorio Git | Publicado en `origin` (`main` + `dev`), con hooks |

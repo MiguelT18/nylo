@@ -47,6 +47,10 @@ nylo/
 ├── package.json                    # workspaces y scripts raíz
 ├── package-lock.json
 ├── tsconfig.base.json              # TypeScript estricto compartido
+├── vitest.config.ts
+├── .oxlintrc.json
+├── CHANGELOG.md
+├── .githooks/                      # commit-msg y pre-commit
 ├── .env.example
 ├── .gitignore
 ├── docs/
@@ -132,9 +136,13 @@ nylo/
 │   │       └── shopify/            # Fetch y fallback HTML/CSS
 │   └── tests/
 ├── scripts/                        # Scripts de validación, seed y operación
+│   ├── check-session.ts            # Hook Stop: avisa de trabajo sin confirmar o subir
+│   ├── commit-message.ts           # Valida Conventional Commits
+│   ├── pre-commit.ts               # Comprobaciones antes de cada commit
+│   ├── tests/                      # Pruebas de hooks y versión
 │   └── verify-docs.py              # Verifica i18n, enlaces, SQL base y PDF fuente
 └── .github/
-    └── workflows/                  # CI (typecheck, lint, tests)
+    └── workflows/ci.yml            # CI: lint, tipos, pruebas, build y docs
 ```
 
 ## Desarrollo local
@@ -145,13 +153,15 @@ Requisitos: Node.js 24 o superior y npm. Desde la raíz:
 npm install
 npm run dev            # panel: http://localhost:5180
 npm run dev:extension  # vista previa del popup: http://localhost:5181
+npm test
+npm run lint
 npm run typecheck
 npm run build          # dashboard/dist y extension/dist
 python scripts/verify-docs.py
 ```
 
 - `npm run dev:extension` sirve el popup como página web; para probarlo como extensión, ejecuta `npm run build` y carga `extension/dist` en `chrome://extensions`, `brave://extensions` u `opera://extensions` (modo desarrollador).
-- `npm test` y `npm run lint` se añadirán al completar T-001.
+- `npm install` activa los hooks de Git de `.githooks/`; la CI repite las mismas comprobaciones en GitHub.
 - La extensión todavía no tiene login, selector ni service worker; el panel solo muestra el placeholder visual y los textos base de i18n.
 
 ## Documentación
@@ -181,8 +191,7 @@ python scripts/verify-docs.py
 
 ## Siguientes pasos
 
-1. Revisar la tarea T-000 en el [tablero](docs/tablero.md) con `python scripts/verify-docs.py`.
-2. Completar T-001 con los hooks, linters, pruebas, CI y versionado.
-3. Levantar Supabase local y aplicar `supabase/migrations/0001_init.sql` (T-002).
-4. Implementar `packages/shared` (normalización de precios, reglas de alerta, límites de plan) con sus pruebas (T-003).
-5. Desarrollar la extensión, el motor de revisión y el panel según los sprints del [plan de ejecución](docs/10-plan-de-ejecucion.md).
+1. Revisar las tareas T-000 y T-001 en el [tablero](docs/tablero.md) con `python scripts/verify-docs.py`.
+2. Levantar Supabase local y aplicar `supabase/migrations/0001_init.sql` (T-002).
+3. Implementar `packages/shared` (normalización de precios, reglas de alerta, límites de plan) con sus pruebas (T-003).
+4. Desarrollar la extensión, el motor de revisión y el panel según los sprints del [plan de ejecución](docs/10-plan-de-ejecucion.md).

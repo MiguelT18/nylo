@@ -18,6 +18,7 @@ Registro de decisiones del proyecto en formato `DEC-XXX`. Las decisiones derivad
 | DEC-012 | 2026-12-30 | El fallback de Shopify prueba JSON primero y, si falla, HTML/CSS; si ambos fallan deja `ERROR`, conserva `last_value` y ofrece reselección | Casos borde 1 y 2 del PDF | Fuente: PDF §7 y RF-02/RF-03 |
 | DEC-013 | 2026-12-30 | Las alertas respetan el canal del plan: `FREE` solo email; `PRO`/`AGENCY` Telegram si hay `telegram_chat_id`, más email | Tabla de planes del PDF frente al pseudocódigo de P3 | **Decisión derivada** |
 | DEC-014 | 2026-12-30 | La vinculación de Telegram usa un código de un solo uso enviado al bot | El PDF no detalla el flujo, solo exige `telegram_chat_id` | **Supuesto / decisión derivada** |
+| DEC-015 | 2026-12-30 | Lint con oxlint en lugar de ESLint | El proyecto usa TypeScript 7 y `typescript-eslint` solo admite versiones anteriores a la 6.1; oxlint no depende del compilador | **Decisión derivada** |
 
 ## Cómo añadir una decisión
 
