@@ -33,8 +33,11 @@
 | T-PRICE-08 | `0,50` | `0.50` |
 | T-PRICE-09 | `12` | `12` |
 | T-PRICE-10 | `gratis` / texto vacío | error `INVALID_PRICE` |
-| T-PRICE-11 | `1.299 €` | `1.299` (distinto de `1299`, DEC-016) |
+| T-PRICE-11 | `1.299 €` | `1299` (DEC-020) |
 | T-PRICE-12 | `1.299.000` | `1299000` |
+| T-PRICE-13 | `1 299,50 €` | `1299.50` |
+| T-PRICE-14 | `0.299` | `0.299` |
+| T-PRICE-15 | `1.29.9` | error `INVALID_PRICE` |
 
 ## Casos de prueba — reglas de alerta
 
@@ -51,6 +54,7 @@
 | T-ALERT-09 | `STOCK` | `available` | `en stock` | No (mismo estado canónico) |
 | T-ALERT-10 | `STOCK` | `in stock` | `unknown text` | Sí (cambio a `UNKNOWN`) |
 | T-ALERT-11 | `PRICE_DROP` | `gratis` | `19.99` | No (anterior inválido; registrar error) |
+| T-ALERT-12 | `PRICE_DROP` | `1.299 €` | `999 €` | Sí |
 
 ## Casos de prueba — cuotas y planes
 

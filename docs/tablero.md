@@ -37,7 +37,7 @@ Ninguna tarea actualmente en curso.
   2. El cliente no puede escribir `last_checked_at`, `last_value` ni los reintentos.
   3. `email` se sincroniza desde Auth y `telegram_chat_id` lo escribe solo el servidor.
   4. El alta bloquea la fila del usuario antes de contar.
-  5. `1.299` y `1299` son cifras distintas (`DEC-016`).
+  5. `1.299 €` se lee como 1 299 y en español se muestra con espacio y coma: `1 299,50` (`DEC-020`).
   6. Tres reintentos automáticos en `ERROR` (`DEC-017`).
   7. Evento de pago y cambio de plan en una sola transacción (`DEC-018`).
   8. Monitor e historial inicial en una sola transacción (`DEC-018`).
