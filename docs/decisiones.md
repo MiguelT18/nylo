@@ -24,6 +24,7 @@ Registro de decisiones del proyecto en formato `DEC-XXX`. Las decisiones derivad
 | DEC-018 | 2026-12-30 | El alta de monitores y los cambios de plan pasan por las RPC `create_monitor` y `apply_subscription_event` (sustituye a `claim_webhook_event` de DEC-005); el cliente solo escribe columnas concretas | Evita saltarse cuotas, correos ajenos y pagos sin efecto | **Decisión derivada** (revisión de T-000) |
 | DEC-019 | 2026-12-30 | Las migraciones se prueban con PGlite en `npm test` | Es Postgres real sin Docker y corre en CI; no sustituye la prueba en Supabase local (T-002) | **Decisión derivada** |
 | DEC-020 | 2026-12-30 | Miles y decimales se distinguen siempre: en español se muestra espacio para miles y coma para decimales (`1 299,50`). Al leer una tienda, un punto seguido de tres cifras es separador de miles (`1.299 €` → 1 299) y `19.99` sigue siendo decimal | Miguel: conviene diferenciarlos. Además, con DEC-016 una bajada de `1.299 €` a `999 €` no avisaba | Separadores **aprobados** por Miguel; la regla de lectura y mantener `1,299.50` en inglés son **decisión derivada** |
+| DEC-021 | 2026-12-30 | Un texto con varios números no es un precio válido, y una coma que no forma grupos de tres cifras es decimal (`19,9` → 19,9) | El pseudocódigo del PDF quita todo lo que no son cifras, así que `$19.99 (-20%)` daría 19,9920 y `19,9`, 199. Es mejor no leer que avisar con un precio falso | **Decisión derivada** (T-003) |
 
 ## Cómo añadir una decisión
 

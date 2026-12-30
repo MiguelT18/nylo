@@ -32,17 +32,15 @@ FIN
 
 ### Reglas precisas
 
-1. **Eliminar caracteres no numéricos** excepto dígitos, `.` y `,`. También se eliminan espacios, símbolos de moneda (`$`, `€`, `£`, `¥`), letras y separadores de miles no estándar.
-2. **Ambos separadores presentes:** el que aparece **más a la derecha** es el separador decimal.
+1. **Un solo número:** si el texto contiene varios (`19,99 € 29,99 €`, `$19.99 (-20%)`), el resultado es `INVALID_PRICE`; unirlos daría un precio falso (DEC-021). Un espacio o un apóstrofo entre grupos de tres cifras separa miles.
+2. **Eliminar caracteres no numéricos** excepto dígitos, `.` y `,`. También se eliminan espacios, símbolos de moneda (`$`, `€`, `£`, `¥`), letras y separadores de miles no estándar.
+3. **Ambos separadores presentes:** el que aparece **más a la derecha** es el separador decimal.
    - `,` más a la derecha → formato europeo (`1.299,50` → `1299.50`).
    - `.` más a la derecha → formato estadounidense (`1,299.50` → `1299.50`).
-3. **Solo coma:**
-   - Exactamente 2 dígitos después de la coma → decimal (`19,99` → `19.99`).
-   - En cualquier otro caso → separador de miles, se elimina (`1,299` → `1299`).
-4. **Solo punto** (DEC-020, extiende el pseudocódigo):
-   - Grupos completos de tres cifras que no empiezan por 0 → miles, se eliminan (`1.299` → `1299`, `1.299.000` → `1299000`).
-   - En cualquier otro caso con un solo punto → decimal (`19.99` → `19.99`, `0.299` → `0.299`).
-   - Varios puntos que no forman grupos de tres → `INVALID_PRICE`.
+4. **Solo coma o solo punto** (DEC-020 y DEC-021, extienden el pseudocódigo):
+   - Grupos completos de tres cifras que no empiezan por 0 → miles, se eliminan (`1.299` y `1,299` → `1299`, `1.299.000` → `1299000`). Con coma se admiten también los grupos de la India (`1,29,999`).
+   - En cualquier otro caso con un solo separador → decimal (`19,99` y `19.99` → `19.99`, `19,9` → `19.9`, `0.299` → `0.299`).
+   - Varios separadores que no forman grupos → `INVALID_PRICE`.
 5. **Sin dígitos** o resultado no parseable → error `INVALID_PRICE`.
 6. **Precisión:** usar aritmética decimal (no coma flotante binaria) para comparar importes; como mínimo, comparar con dos decimales.
 
@@ -156,5 +154,5 @@ Checked: {recorded_at}
 - **Presentación:** en español, espacio para los miles y coma para los decimales (`1 299,50`), para que no se confundan; ver [`09`](09-internacionalizacion.md#formatos-por-locale). El valor normalizado con el que se calcula usa punto decimal y no lleva separador de miles.
 - Los precios pueden tener decimales variables por moneda; no se redondea el valor almacenado, solo en la presentación.
 - El símbolo de moneda **no** forma parte de la comparación numérica; el MVP asume que un monitor compara la misma tienda/moneda. Cambios de moneda no se detectan (mejora futura).
-- Si el selector captura un precio con texto adicional (`Desde 19,99 €`), `EliminarCaracteresNoNumericos` deja `19,99` y funciona; si captura varios precios concatenados (`19,9929,99`), el resultado es inválido y se registra error. El selector debe apuntar al precio principal.
+- Si el selector captura un precio con texto adicional (`Desde 19,99 €`), se lee `19,99` y funciona; si captura varios precios, juntos o separados (`19,9929,99`), el resultado es inválido y se registra error. El selector debe apuntar al precio principal.
 - Las funciones viven en `packages/shared/src/pricing/normalize-price.ts` y `packages/shared/src/alerts/evaluate-alert.ts` y deben tener pruebas unitarias exhaustivas (ver [Pruebas y validación](11-pruebas-y-validacion.md)).
