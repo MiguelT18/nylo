@@ -74,7 +74,7 @@ La página dice poco, así que lo que la hace memorable son los estilos, el arte
 
 - La mayoría llegará desde TikTok, en el móvil **(supuesto)**: a 320–390 px, el campo y el botón se ven sin bajar, y se prueba también en el navegador interno de la app.
 - Teléfono con prefijo de país y casilla de permiso para WhatsApp sin marcar.
-- Un correo repetido recibe la misma confirmación, sin revelar que ya estaba.
+- Un correo que ya está en la lista muestra un error bajo el campo y no cambia nada (`DEC-035`).
 
 ## Por decidir
 

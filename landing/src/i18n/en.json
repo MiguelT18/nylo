@@ -18,6 +18,7 @@
   "form.privacy": "Privacy",
   "form.emailRequired": "Type your email.",
   "form.emailInvalid": "Check your email, for example name@store.com.",
+  "form.emailTaken": "That email is already on the list.",
   "form.failed": "We couldn’t save it. Please try again.",
   "form.tooMany": "Too many sign-ups from your connection. Try again in an hour.",
   "form.unavailable": "Sign-up is not available yet.",

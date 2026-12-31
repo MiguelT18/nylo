@@ -342,11 +342,12 @@ const list = async () => {
 };
 
 describe('lista de espera', () => {
-  it('guarda el correo normalizado y un repetido responde igual', async () => {
+  it('guarda el correo normalizado y avisa si ya estaba', async () => {
     await as('anon');
-    const first = await join('  Ana@Example.com ');
-    const second = await join('ana@example.com', T2);
-    expect(second).toEqual(first);
+    expect(await join('  Ana@Example.com ')).toEqual([{ join_waitlist: true }]);
+    // Repetir el mismo envío sigue valiendo; uno nuevo con ese correo, no.
+    expect(await join('ana@example.com')).toEqual([{ join_waitlist: true }]);
+    expect(await join('ana@example.com', T2)).toEqual([{ join_waitlist: false }]);
     expect(await list()).toEqual([{ email: 'ana@example.com', phone: null, consent: false }]);
   });
 

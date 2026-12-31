@@ -13,7 +13,10 @@ export interface Backend {
 /** El servidor ya recibió demasiadas altas desde esta conexión. */
 export class TooManyError extends Error {}
 
-async function rpc({ url, key }: Backend, name: string, body: Record<string, unknown>): Promise<void> {
+/** El correo ya estaba en la lista. */
+export class AlreadyError extends Error {}
+
+async function rpc({ url, key }: Backend, name: string, body: Record<string, unknown>): Promise<Response> {
   const response = await fetch(`${url}/rest/v1/rpc/${name}`, {
     method: 'POST',
     headers: { apikey: key, 'Content-Type': 'application/json' },
@@ -22,10 +25,14 @@ async function rpc({ url, key }: Backend, name: string, body: Record<string, unk
   });
   if (response.status === 429) throw new TooManyError(name);
   if (!response.ok) throw new Error(`${name}: ${response.status}`);
+  return response;
 }
 
-export const joinWaitlist = (backend: Backend, email: string, language: string, token: string) =>
-  rpc(backend, 'join_waitlist', { p_email: email, p_language: language, p_token: token });
+export async function joinWaitlist(backend: Backend, email: string, language: string, token: string) {
+  const response = await rpc(backend, 'join_waitlist', { p_email: email, p_language: language, p_token: token });
+  // La base contesta false si el correo ya estaba; una sin actualizar no contesta nada.
+  if ((await response.text()) === 'false') throw new AlreadyError(email);
+}
 
 export const addWaitlistPhone = (backend: Backend, token: string, phone: string) =>
   rpc(backend, 'add_waitlist_phone', { p_token: token, p_phone: phone, p_consent: true });

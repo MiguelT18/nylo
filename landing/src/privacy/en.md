@@ -134,7 +134,7 @@ If you think we haven't handled your data properly, we'd like you to tell us so 
 - The form sends your data over an encrypted connection.
 - We limit form submissions from the same connection to stop automated sign-ups. We don't use external services for this.
 - The list isn't public. From the website, it's possible to add an entry but not to read existing ones.
-- If someone enters an email that's already on the list, the page responds just as it does to a new one, so it doesn't reveal who has joined.
+- If you enter an email that is already on the list, the page tells you. This means someone who knows your email could check whether you signed up; the limit on submissions per connection stops this being done in bulk.
 - Access to the list is limited to whoever runs Nylo and the providers that need it to deliver their service.
 
 No system is infallible. If a security incident put your data at risk, we'd notify you and the authorities in the cases and within the time limits set by law.

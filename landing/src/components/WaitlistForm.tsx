@@ -1,7 +1,7 @@
 import { navigate } from 'astro:transitions/client';
 import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties, type SyntheticEvent } from 'react';
 import type { CountryCode } from '../lib/phone.ts';
-import { addWaitlistPhone, joinWaitlist, normalizeEmail, TooManyError } from '../lib/waitlist.ts';
+import { addWaitlistPhone, AlreadyError, joinWaitlist, normalizeEmail, TooManyError } from '../lib/waitlist.ts';
 import ErrorMessage from './ErrorMessage.tsx';
 import styles from './WaitlistForm.module.css';
 
@@ -14,6 +14,7 @@ export interface FormTexts {
   privacy: string;
   emailRequired: string;
   emailInvalid: string;
+  emailTaken: string;
   failed: string;
   tooMany: string;
   unavailable: string;
@@ -38,7 +39,7 @@ const url = import.meta.env.PUBLIC_SUPABASE_URL;
 const key = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
 const backend = url && key ? { url, key } : null;
 
-type Problem = 'emailRequired' | 'emailInvalid' | 'failed' | 'tooMany' | 'unavailable' | '';
+type Problem = 'emailRequired' | 'emailInvalid' | 'emailTaken' | 'failed' | 'tooMany' | 'unavailable' | '';
 
 function checkEmail(value: string): Problem {
   if (normalizeEmail(value)) return '';
@@ -78,6 +79,8 @@ export default function WaitlistForm({ lang, texts, privacyHref, thanksHref }: P
   const [formError, setFormError] = useState<Problem>('');
   const emailInput = useRef<HTMLInputElement>(null);
   const phoneInput = useRef<HTMLInputElement>(null);
+  // Mismo correo, mismo código: reintentar tras un fallo no cuenta como repetido.
+  const attempt = useRef({ email: '', token: '' });
   // El alto del bloque del teléfono, que llega después de cargar la librería.
   useEffect(() => {
     if (!fields.current) return;
@@ -112,7 +115,8 @@ export default function WaitlistForm({ lang, texts, privacyHref, thanksHref }: P
 
     setSending(true);
     try {
-      const token = crypto.randomUUID();
+      if (attempt.current.email !== address) attempt.current = { email: address, token: crypto.randomUUID() };
+      const { token } = attempt.current;
       // Un mínimo de tiempo, para que se llegue a leer que se está registrando.
       const seen = new Promise((resolve) => setTimeout(resolve, 700));
       await joinWaitlist(backend, address, lang, token);
@@ -124,6 +128,11 @@ export default function WaitlistForm({ lang, texts, privacyHref, thanksHref }: P
       sessionStorage.setItem('nylo-sent', '1');
       await navigate(thanksHref);
     } catch (error) {
+      if (error instanceof AlreadyError) {
+        setEmailError('emailTaken');
+        emailInput.current?.focus();
+        return;
+      }
       setFormError(error instanceof TooManyError ? 'tooMany' : 'failed');
     } finally {
       setSending(false);

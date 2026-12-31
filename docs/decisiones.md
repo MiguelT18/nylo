@@ -38,6 +38,7 @@ Registro de decisiones del proyecto en formato `DEC-XXX`. Las decisiones derivad
 | DEC-032 | 2026-12-31 | La lista de espera admite 30 altas por hora desde una misma red, contadas en la base; la dirección se borra en unas dos horas ([`04`](04-modelo-de-datos.md#lista-de-espera)) | Frena los registros automáticos sin scripts de terceros ni cuentas nuevas. No frena un ataque repartido entre muchas direcciones; si ocurre, el siguiente paso es un CAPTCHA como Turnstile | Proteger el formulario, **aprobado** por Miguel; el método y las cifras son **decisión derivada** |
 | DEC-033 | 2026-12-31 | Tras enviar el formulario de la lista de espera se lleva a una página de gracias, en lugar de confirmar en el mismo sitio | Petición de Miguel | **Aprobada** por Miguel; no está en el PDF |
 | DEC-034 | 2026-12-31 | La fecha de la política de privacidad se actualiza sola cuando cambia su texto, y la página nunca muestra «dato pendiente» | Petición de Miguel | **Aprobada** por Miguel; guardar la fecha en el repositorio es **decisión derivada** |
+| DEC-035 | 2026-12-31 | Un correo que ya está en la lista de espera muestra un error, en lugar de la misma confirmación | Petición de Miguel. Contrapartida: se puede comprobar si un correo está apuntado; el límite por red frena hacerlo en masa | **Aprobada** por Miguel; sustituye la regla anterior de no revelarlo |
 
 ## Cómo añadir una decisión
 

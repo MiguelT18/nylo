@@ -204,7 +204,7 @@ Tabla `waitlist`, de la landing ([`14`](14-landing-lista-de-espera.md), `0004_wa
 
 RLS activa y sin políticas: `anon` y `authenticated` no leen ni escriben la tabla. Solo ejecutan dos funciones `security definer`:
 
-- `join_waitlist(email, language, token)`: un correo repetido responde igual que uno nuevo. Mientras no tenga teléfono, se queda con el último token.
+- `join_waitlist(email, language, token)`: devuelve `true` si el correo se apunta con ese token y `false` si ya estaba, sin cambiar nada (`DEC-035`, `0006_report_repeated_signup.sql`).
 - `add_waitlist_phone(token, phone, consent)`: exige permiso, no sobrescribe un teléfono guardado y no avisa si el token no existe.
 
 `join_waitlist` admite 30 altas por hora desde una misma red (la dirección IPv4 o el bloque /64 en IPv6) y después responde 429 (`DEC-032`, `0005_limit_waitlist_signups.sql`). La tabla `waitlist_attempts` guarda la red y la hora, sin relación con el correo, y una tarea de `pg_cron` borra cada hora las de más de una hora. La dirección sale de `cf-connecting-ip`; sin esa cabecera, como en local, no se limita.

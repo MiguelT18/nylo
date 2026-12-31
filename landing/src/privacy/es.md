@@ -134,7 +134,7 @@ Si crees que no hemos tratado bien tus datos, nos gustaría que nos lo dijeras p
 - El formulario envía tus datos por una conexión cifrada.
 - Limitamos los envíos del formulario desde una misma conexión, para frenar los registros automáticos. No usamos servicios externos para eso.
 - La lista no es pública. Desde la web se puede añadir un registro, pero no leer los que ya existen.
-- Si alguien escribe un correo que ya está en la lista, la página responde igual que con uno nuevo, para no revelar quién se ha apuntado.
+- Si escribes un correo que ya está en la lista, la página te lo dice. Por eso, quien conozca tu correo podría comprobar si estás apuntado; el límite de envíos por conexión frena que se haga en masa.
 - El acceso a la lista se limita a quien gestiona Nylo y a los proveedores que lo necesitan para prestar su servicio.
 
 Ningún sistema es infalible. Si un incidente de seguridad pusiera en riesgo tus datos, te avisaríamos a ti y a las autoridades en los casos y plazos que marque la ley.

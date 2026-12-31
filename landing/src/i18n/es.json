@@ -18,6 +18,7 @@
   "form.privacy": "Privacidad",
   "form.emailRequired": "Escribe tu correo.",
   "form.emailInvalid": "Revisa el correo, por ejemplo nombre@tienda.com.",
+  "form.emailTaken": "Ese correo ya está en la lista.",
   "form.failed": "No pudimos guardarlo. Inténtalo otra vez.",
   "form.tooMany": "Hay demasiados registros desde tu conexión. Prueba dentro de una hora.",
   "form.unavailable": "El registro todavía no está disponible.",
