@@ -24,9 +24,9 @@ En este orden y sin secciones extra:
 2. **Hero centrado:** «En desarrollo», título, subtítulo, campo de correo, botón «Avísame cuando salga» y la nota «Sin spam» con enlace a privacidad.
 3. **Cómo funcionará**, en 3 pasos: señalas un precio, Nylo lo revisa por ti, te avisa nuestro bot (Telegram en los planes de pago; correo en todos). Las escenas se repiten cada pocos segundos y al volver a la ventana.
 4. **Preguntas frecuentes:** qué tipo de app será, compatibilidad, si será gratis, tiendas, fecha y datos (`DEC-030`).
-5. **Pie:** correo, TikTok, Instagram, Facebook y YouTube (estos dos, «Próximamente») y privacidad.
+5. **Pie:** correo, TikTok, Instagram, Facebook y YouTube (estos dos, «Próximamente») y privacidad. Al bajar, un botón abajo a la derecha vuelve al inicio.
 
-**WhatsApp:** una casilla sin marcar bajo el correo despliega el país (bandera, prefijo y buscador) y el teléfono, que se formatea al escribir. Se envía junto con el correo y, en el mismo lugar, se confirma el registro (`DEC-031`).
+**WhatsApp:** una casilla sin marcar bajo el correo despliega el país (bandera, prefijo y buscador) y el teléfono, que se formatea al escribir. La casilla va encima del botón; cada error aparece bajo su campo. Se envía junto con el correo y, en el mismo lugar, se confirma el registro (`DEC-031`).
 
 ## Estética: aquí va el esfuerzo
 
@@ -36,7 +36,7 @@ La página dice poco, así que lo que la hace memorable son los estilos, el arte
 
 - El fondo del Hero es una pieza de arte **llamativa**, lo primero que se recuerda de la página.
 - Cumple la regla de diseño original de [`AGENTS.md`](../AGENTS.md#interfaz-y-diseño-obligatorio): nace de una idea del mundo de Nylo (precios que cambian, stock que se agota, algo que vigila, un aviso que llega). Los degradados pueden formar parte de la pieza, pero no ser la pieza: un fondo de manchas de color o partículas que serviría para cualquier marca no vale.
-- La pieza son **etiquetas de precio colgando**, que se balancean en bucle como péndulos (`DEC-028`, `DEC-029`). Con ratón, los hilos se simulan como cuerdas que se doblan al rozarlos; en el móvil el balanceo es solo CSS (`DEC-031`).
+- La pieza son **etiquetas de precio colgando**, que se balancean en bucle como péndulos (`DEC-028`, `DEC-029`). Con ratón, los hilos se simulan como cuerdas que se doblan al rozarlos; en el móvil se balancean con CSS hasta que se tocan, y entonces reaccionan igual (`DEC-031`).
 - **Recomendación:** que se vea completa como imagen fija y que el movimiento se sume después; que el título y el campo mantengan contraste AA sobre ella en claro y oscuro.
 
 ### Animaciones con Motion

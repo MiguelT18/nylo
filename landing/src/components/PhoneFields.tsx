@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, type RefObject } from 'react';
 import { formatPhone, fromInternational, type CountryCode } from '../lib/phone.ts';
 import CountrySelect, { type CountryTexts } from './CountrySelect.tsx';
+import ErrorMessage from './ErrorMessage.tsx';
 import styles from './WaitlistForm.module.css';
 
 interface Props {
@@ -8,7 +9,7 @@ interface Props {
   texts: CountryTexts & { number: string };
   country: CountryCode;
   value: string;
-  invalid: boolean;
+  error: string;
   inputRef: RefObject<HTMLInputElement | null>;
   onCountry: (country: CountryCode) => void;
   onValue: (value: string) => void;
@@ -16,7 +17,7 @@ interface Props {
 
 const digitsIn = (text: string) => text.replace(/\D/g, '').length;
 
-export default function PhoneFields({ lang, texts, country, value, invalid, inputRef, onCountry, onValue }: Props) {
+export default function PhoneFields({ lang, texts, country, value, error, inputRef, onCountry, onValue }: Props) {
   // Cifras que quedan antes del cursor: al reformatear, vuelve a su sitio.
   const caret = useRef<number | null>(null);
 
@@ -47,35 +48,39 @@ export default function PhoneFields({ lang, texts, country, value, invalid, inpu
   };
 
   return (
-    <div className={styles['phone']}>
-      <CountrySelect
-        lang={lang}
-        texts={texts}
-        value={country}
-        onChange={(next) => {
-          onCountry(next);
-          onValue(formatPhone(next, value));
-        }}
-      />
-      <div>
-        <label className={styles['label']} htmlFor="phone">
-          {texts.number}
-        </label>
-        <input
-          ref={inputRef}
-          className={styles['input']}
-          id="phone"
-          name="phone"
-          type="tel"
-          inputMode="tel"
-          autoComplete="tel-national"
-          enterKeyHint="send"
-          value={value}
-          aria-invalid={invalid}
-          aria-describedby={invalid ? 'phone-error' : undefined}
-          onChange={(event) => type(event.target.value, event.target.selectionStart ?? event.target.value.length)}
+    <>
+      <div className={styles['phone']}>
+        <CountrySelect
+          lang={lang}
+          texts={texts}
+          value={country}
+          onChange={(next) => {
+            onCountry(next);
+            onValue(formatPhone(next, value));
+          }}
         />
+        <div>
+          <label className={styles['label']} htmlFor="phone">
+            {texts.number}
+          </label>
+          <input
+            ref={inputRef}
+            className={styles['input']}
+            id="phone"
+            name="phone"
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel-national"
+            enterKeyHint="send"
+            value={value}
+            aria-invalid={error !== ''}
+            aria-describedby={error ? 'phone-error' : undefined}
+            onChange={(event) => type(event.target.value, event.target.selectionStart ?? event.target.value.length)}
+          />
+        </div>
       </div>
-    </div>
+      {/* Bajo los dos campos, a la izquierda del bloque. */}
+      <div aria-live="polite">{error && <ErrorMessage id="phone-error" text={error} />}</div>
+    </>
   );
 }

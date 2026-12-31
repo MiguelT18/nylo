@@ -271,6 +271,27 @@ const ticks = Array.from({ length: 12 }, (_, hour) => hour * 30);
     background: radial-gradient(closest-side, light-dark(#ff8a5c66, #ff8a5c40), transparent);
   }
 
+  /* En una columna, cada paso se lee de arriba abajo: número, texto y escena.
+     El aire y la línea dicen dónde acaba uno y empieza el siguiente. */
+  @media (width < 44rem) {
+    ol {
+      gap: 0;
+    }
+
+    li {
+      padding-block: var(--space-l);
+    }
+
+    li + li {
+      border-top: 1px solid var(--line);
+    }
+
+    .scene {
+      order: 1;
+      margin: var(--space-s) 0 0;
+    }
+  }
+
   /* Primer fotograma de cada escena, mientras espera a verse. */
   .scene[data-armed] .pointer {
     transform: translate(4rem, 3.5rem);

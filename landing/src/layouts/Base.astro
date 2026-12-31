@@ -1,6 +1,7 @@
 ---
 import '@fontsource-variable/bricolage-grotesque';
 import '../styles/global.css';
+import BackToTop from '../components/BackToTop.astro';
 import { ClientRouter } from 'astro:transitions';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
@@ -53,5 +54,6 @@ const canonical = absolute(routes[lang][page]);
     <Header lang={lang} page={page} />
     <main><slot /></main>
     <Footer lang={lang} />
+    <BackToTop lang={lang} />
   </body>
 </html>

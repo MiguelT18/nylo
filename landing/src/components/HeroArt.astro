@@ -151,14 +151,14 @@ const layers = [
     stop?.();
     stop = undefined;
     const art = document.querySelector<HTMLElement>('.art');
-    // La física solo con ratón o panel táctil: en el móvil gastaría batería y
-    // no hay cursor que mueva los hilos, así que basta el balanceo en CSS.
-    const desktop = matchMedia('(hover: hover) and (pointer: fine)').matches;
-    if (!art || !desktop || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!art || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    let hanging = hangUp(art);
-    hanging.forEach(draw);
-    art.classList.add('is-live');
+    // Con ratón la física arranca sola. En el móvil basta el balanceo en CSS
+    // hasta que se toca: así no gasta batería ni frena la carga.
+    const mouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
+    let hanging: Hanging[] = [];
+    let live = false;
+    let watching = false;
     const controller = new AbortController();
     const { signal } = controller;
 
@@ -196,17 +196,24 @@ const layers = [
     });
     // Primero se carga la página; el balanceo llega cuando el navegador queda libre.
     let ready = 0;
-    const begin = () => {
-      ready = window.setTimeout(() => watcher.observe(art), 600);
+    const watch = () => {
+      if (!watching) watcher.observe(art);
+      watching = true;
     };
-    if (document.readyState === 'complete') begin();
-    else addEventListener('load', begin, { once: true, signal });
+    const start = () => {
+      if (live) return;
+      live = true;
+      hanging = hangUp(art);
+      hanging.forEach(draw);
+      art.classList.add('is-live');
+    };
     document.addEventListener('visibilitychange', toggle, { signal });
 
     // Con otro ancho las etiquetas cambian de sitio y se cuelgan de nuevo. Si
     // solo cambia el alto (al desplegar el teléfono), los hilos se alargan.
     let width = art.offsetWidth;
     const resizer = new ResizeObserver(() => {
+      if (!live) return;
       if (art.offsetWidth === width) {
         hanging.forEach((item) => {
           const length = item.hang.offsetTop + item.eye - item.nail;
@@ -223,27 +230,77 @@ const layers = [
     });
     resizer.observe(art);
 
-    // El dibujo queda detrás del texto y no recibe el cursor, así que se sigue
-    // desde el Hero entero.
+    // El cursor o el dedo arrastran lo que encuentran entre un punto y otro.
+    type Point = { x: number; y: number };
+    const sweep = (from: Point, to: Point, seconds: number) => {
+      hanging.forEach(({ tag, rope, radius }) => {
+        const box = tag.getBoundingClientRect();
+        const local = (p: Point) => ({ x: p.x - box.left, y: p.y - box.top });
+        brush(rope, local(from), local(to), seconds, radius, DT);
+      });
+    };
+    let last: (Point & { at: number }) | undefined;
+    const follow = (point: Point, at: number) => {
+      const from = last;
+      last = { x: point.x, y: point.y, at };
+      if (from) sweep(from, last, Math.max((at - from.at) / 1000, 1 / 120));
+    };
+    const lift = () => (last = undefined);
+
+    // El dibujo queda detrás del texto y no recibe el cursor ni el dedo, así que
+    // se siguen desde el Hero entero.
     const hero = art.parentElement;
-    if (hero) {
-      let last: { x: number; y: number; at: number } | undefined;
+    if (hero && mouse) {
       hero.addEventListener(
         'pointermove',
-        (event) => {
-          const from = last;
-          last = { x: event.clientX, y: event.clientY, at: event.timeStamp };
-          if (!from) return;
-          const seconds = Math.max((event.timeStamp - from.at) / 1000, 1 / 120);
-          hanging.forEach(({ tag, rope, radius }) => {
-            const box = tag.getBoundingClientRect();
-            const local = (p: { x: number; y: number }) => ({ x: p.x - box.left, y: p.y - box.top });
-            brush(rope, local(from), local(last!), seconds, radius, DT);
-          });
-        },
+        (event) => event.pointerType === 'mouse' && follow({ x: event.clientX, y: event.clientY }, event.timeStamp),
         { signal },
       );
-      hero.addEventListener('pointerleave', () => (last = undefined), { signal });
+      hero.addEventListener('pointerleave', lift, { signal });
+    }
+    // Con eventos táctiles, que siguen llegando mientras la página se desplaza.
+    if (hero) {
+      hero.addEventListener(
+        'touchstart',
+        (event) => {
+          const touch = event.touches[0];
+          if (!touch) return;
+          start();
+          watch();
+          lift();
+          follow({ x: touch.clientX, y: touch.clientY }, event.timeStamp);
+          // Un toque sin arrastrar empuja cada etiqueta hacia el lado contrario.
+          hanging.forEach(({ tag, rope, radius }) => {
+            const box = tag.getBoundingClientRect();
+            const at = { x: touch.clientX - box.left, y: touch.clientY - box.top };
+            const side = at.x > 0 ? -1 : 1;
+            brush(rope, { x: at.x - side * 16, y: at.y }, { x: at.x + side * 16, y: at.y }, 0.1, radius, DT);
+          });
+        },
+        { passive: true, signal },
+      );
+      hero.addEventListener(
+        'touchmove',
+        (event) => {
+          const touch = event.touches[0];
+          if (touch) follow({ x: touch.clientX, y: touch.clientY }, event.timeStamp);
+        },
+        { passive: true, signal },
+      );
+      hero.addEventListener('touchend', lift, { passive: true, signal });
+      hero.addEventListener('touchcancel', lift, { passive: true, signal });
+    }
+
+    // Primero se carga la página; el balanceo llega cuando el navegador queda libre.
+    const begin = () => {
+      ready = window.setTimeout(() => {
+        start();
+        watch();
+      }, 600);
+    };
+    if (mouse) {
+      if (document.readyState === 'complete') begin();
+      else addEventListener('load', begin, { once: true, signal });
     }
 
     stop = () => {

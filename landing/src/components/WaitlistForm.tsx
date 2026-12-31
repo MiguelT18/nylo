@@ -2,6 +2,7 @@ import { useAnimate } from 'motion/react-mini';
 import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties, type SyntheticEvent } from 'react';
 import type { CountryCode } from '../lib/phone.ts';
 import { addWaitlistPhone, joinWaitlist, normalizeEmail } from '../lib/waitlist.ts';
+import ErrorMessage from './ErrorMessage.tsx';
 import styles from './WaitlistForm.module.css';
 
 export interface FormTexts {
@@ -63,17 +64,6 @@ function Loading({ text }: { text: string }) {
   );
 }
 
-function ErrorMessage({ id, text }: { id: string; text: string }) {
-  return (
-    <p className={styles['error']} id={id}>
-      <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
-        <path d="M10 2 19 18H1Z M10 8v4 M10 15v.5" />
-      </svg>
-      {text}
-    </p>
-  );
-}
-
 export default function WaitlistForm({ lang, texts, privacyHref }: Props) {
   const [done, setDone] = useState<'' | 'email' | 'both'>('');
   const [sending, setSending] = useState(false);
@@ -126,6 +116,8 @@ export default function WaitlistForm({ lang, texts, privacyHref }: Props) {
     setFormError('');
     const address = normalizeEmail(email);
     let number: string | null = null;
+    // Si el campo del teléfono aún está cargando, se espera a que llegue.
+    if (whatsapp && !country) return;
     if (whatsapp && country) number = (await phoneLibrary()).toE164(country, phone);
     setPhoneError(whatsapp && !number);
     if (!address) return emailInput.current?.focus();
@@ -135,9 +127,12 @@ export default function WaitlistForm({ lang, texts, privacyHref }: Props) {
     setSending(true);
     try {
       const token = crypto.randomUUID();
+      // Un mínimo de tiempo, para que se llegue a leer que se está registrando.
+      const seen = new Promise((resolve) => setTimeout(resolve, 700));
       await joinWaitlist(backend, address, lang, token);
       // La casilla marcada es el permiso para escribirle por WhatsApp.
       if (number) await addWaitlistPhone(backend, token, number);
+      await seen;
       setDone(number ? 'both' : 'email');
     } catch {
       setFormError('failed');
@@ -166,7 +161,7 @@ export default function WaitlistForm({ lang, texts, privacyHref }: Props) {
       <label className={styles['hidden']} htmlFor="email">
         {texts.email}
       </label>
-      <div className={styles['row']}>
+      <div className={styles['field']}>
         <input
           ref={emailInput}
           className={styles['input']}
@@ -186,11 +181,8 @@ export default function WaitlistForm({ lang, texts, privacyHref }: Props) {
             setEmail(event.target.value);
             if (emailError && !checkEmail(event.target.value)) setEmailError('');
           }}
-          onBlur={() => email && setEmailError(checkEmail(email))}
         />
-        <button className={styles['button']} type="submit" aria-disabled={sending}>
-          {sending ? texts.sending : texts.submit}
-        </button>
+        <div aria-live="polite">{emailError && <ErrorMessage id="email-error" text={texts[emailError]} />}</div>
       </div>
 
       <div className={styles['whatsapp']}>
@@ -221,7 +213,7 @@ export default function WaitlistForm({ lang, texts, privacyHref }: Props) {
                   texts={texts}
                   country={country}
                   value={phone}
-                  invalid={phoneError}
+                  error={phoneError ? texts.phoneInvalid : ''}
                   inputRef={phoneInput}
                   onCountry={setCountry}
                   onValue={(value) => {
@@ -229,18 +221,18 @@ export default function WaitlistForm({ lang, texts, privacyHref }: Props) {
                     setPhoneError(false);
                   }}
                 />
-                <p className={styles['note']}>{texts.whatsappNote}</p>
+                <p className={styles['hint']}>{texts.whatsappNote}</p>
               </Suspense>
             )}
           </div>
         </div>
       </div>
 
-      <div aria-live="polite">
-        {emailError && <ErrorMessage id="email-error" text={texts[emailError]} />}
-        {phoneError && <ErrorMessage id="phone-error" text={texts.phoneInvalid} />}
-        {formError && <ErrorMessage id="form-error" text={texts[formError]} />}
-      </div>
+      <button className={styles['button']} type="submit" aria-disabled={sending}>
+        {sending && <span className={styles['spinner']} aria-hidden="true" />}
+        {sending ? texts.sending : texts.submit}
+      </button>
+      <div aria-live="polite">{formError && <ErrorMessage id="form-error" text={texts[formError]} />}</div>
       <p className={styles['note']}>
         {`${texts.noSpam} `}
         <a href={privacyHref}>{texts.privacy}</a>

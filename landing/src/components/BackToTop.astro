@@ -1,0 +1,87 @@
+---
+import { translator, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const t = translator(Astro.props.lang);
+---
+
+<button class="to-top" type="button" aria-label={t('footer.top')} title={t('footer.top')}>
+  <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+    <path d="M12 19V5M6 11l6-6 6 6"></path>
+  </svg>
+</button>
+
+<script>
+  // Aparece al bajar casi una pantalla. Los avisos van en el documento para que
+  // sigan sirviendo al cambiar de idioma.
+  const update = () => {
+    document.querySelector('.to-top')?.toggleAttribute('data-show', scrollY > innerHeight * 0.8);
+  };
+  addEventListener('scroll', update, { passive: true });
+  addEventListener('resize', update);
+  document.addEventListener('astro:page-load', update);
+
+  document.addEventListener('click', (event) => {
+    if (!(event.target as Element).closest('.to-top')) return;
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    scrollTo({ top: 0, behavior: calm ? 'instant' : 'smooth' });
+    // El botón se esconde arriba: el foco pasa al inicio de la página.
+    document.querySelector<HTMLElement>('header a')?.focus({ preventScroll: true });
+  });
+</script>
+
+<style>
+  .to-top {
+    position: fixed;
+    right: max(1rem, env(safe-area-inset-right));
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    z-index: 9;
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--coral);
+    color: var(--ink);
+    box-shadow: 0 0.6rem 1.6rem light-dark(#1b162040, #00000080);
+    cursor: pointer;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(1rem) scale(0.5);
+  }
+
+  .to-top[data-show] {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+  }
+
+  svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .to-top {
+      transition:
+        transform 0.28s var(--fold),
+        opacity 0.2s linear,
+        visibility 0.28s;
+    }
+
+    .to-top[data-show] {
+      transition:
+        transform 0.5s var(--spring),
+        opacity 0.2s linear,
+        visibility 0s;
+    }
+  }
+</style>
