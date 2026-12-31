@@ -7,6 +7,7 @@ Contiene todo lo que se despliega en Supabase: migraciones SQL, políticas RLS, 
 ```text
 supabase/
 ├── README.md
+├── config.jsonc                 # configuración del entorno local
 ├── migrations/
 │   ├── 0001_init.sql             # enums, tablas, índices, triggers, RLS
 │   └── 0002_harden_quotas_and_permissions.sql  # cuotas, permisos, reintentos, RPC
@@ -37,11 +38,18 @@ Ver el diccionario completo en [Modelo de datos](../docs/04-modelo-de-datos.md).
 
 ## Puesta en marcha local
 
-```text
-supabase init
-supabase start
-supabase db reset          # aplica migrations/
+La CLI se instala con `npm install`. Se arranca solo la base de datos (`DEC-022`):
+
+```sh
+docker desktop start
+npx supabase db start  # solo Postgres; crea la base y aplica las migraciones
+npm run test:db        # la suite de migraciones en Supabase real; borra los usuarios locales
+npx supabase db reset  # recrea la base desde cero
+npx supabase stop
+docker desktop stop    # salvo que haya otros contenedores en uso
 ```
+
+La base queda en `127.0.0.1:54322`. La primera vez se descargan varias imágenes: además de Postgres, la CLI usa un momento las de Auth, Storage y Realtime para crear sus esquemas, pero no las deja en marcha.
 
 En un proyecto remoto:
 
@@ -77,5 +85,5 @@ Configurar con `supabase secrets set`:
 
 ## Pruebas
 
-- `supabase/tests/`: RLS (usuario A no ve datos de B), cuotas, trigger de alta, reintentos e idempotencia de eventos con Vitest y PGlite (`npm test`). Pendiente: procesos P1/P2/P3 con tiendas simuladas.
+- `supabase/tests/`: RLS (usuario A no ve datos de B), cuotas, trigger de alta, reintentos e idempotencia de eventos con Vitest, en PGlite (`npm test`) y en Supabase local (`npm run test:db`), donde se añaden dos altas simultáneas y el alta con el rol de Auth. Pendiente: procesos P1/P2/P3 con tiendas simuladas.
 - Ver [Pruebas y validación](../docs/11-pruebas-y-validacion.md).

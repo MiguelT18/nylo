@@ -4,7 +4,7 @@
 
 ## Fase actual
 
-**Fundaciones documentales completadas; T-000 y T-001 aprobadas; T-003 en revisión.** El repositorio contiene la documentación técnica derivada del PDF fuente, el árbol de directorios del MVP, la migración inicial de Supabase, los diccionarios i18n base y la ficha de verificación documental. `main` y `dev` están publicadas en `origin` (`git@github.com:MiguelT18/nylo.git`), con hooks y CI. Existe `package.json` raíz con workspaces y un scaffold Vite + React + TypeScript del panel y del popup de la extensión; hay lint, pruebas y versión `0.1.0` (sin publicar ni etiquetar). Aún no hay funcionalidades de producto.
+**Fundaciones documentales completadas; T-000 y T-001 aprobadas; T-002 y T-003 en revisión.** El repositorio contiene la documentación técnica derivada del PDF fuente, el árbol de directorios del MVP, la migración inicial de Supabase, los diccionarios i18n base y la ficha de verificación documental. `main` y `dev` están publicadas en `origin` (`git@github.com:MiguelT18/nylo.git`), con hooks y CI. Existe `package.json` raíz con workspaces y un scaffold Vite + React + TypeScript del panel y del popup de la extensión; hay lint, pruebas y versión `0.1.0` (sin publicar ni etiquetar). Aún no hay funcionalidades de producto.
 
 ## Fuente de verdad
 
@@ -19,7 +19,7 @@
 |---|---|
 | Documentación (`docs/01`–`13`, ADRs, trazabilidad, proceso) | Completa para el MVP |
 | Árbol de directorios (`extension/`, `dashboard/`, `packages/shared/`, `supabase/`, `scripts/`, `.github/`) | Creado con READMEs de módulo y `.gitkeep` |
-| Esquema SQL y RLS (`supabase/migrations/0001` y `0002`) | Probado con PGlite en `npm test`; pendiente Supabase local (T-002) |
+| Esquema SQL y RLS (`supabase/migrations/0001` y `0002`) | Probado con PGlite (`npm test`) y en Supabase local (`npm run test:db`) |
 | Diccionarios i18n `es`/`en` en extensión y panel | Creados (65 claves, paridad verificada) |
 | Script de verificación documental (`scripts/verify-docs.py`) | Creado y ejecutado |
 | Repositorio Git (`.git`, `main`, `dev`) | Publicado en `origin`; hooks en `.githooks/`, hook Stop en `.claude/settings.json` y CI en `.github/workflows/ci.yml` |
@@ -29,13 +29,12 @@
 
 ## Siguiente paso
 
-1. Otra sesión revisa **T-003** ([`docs/tablero.md`](tablero.md)).
-2. Después T-002 (Supabase local: migraciones probadas con RLS).
+1. Otra sesión revisa **T-002** y **T-003** ([`docs/tablero.md`](tablero.md)).
+2. Después T-004 (extensión base con inicio de sesión).
 
 ## Pendientes
 
 - Publicar `v0.1.0` cuando Miguel autorice pasar a `main`.
-- Probar las migraciones contra Supabase local (T-002).
 - Implementar extensión, motor de revisión, alertas, panel y webhook MoR (T-004–T-008).
 - Validación con 10 tiendas Shopify y 5 no Shopify; envío a Chrome Web Store (T-009).
 - Definir el alcance de «múltiples alertas» y «3 usuarios» para `AGENCY` (ver [`decisiones.md`](decisiones.md)).
@@ -64,6 +63,7 @@ npm install
 npm run dev            # panel Vite en http://localhost:5180
 npm run dev:extension  # vista previa web del popup en http://localhost:5181
 npm test               # vitest
+npm run test:db        # migraciones en Supabase local (ver supabase/README.md)
 npm run lint           # oxlint
 npm run typecheck      # TypeScript estricto en los tres workspaces y en scripts/
 npm run build          # shared + panel + extensión; salidas en dashboard/dist y extension/dist
@@ -78,6 +78,6 @@ Resultado de la última ejecución (2026-12-30): `npm install`, `npm test` (167 
 
 ## Lo que no se pudo probar
 
-- Migraciones en Supabase real y altas simultáneas con varias conexiones (T-002).
+- Registro real con Google o Magic Link y acceso por la API: en local solo se arranca la base de datos (T-004).
 - Carga de `extension/dist` en Chrome, Brave u Opera (en la revisión cargó en Edge headless).
 - Flujos reales de producto (auth, monitores, alertas, panel y cobros).
