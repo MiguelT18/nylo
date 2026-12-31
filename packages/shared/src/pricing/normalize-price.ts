@@ -6,6 +6,11 @@ const DOT_GROUPS = /^[1-9]\d{0,2}(?:\.\d{3})+$/;
 // Admite también los grupos de dos cifras de la India: 1,29,999.
 const COMMA_GROUPS = /^[1-9]\d{0,2}(?:,\d{2,3})*,\d{3}$/;
 
+// «379€95»: el símbolo hace de coma. Solo vale si después no hay nada más que
+// el impuesto, porque «5€10 unidades» puede ser un precio pegado a otro texto.
+const SYMBOL_AS_DECIMAL =
+  /^[^\d€£$]*(?<integer>\d{1,3}(?:[ \u00A0\u2009\u202F.,'’]\d{3})+|\d+)[€£$](?<cents>\d{2})(?:\s*(?:TTC|HT|IVA|TVA)\.?)?\s*$/iu;
+
 function isGrouped(text: string): boolean {
   return DOT_GROUPS.test(text) || COMMA_GROUPS.test(text);
 }
@@ -21,6 +26,9 @@ function toDecimal(integer: string, fraction: string): string {
  * un único número interpretable. Reglas en docs/06-logica-precios-y-alertas.md.
  */
 export function normalizePrice(raw: string): string | null {
+  const { integer: whole, cents } = SYMBOL_AS_DECIMAL.exec(raw)?.groups ?? {};
+  if (whole && cents) return toDecimal(whole.replace(/\D/g, ''), cents);
+
   const numbers = raw.match(NUMBER) ?? [];
   const [first] = numbers;
   if (first === undefined || numbers.length > 1) return null;

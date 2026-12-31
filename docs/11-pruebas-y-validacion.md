@@ -43,6 +43,8 @@
 | T-PRICE-18 | `Rs.1,29,999.00` | `129999.00` |
 | T-PRICE-19 | `CHF 1'299.50` | `1299.50` |
 | T-PRICE-20 | `€ 1.299,-` | `1299` |
+| T-PRICE-21 | `379€95` / `1 299€95 TTC` | `379.95` / `1299.95` |
+| T-PRICE-22 | `10€20€` / `50€10%` / `5€10 unidades` / `379€955` | error `INVALID_PRICE` |
 
 ## Casos de prueba — reglas de alerta
 

@@ -41,8 +41,9 @@ FIN
    - Grupos completos de tres cifras que no empiezan por 0 → miles, se eliminan (`1.299` y `1,299` → `1299`, `1.299.000` → `1299000`). Con coma se admiten también los grupos de la India (`1,29,999`).
    - En cualquier otro caso con un solo separador → decimal (`19,99` y `19.99` → `19.99`, `19,9` → `19.9`, `0.299` → `0.299`).
    - Varios separadores que no forman grupos → `INVALID_PRICE`.
-5. **Sin dígitos** o resultado no parseable → error `INVALID_PRICE`.
-6. **Precisión:** usar aritmética decimal (no coma flotante binaria) para comparar importes; como mínimo, comparar con dos decimales.
+5. **Símbolo como coma** (T-013): `379€95` → `379.95`. Exige un solo símbolo (`€`, `£` o `$`), exactamente dos cifras detrás y nada más, salvo el impuesto (`TTC`, `HT`, `IVA`, `TVA`). `5€10 unidades` o `50€10%` son `INVALID_PRICE`.
+6. **Sin dígitos** o resultado no parseable → error `INVALID_PRICE`.
+7. **Precisión:** usar aritmética decimal (no coma flotante binaria) para comparar importes; como mínimo, comparar con dos decimales.
 
 ### Ejemplos de prueba
 
@@ -58,6 +59,7 @@ FIN
 | `1 299,50 €` | Espacio para miles | `1299.50` |
 | `1.299.000` | Varios puntos: miles (DEC-020) | `1299000` |
 | `1.299.000,00` | Europeo con millones | `1299000.00` |
+| `379€95` | Francés, símbolo como coma | `379.95` |
 | `0,50` | Europeo | `0.50` |
 | `12` | Entero | `12` |
 | `gratis` | No numérico | error `INVALID_PRICE` |
