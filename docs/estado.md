@@ -25,7 +25,7 @@
 | Repositorio Git (`.git`, `main`, `dev`) | Publicado en `origin`; hooks en `.githooks/`, hook Stop en `.claude/settings.json` y CI en `.github/workflows/ci.yml` |
 | `package.json` raíz, workspaces y scaffold Vite/TypeScript | Creado: scripts `dev`, `dev:extension`, `build`, `typecheck`, `test` (Vitest) y `lint` (oxlint); panel en `:5180` y popup en `:5181` |
 | Dominio compartido (`packages/shared`) | Precios, alertas, planes y Shopify con pruebas (T-003); la aplicación aún no lo usa |
-| Landing (`landing/`, Astro) | Página `es`/`en`, formulario y lista de espera en la base; con arte, animaciones y pie de contacto; sin desplegar |
+| Landing (`landing/`, Astro) | Página `es`/`en`, formulario y lista de espera en la base; con arte, animaciones, página de gracias, política de privacidad fechada sola y pie de contacto; sin desplegar |
 | Código de aplicación (extensión, panel, funciones) | Placeholder visual mínimo con el logo, el favicon y los iconos de la extensión ([marca](13-identidad-y-go-to-market.md#logo)); funcionalidades pendientes (Semanas 1–2) |
 
 ## Siguiente paso
@@ -36,7 +36,7 @@
 ## Pendientes
 
 - Implementar extensión, motor de revisión, alertas, panel y webhook MoR (T-004–T-008).
-- Landing: dominio y publicación en Vercel, con la fecha de la política de privacidad (T-011).
+- Landing: dominio y publicación en Vercel (T-011).
 - Validación con 10 tiendas Shopify y 5 no Shopify; envío a Chrome Web Store (T-009).
 - Definir el alcance de «múltiples alertas» y «3 usuarios» para `AGENCY` (ver [`decisiones.md`](decisiones.md)).
 

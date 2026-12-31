@@ -37,6 +37,7 @@ Registro de decisiones del proyecto en formato `DEC-XXX`. Las decisiones derivad
 | DEC-031 | 2026-12-31 | En la landing, el WhatsApp se pide con una casilla en el Hero (país con bandera y buscador, y formato por país), en lugar del paso posterior; los hilos se simulan como cuerdas en escritorio; una sola pregunta abierta a la vez; sin aviso flotante en las redes que faltan; y movimiento propio con rebote al abrir y sin él al cerrar | Petición de Miguel al ver la página | **Aprobada** por Miguel; no está en el PDF |
 | DEC-032 | 2026-12-31 | La lista de espera admite 30 altas por hora desde una misma red, contadas en la base; la dirección se borra en unas dos horas ([`04`](04-modelo-de-datos.md#lista-de-espera)) | Frena los registros automáticos sin scripts de terceros ni cuentas nuevas. No frena un ataque repartido entre muchas direcciones; si ocurre, el siguiente paso es un CAPTCHA como Turnstile | Proteger el formulario, **aprobado** por Miguel; el método y las cifras son **decisión derivada** |
 | DEC-033 | 2026-12-31 | Tras enviar el formulario de la lista de espera se lleva a una página de gracias, en lugar de confirmar en el mismo sitio | Petición de Miguel | **Aprobada** por Miguel; no está en el PDF |
+| DEC-034 | 2026-12-31 | La fecha de la política de privacidad se actualiza sola cuando cambia su texto, y la página nunca muestra «dato pendiente» | Petición de Miguel | **Aprobada** por Miguel; guardar la fecha en el repositorio es **decisión derivada** |
 
 ## Cómo añadir una decisión
 
