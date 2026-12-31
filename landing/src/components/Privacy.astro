@@ -1,9 +1,10 @@
 ---
 import { routes, translator, type Lang } from '../i18n';
 import Base from '../layouts/Base.astro';
-import { fillPolicy } from '../lib/privacy.ts';
+import { nameController } from '../lib/privacy.ts';
 import * as en from '../privacy/en.md';
 import * as es from '../privacy/es.md';
+import stamp from '../privacy/updated.json';
 
 interface Props {
   lang: Lang;
@@ -11,16 +12,14 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = translator(lang);
-const pending = `[${t('privacy.pending')}]`;
-const { PUBLIC_LEGAL_NAME, PUBLIC_LEGAL_ADDRESS, PUBLIC_PRIVACY_DATE } = import.meta.env;
+const { PUBLIC_LEGAL_NAME, PUBLIC_LEGAL_ADDRESS } = import.meta.env;
 
-const policy = fillPolicy(await { es, en }[lang].compiledContent(), {
-  OWNER_NAME: PUBLIC_LEGAL_NAME || pending,
-  OWNER_ADDRESS: PUBLIC_LEGAL_ADDRESS || pending,
-});
-const updated = PUBLIC_PRIVACY_DATE
-  ? new Intl.DateTimeFormat(lang, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(PUBLIC_PRIVACY_DATE))
-  : pending;
+const policy = nameController(
+  await { es, en }[lang].compiledContent(),
+  { name: PUBLIC_LEGAL_NAME, address: PUBLIC_LEGAL_ADDRESS },
+  t('privacy.controller'),
+);
+const updated = new Intl.DateTimeFormat(lang, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(stamp.date));
 ---
 
 <Base lang={lang} page="privacy" title={t('meta.privacyTitle')} description={t('meta.privacyDescription')}>

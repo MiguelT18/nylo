@@ -1,4 +1,5 @@
 import { execFileSync, spawnSync } from 'node:child_process';
+import { stampPrivacy } from './stamp-privacy.ts';
 
 const DOCS_ONLY = /(?:\.md|\.pdf|\.gitkeep)$/;
 
@@ -25,6 +26,10 @@ if (import.meta.main) {
   if (forbidden.length > 0) {
     console.error(`Estos archivos no se pueden subir:\n${forbidden.map((path) => `- ${path}`).join('\n')}`);
     process.exit(1);
+  }
+  // Al cambiar la política de privacidad, su fecha se actualiza sola.
+  if (stagedFiles('ACMR').some((path) => /^landing\/src\/privacy\/\w+\.md$/.test(path)) && stampPrivacy()) {
+    execFileSync('git', ['add', 'landing/src/privacy/updated.json']);
   }
   if (needsChecks(stagedFiles('ACDMRT'))) {
     for (const script of ['lint', 'typecheck', 'test']) {

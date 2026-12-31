@@ -1,5 +1,11 @@
 const ENTITIES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
 
+/** Sin nombre o domicilio, el párrafo del responsable se cambia entero: nada de huecos a la vista. */
+export const nameController = (html: string, values: { name?: string | undefined; address?: string | undefined }, fallback: string) =>
+  values.name && values.address
+    ? fillPolicy(html, { OWNER_NAME: values.name, OWNER_ADDRESS: values.address })
+    : html.replace(/<p>(?:(?!<\/p>)[\s\S])*OWNER_NAME[\s\S]*?<\/p>/, () => `<p>${fallback}</p>`);
+
 /** Pone en la política los datos del responsable, que no están en el repositorio. */
 export const fillPolicy = (html: string, values: Record<string, string>) =>
   Object.entries(values).reduce(
@@ -13,12 +19,8 @@ export const REQUIRED = [
   'PUBLIC_SUPABASE_ANON_KEY',
   'PUBLIC_LEGAL_NAME',
   'PUBLIC_LEGAL_ADDRESS',
-  'PUBLIC_PRIVACY_DATE',
 ] as const;
 
 export function missingForProduction(env: Record<string, string | undefined>): string[] {
-  const missing: string[] = REQUIRED.filter((name) => !env[name]);
-  const date = env['PUBLIC_PRIVACY_DATE'];
-  if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) missing.push('PUBLIC_PRIVACY_DATE (AAAA-MM-DD)');
-  return missing;
+  return REQUIRED.filter((name) => !env[name]);
 }

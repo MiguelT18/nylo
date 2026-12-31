@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { fillPolicy, missingForProduction, REQUIRED } from '../src/lib/privacy.ts';
+import { policyHash, readStamp } from '../../scripts/stamp-privacy.ts';
+import { fillPolicy, missingForProduction, nameController, REQUIRED } from '../src/lib/privacy.ts';
 
 const read = (lang: string) => readFileSync(new URL(`../src/privacy/${lang}.md`, import.meta.url), 'utf8');
 const shape = (text: string) => text.split('\n').flatMap((line) => /^(#+|-|\|)/.exec(line)?.[0] ?? []);
@@ -21,9 +22,19 @@ describe('política de privacidad', () => {
   });
 
   it('dice qué falta para publicar', () => {
-    const full = { ...Object.fromEntries(REQUIRED.map((name) => [name, 'x'])), PUBLIC_PRIVACY_DATE: '2027-01-05' };
+    const full = Object.fromEntries(REQUIRED.map((name) => [name, 'x']));
     expect(missingForProduction(full)).toEqual([]);
     expect(missingForProduction({ ...full, PUBLIC_LEGAL_NAME: '' })).toEqual(['PUBLIC_LEGAL_NAME']);
-    expect(missingForProduction({ ...full, PUBLIC_PRIVACY_DATE: '5/1/2027' })).toHaveLength(1);
+  });
+
+  it('no deja huecos si faltan los datos del responsable', () => {
+    const html = '<p>Hola</p>\n<p>Es OWNER_NAME, en OWNER_ADDRESS.</p>\n<p>Fin</p>';
+    expect(nameController(html, {}, 'Quien lo hace.')).toBe('<p>Hola</p>\n<p>Quien lo hace.</p>\n<p>Fin</p>');
+    expect(nameController(html, { name: 'Ana', address: 'Lima' }, '')).toContain('Es Ana, en Lima.');
+  });
+
+  it('la fecha corresponde al texto actual (si falla: node scripts/stamp-privacy.ts)', () => {
+    expect(readStamp().hash).toBe(policyHash());
+    expect(readStamp().date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 });
