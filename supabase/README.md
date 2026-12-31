@@ -49,7 +49,7 @@ La CLI se instala con `pnpm install`. Se arranca solo la base de datos.
 ```sh
 docker-up              # enciende Docker Engine
 pnpm supabase db start  # solo Postgres; crea la base y aplica las migraciones
-ppnpm test:db        # la suite de migraciones en Supabase real; borra los usuarios locales
+pnpm test:db        # la suite de migraciones en Supabase real; borra los usuarios locales
 pnpm supabase db reset  # recrea la base desde cero
 pnpm supabase stop
 docker-down            # salvo que haya otros contenedores en uso
@@ -91,5 +91,5 @@ Configurar con `supabase secrets set`:
 
 ## Pruebas
 
-- `supabase/tests/`: RLS (usuario A no ve datos de B), cuotas, trigger de alta, reintentos e idempotencia de eventos con Vitest, en PGlite (`ppnpm test`) y en Supabase local (`ppnpm test:db`), donde se añaden dos altas simultáneas y el alta con el rol de Auth. Pendiente: procesos P1/P2/P3 con tiendas simuladas.
+- `supabase/tests/`: RLS (usuario A no ve datos de B), cuotas, trigger de alta, reintentos e idempotencia de eventos con Vitest, en PGlite (`pnpm test`) y en Supabase local (`pnpm test:db`), donde se añaden dos altas simultáneas y el alta con el rol de Auth. Pendiente: procesos P1/P2/P3 con tiendas simuladas.
 - Ver [Pruebas y validación](../docs/11-pruebas-y-validacion.md).

@@ -52,7 +52,7 @@ Columnas del tablero: **Por hacer**, **En curso** (con fecha y agente), **En rev
 ### Definición de hecho
 
 - [ ] Hace lo que pide la tarea y cumple sus criterios de aceptación (con su `RF`/`RNF`).
-- [ ] Pasan `ppnpm test`, `pnpm typecheck`, `pnpm lint` y `pnpm build` (los que existan; si aún no hay scripts, se crean en la tarea de configuración inicial).
+- [ ] Pasan `pnpm test`, `pnpm typecheck`, `pnpm lint` y `pnpm build` (los que existan; si aún no hay scripts, se crean en la tarea de configuración inicial).
 - [ ] Hay pruebas nuevas para lo nuevo, incluidos los casos límite de `docs/11-pruebas-y-validacion.md`.
 - [ ] Si cambió el esquema, hay migración nueva, probada en local, con RLS y pruebas.
 - [ ] Los documentos afectados están al día (tabla de «Mantener el contexto al día»).
@@ -72,7 +72,7 @@ No crees cuentas ni contrates servicios: las claves y cuentas las crea y las pon
 
 ## Comandos
 
-El repositorio usa **pnpm** (`DEC-027`; nunca `npm` ni `yarn`), con los workspaces de `pnpm-workspace.yaml` (`packages/shared`, `extension`, `dashboard` y `landing`): un scaffold Vite + React + TypeScript y la landing en Astro. Los comandos disponibles hoy, desde la raíz, son:
+**Usa siempre pnpm** (`DEC-027`), **nunca `npm`, `npx` ni `yarn`**: `pnpm add` para añadir dependencias, `pnpm exec` para herramientas del proyecto y `pnpm dlx` para las que no están instaladas. No subas `package-lock.json` ni `yarn.lock`. El repositorio tiene los workspaces de `pnpm-workspace.yaml` (`packages/shared`, `extension`, `dashboard` y `landing`), un scaffold Vite + React + TypeScript y la landing en Astro. Los comandos disponibles hoy, desde la raíz, son:
 
 ```sh
 pnpm install
@@ -92,7 +92,7 @@ Supabase se desarrolla y se prueba siempre contra la base **local**; producción
 ```sh
 docker-up              # enciende Docker Engine
 pnpm supabase db start  # solo Postgres; crea la base y aplica las migraciones
-ppnpm test:db        # la suite de migraciones en Supabase real; borra los usuarios locales
+pnpm test:db        # la suite de migraciones en Supabase real; borra los usuarios locales
 pnpm supabase db reset  # recrea la base desde cero
 pnpm supabase stop
 docker-down            # salvo que haya otros contenedores en uso
@@ -152,7 +152,7 @@ Se sigue **SemVer estricto** (`X.Y.Z`) y etiquetas `vX.Y.Z`. La versión vive en
   4. Crea la etiqueta anotada `vX.Y.Z` (si existe workflow de publicación, la crea él; no dupliques etiquetas ni avisos a mano).
   5. `git push --follow-tags`.
 - **El CHANGELOG lo leen los usuarios:** escríbelo en lenguaje claro, sin nombres internos de módulos o funciones innecesarios.
-- `ppnpm test` debe fallar si el `package.json` no coincide con la primera versión de `CHANGELOG.md`.
+- `pnpm test` debe fallar si el `package.json` no coincide con la primera versión de `CHANGELOG.md`.
 - Nunca muevas ni borres una etiqueta ya subida. Si una versión salió mal, se corrige con otra nueva.
 - Lo que no se nota (refactor, docs, CI, tests) no sube versión. Los cambios que un usuario nota deben quedar reflejados en el `CHANGELOG` en la siguiente publicación, en el mismo commit si ya hay una versión pendiente.
 

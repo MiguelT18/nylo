@@ -160,7 +160,7 @@ pnpm dev                # panel: http://localhost:5180
 pnpm dev:extension  # vista previa del popup: http://localhost:5181
 pnpm dev:landing    # landing: http://localhost:5182
 pnpm test
-ppnpm test:db        # migraciones en Supabase local; ver supabase/README.md
+pnpm test:db        # migraciones en Supabase local; ver supabase/README.md
 pnpm lint
 pnpm typecheck
 pnpm build              # dashboard/dist y extension/dist

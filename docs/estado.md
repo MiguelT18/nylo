@@ -19,7 +19,7 @@
 |---|---|
 | Documentación (`docs/01`–`14`, ADRs, trazabilidad, proceso) | Completa para el MVP |
 | Árbol de directorios (`extension/`, `dashboard/`, `packages/shared/`, `supabase/`, `scripts/`, `.github/`) | Creado con READMEs de módulo y `.gitkeep` |
-| Esquema SQL y RLS (`supabase/migrations/0001` a `0006`) | Probado con PGlite (`ppnpm test`) y en Supabase local (`ppnpm test:db`) |
+| Esquema SQL y RLS (`supabase/migrations/0001` a `0006`) | Probado con PGlite (`pnpm test`) y en Supabase local (`pnpm test:db`) |
 | Diccionarios i18n `es`/`en` en extensión y panel | Creados (65 claves, paridad verificada) |
 | Script de verificación documental (`scripts/verify-docs.py`) | Creado y ejecutado |
 | Repositorio Git (`.git`, `main`, `dev`) | Publicado en `origin`; hooks en `.githooks/`, hook Stop en `.claude/settings.json` y CI en `.github/workflows/ci.yml` |
@@ -69,7 +69,7 @@ pnpm dev                # panel Vite en http://localhost:5180
 pnpm dev:extension  # vista previa web del popup en http://localhost:5181
 pnpm dev:landing    # landing en Astro en http://localhost:5182
 pnpm test               # vitest
-ppnpm test:db        # migraciones en Supabase local (ver supabase/README.md)
+pnpm test:db        # migraciones en Supabase local (ver supabase/README.md)
 pnpm lint               # oxlint
 pnpm typecheck          # TypeScript estricto en los tres workspaces y en scripts/
 pnpm build              # shared + panel + extensión; salidas en dashboard/dist y extension/dist
