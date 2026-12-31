@@ -1,0 +1,110 @@
+---
+import { translator, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const t = translator(Astro.props.lang);
+const questions = [
+  [t('faq.whenQuestion'), t('faq.whenAnswer')],
+  [t('faq.storesQuestion'), t('faq.storesAnswer')],
+  [t('faq.dataQuestion'), t('faq.dataAnswer')],
+];
+---
+
+<section class="faq wrap" aria-labelledby="faq-title">
+  <h2 id="faq-title">{t('faq.title')}</h2>
+  <div>
+    {
+      questions.map(([question, answer]) => (
+        <details>
+          <summary>{question}</summary>
+          <p>{answer}</p>
+        </details>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .faq {
+    display: grid;
+    gap: var(--space-l);
+    max-width: 46rem;
+    padding-block: var(--space-xl);
+  }
+
+  h2 {
+    text-align: center;
+  }
+
+  details {
+    border-bottom: 1px solid var(--line);
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-s);
+    padding-block: var(--space-m);
+    font-size: var(--step-1);
+    font-weight: 650;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary::after {
+    content: '+';
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    font-weight: 400;
+    transition: transform 0.25s var(--ease);
+  }
+
+  summary:hover {
+    color: var(--accent-text);
+  }
+
+  summary:active::after {
+    transform: scale(0.9);
+  }
+
+  details[open] summary::after {
+    transform: rotate(45deg);
+  }
+
+  p {
+    padding-bottom: var(--space-m);
+    color: var(--muted);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    details[open] p {
+      animation: reveal 0.3s var(--ease);
+    }
+
+    @keyframes reveal {
+      from {
+        opacity: 0;
+        transform: translateY(-0.4rem);
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    summary::after {
+      transition: none;
+    }
+  }
+</style>

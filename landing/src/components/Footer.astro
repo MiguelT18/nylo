@@ -1,0 +1,49 @@
+---
+import { routes, translator, type Lang } from '../i18n';
+import { CONTACT } from '../lib/site';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = translator(lang);
+const email: string = CONTACT.email;
+const links = [
+  { label: 'TikTok', href: CONTACT.tiktok },
+  { label: 'Instagram', href: CONTACT.instagram },
+  { label: t('footer.email'), href: email && `mailto:${email}` },
+  { label: t('footer.privacy'), href: routes[lang].privacy },
+].filter((link) => link.href !== '');
+---
+
+<footer aria-label={t('footer.label')}>
+  <ul class="wrap">
+    {links.map((link) => (
+      <li>
+        <a href={link.href}>{link.label}</a>
+      </li>
+    ))}
+  </ul>
+</footer>
+
+<style>
+  footer {
+    border-top: 1px solid var(--line);
+    padding-block: var(--space-l);
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-m);
+    margin-block: 0;
+    list-style: none;
+  }
+
+  a {
+    display: inline-block;
+    padding-block: 0.75rem;
+  }
+</style>

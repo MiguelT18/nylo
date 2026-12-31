@@ -1,0 +1,20 @@
+---
+import { translator, type Lang } from '../i18n';
+import Base from '../layouts/Base.astro';
+import Faq from './Faq.astro';
+import Hero from './Hero.astro';
+import Steps from './Steps.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = translator(lang);
+---
+
+<Base lang={lang} page="home" title={t('meta.title')} description={t('meta.description')}>
+  <Hero lang={lang} />
+  <Steps lang={lang} />
+  <Faq lang={lang} />
+</Base>

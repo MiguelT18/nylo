@@ -6,7 +6,7 @@ export type Key = keyof typeof es;
 
 const dictionaries: Record<Lang, Record<Key, string>> = { es, en };
 
-export const useTranslations = (lang: Lang) => (key: Key) => dictionaries[lang][key];
+export const translator = (lang: Lang) => (key: Key) => dictionaries[lang][key];
 
 export const routes = {
   es: { home: '/', privacy: '/privacidad' },

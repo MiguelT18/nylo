@@ -1,0 +1,95 @@
+---
+import { routes, translator, type Lang } from '../i18n';
+import WaitlistForm, { type FormTexts } from './WaitlistForm.tsx';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = translator(lang);
+const texts: FormTexts = {
+  email: t('form.email'),
+  emailPlaceholder: t('form.emailPlaceholder'),
+  submit: t('form.submit'),
+  sending: t('form.sending'),
+  noSpam: t('form.noSpam'),
+  privacy: t('form.privacy'),
+  emailRequired: t('form.emailRequired'),
+  emailInvalid: t('form.emailInvalid'),
+  failed: t('form.failed'),
+  unavailable: t('form.unavailable'),
+  successTitle: t('form.successTitle'),
+  successBody: t('form.successBody'),
+  phoneTitle: t('phone.title'),
+  phoneOptional: t('phone.optional'),
+  prefix: t('phone.prefix'),
+  number: t('phone.number'),
+  consent: t('phone.consent'),
+  phoneSubmit: t('phone.submit'),
+  skip: t('phone.skip'),
+  phoneInvalid: t('phone.invalid'),
+  consentRequired: t('phone.consentRequired'),
+  saved: t('phone.saved'),
+  skipped: t('phone.skipped'),
+};
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <!-- El arte del Hero está pendiente de que Miguel elija una dirección (docs/14). -->
+  <div class="wrap">
+    <p class="badge">{t('hero.badge')}</p>
+    <h1 id="hero-title">{t('hero.title')}</h1>
+    <p class="lead">{t('hero.subtitle')}</p>
+    <WaitlistForm client:load lang={lang} texts={texts} privacyHref={routes[lang].privacy} />
+  </div>
+</section>
+
+<style>
+  .hero {
+    display: grid;
+    align-items: center;
+    min-height: min(44rem, calc(100svh - 4rem));
+    padding-block: var(--space-l) var(--space-xl);
+    background: radial-gradient(70% 55% at 50% 0%, var(--glow), transparent 70%);
+    text-align: center;
+  }
+
+  .wrap {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-m);
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.25rem 0.85rem;
+    border: 1px solid var(--line);
+    border-radius: 99rem;
+    background: var(--surface);
+    font-size: var(--step-small);
+    font-weight: 650;
+  }
+
+  .badge::before {
+    content: '';
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: var(--coral);
+  }
+
+  h1 {
+    max-width: 14ch;
+    font-size: var(--step-3);
+    font-weight: 750;
+  }
+
+  .lead {
+    max-width: 34ch;
+    color: var(--muted);
+    font-size: var(--step-1);
+  }
+</style>

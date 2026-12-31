@@ -1,0 +1,104 @@
+---
+import { routes, translator, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  page: 'home' | 'privacy';
+}
+
+const { lang, page } = Astro.props;
+const t = translator(lang);
+const languages = [
+  { code: 'es', label: 'ES' },
+  { code: 'en', label: 'EN' },
+] as const;
+---
+
+<header>
+  <div class="wrap">
+    <a class="brand" href={routes[lang].home} aria-label={t('header.home')}>
+      <img src="/nylo-logo-auto.svg" alt="" width="97" height="32" />
+    </a>
+    <nav aria-label={t('header.language')}>
+      {
+        languages.map(({ code, label }) => (
+          <a href={routes[code][page]} hreflang={code} lang={code} aria-current={code === lang ? 'true' : undefined}>
+            {label}
+          </a>
+        ))
+      }
+    </nav>
+  </div>
+</header>
+
+<style>
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+  }
+
+  @supports (backdrop-filter: blur(1px)) {
+    header {
+      background: color-mix(in srgb, var(--bg) 68%, transparent);
+      backdrop-filter: blur(16px) saturate(1.6);
+      box-shadow: inset 0 1px light-dark(#ffffffb3, #fff8f01a);
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    header {
+      background: var(--bg);
+      backdrop-filter: none;
+    }
+  }
+
+  .wrap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 4rem;
+  }
+
+  .brand {
+    display: inline-flex;
+    padding-block: 0.5rem;
+  }
+
+  img {
+    display: block;
+    height: 2rem;
+    width: auto;
+  }
+
+  nav {
+    display: flex;
+    gap: 0.25rem;
+    padding: 0.2rem;
+    border: 1px solid var(--line);
+    border-radius: 99rem;
+  }
+
+  nav a {
+    display: grid;
+    place-items: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    border-radius: 99rem;
+    font-size: var(--step-small);
+    font-weight: 650;
+    text-decoration: none;
+  }
+
+  nav a:hover {
+    background: var(--line);
+    color: inherit;
+  }
+
+  nav a[aria-current] {
+    background: var(--text);
+    color: var(--bg);
+  }
+</style>

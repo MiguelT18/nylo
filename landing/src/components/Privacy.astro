@@ -1,0 +1,50 @@
+---
+import { routes, translator, type Lang } from '../i18n';
+import Base from '../layouts/Base.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = translator(lang);
+---
+
+<Base lang={lang} page="privacy" title={t('meta.privacyTitle')} description={t('meta.privacyDescription')}>
+  <article class="wrap">
+    <h1>{t('privacy.title')}</h1>
+    <p class="draft">{t('privacy.draft')}</p>
+    <h2>{t('privacy.dataTitle')}</h2>
+    <ul>
+      <li>{t('privacy.dataEmail')}</li>
+      <li>{t('privacy.dataPhone')}</li>
+    </ul>
+    <h2>{t('privacy.useTitle')}</h2>
+    <p>{t('privacy.use')}</p>
+    <p><a href={routes[lang].home}>{t('privacy.back')}</a></p>
+  </article>
+</Base>
+
+<style>
+  article {
+    display: grid;
+    gap: var(--space-m);
+    max-width: 46rem;
+    padding-block: var(--space-xl);
+  }
+
+  h1 {
+    font-size: var(--step-3);
+  }
+
+  ul {
+    margin: 0;
+    padding-inline-start: 1.25rem;
+  }
+
+  .draft {
+    padding: var(--space-s) var(--space-m);
+    border-inline-start: 4px solid var(--coral);
+    background: var(--surface);
+  }
+</style>

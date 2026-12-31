@@ -1,0 +1,195 @@
+---
+import { translator, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = translator(lang);
+const price = (value: number) =>
+  new Intl.NumberFormat(lang, { style: 'currency', currency: lang === 'es' ? 'EUR' : 'USD' }).format(value);
+---
+
+<section class="steps wrap" aria-labelledby="steps-title">
+  <h2 id="steps-title">{t('steps.title')}</h2>
+  <ol>
+    <li>
+      <figure class="scene" data-scene="select" aria-hidden="true">
+        <span class="example">{t('steps.example')}</span>
+        <span class="price target">{price(49.9)}</span>
+        <svg class="pointer" viewBox="0 0 24 24" width="40" height="40">
+          <path d="M5 2l14 11h-7l-3.500 8z"></path>
+        </svg>
+      </figure>
+      <h3>{t('steps.selectTitle')}</h3>
+      <p>{t('steps.selectBody')}</p>
+    </li>
+    <li>
+      <figure class="scene" data-scene="check" aria-hidden="true">
+        <span class="example">{t('steps.example')}</span>
+        <svg class="orbit" viewBox="0 0 120 120">
+          <path d="M60 10a50 50 0 1 1-47 33"></path>
+          <path d="M4 36l9 8 10-7"></path>
+        </svg>
+        <span class="price">{price(49.9)}</span>
+      </figure>
+      <h3>{t('steps.checkTitle')}</h3>
+      <p>{t('steps.checkBody')}</p>
+    </li>
+    <li>
+      <figure class="scene" data-scene="alert" aria-hidden="true">
+        <span class="example">{t('steps.example')}</span>
+        <span class="notice">
+          <svg viewBox="0 0 24 24" width="22" height="22">
+            <path d="M12 4v15M6 13l6 6 6-6"></path>
+          </svg>
+          <s>{price(49.9)}</s>
+          <strong>{price(44.9)}</strong>
+        </span>
+      </figure>
+      <h3>{t('steps.alertTitle')}</h3>
+      <p>{t('steps.alertBody')}</p>
+    </li>
+  </ol>
+</section>
+
+<script>
+  import { animate, inView } from 'motion';
+
+  // Las escenas ya se ven completas sin JS: el movimiento solo cuenta el paso.
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const timing = { duration: 0.9, ease: [0.2, 0.8, 0.2, 1] } as const;
+    const play: Record<string, (scene: Element) => void> = {
+      select: (scene) => {
+        const pointer = scene.querySelector('.pointer');
+        const target = scene.querySelector('.target');
+        if (!pointer || !target) return;
+        animate(pointer, { transform: ['translate(3rem, 3rem)', 'translate(0rem, 0rem)'] }, timing);
+        animate(target, { transform: ['scale(1)', 'scale(1.14)', 'scale(1)'] }, { duration: 0.5, delay: 0.8 });
+      },
+      check: (scene) => {
+        const orbit = scene.querySelector('.orbit');
+        if (orbit) animate(orbit, { transform: ['rotate(-300deg)', 'rotate(0deg)'] }, { ...timing, duration: 1.4 });
+      },
+      alert: (scene) => {
+        const notice = scene.querySelector('.notice');
+        if (!notice) return;
+        animate(
+          notice,
+          { transform: ['translateY(-3.5rem)', 'translateY(0rem)'] },
+          { type: 'spring', bounce: 0.45, duration: 0.9 },
+        );
+      },
+    };
+
+    inView('.scene', (scene) => play[(scene as HTMLElement).dataset['scene'] ?? '']?.(scene), { amount: 0.7 });
+  }
+</script>
+
+<style>
+  .steps {
+    padding-block: var(--space-xl);
+    text-align: center;
+  }
+
+  ol {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: var(--space-l);
+    margin: var(--space-l) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: var(--space-s);
+  }
+
+  li p {
+    max-width: 28ch;
+    color: var(--muted);
+  }
+
+  .scene {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: min(100%, 18rem);
+    aspect-ratio: 4 / 3;
+    margin: 0;
+    overflow: hidden;
+    border-radius: 2rem;
+    background: radial-gradient(circle at 50% 60%, var(--glow), transparent 68%);
+  }
+
+  .example {
+    position: absolute;
+    top: 0.5rem;
+    color: var(--muted);
+    font-size: var(--step-small);
+  }
+
+  .price {
+    font-size: var(--step-2);
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .target {
+    padding: 0.35rem 0.8rem;
+    border: 2px dashed var(--accent-text);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+
+  .pointer {
+    position: absolute;
+    right: 18%;
+    bottom: 12%;
+    fill: var(--text);
+    stroke: var(--bg);
+    stroke-width: 1.5;
+  }
+
+  .orbit {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    top: 1.5rem;
+    height: 74%;
+    fill: none;
+    stroke: var(--coral);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .orbit + .price {
+    margin-top: 1.5rem;
+    font-size: var(--step-1);
+  }
+
+  .notice {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.8rem 1.1rem;
+    border-radius: var(--radius);
+    background: var(--coral);
+    color: var(--ink);
+    font-size: var(--step-1);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .notice svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.500;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+</style>

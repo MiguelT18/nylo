@@ -1,0 +1,99 @@
+/* Colores de marca (docs/13), escala de letra y de espacios: todo sale de aquí. */
+:root {
+  color-scheme: light dark;
+  --coral: #ff8a5c;
+  --cream: #fff8f0;
+  --ink: #1b1620;
+  --bg: light-dark(#fff8f0, #1b1620);
+  --surface: light-dark(#fffdfa, #262030);
+  --text: light-dark(#1b1620, #fff8f0);
+  --muted: light-dark(#5b5263, #c9c0cf);
+  --line: light-dark(#1b162024, #fff8f024);
+  --field-line: light-dark(#7d7385, #8f86a0);
+  --accent-text: light-dark(#a8431a, #ffa782);
+  --danger: light-dark(#b3261e, #ffb4ab);
+  --success: light-dark(#1f6b45, #8fdcb0);
+  --glow: light-dark(#ff8a5c3d, #ff8a5c26);
+
+  --font: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  --step-0: clamp(1rem, 0.95rem + 0.25vw, 1.15rem);
+  --step-1: clamp(1.15rem, 1.05rem + 0.5vw, 1.45rem);
+  --step-2: clamp(1.6rem, 1.3rem + 1.4vw, 2.6rem);
+  --step-3: clamp(2.4rem, 1.6rem + 4vw, 5.25rem);
+  --step-small: clamp(0.875rem, 0.85rem + 0.1vw, 0.95rem);
+
+  --space-s: clamp(0.75rem, 0.65rem + 0.5vw, 1rem);
+  --space-m: clamp(1.25rem, 1rem + 1.2vw, 2rem);
+  --space-l: clamp(2rem, 1.4rem + 3vw, 4rem);
+  --space-xl: clamp(4.5rem, 2.5rem + 9vw, 10rem);
+  --gutter: clamp(1.25rem, 0.5rem + 3.5vw, 3rem);
+
+  --radius: 0.9rem;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: var(--step-0);
+  line-height: 1.55;
+  overflow-wrap: break-word;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: var(--step-2);
+}
+
+h3 {
+  font-size: var(--step-1);
+}
+
+p {
+  margin: 0;
+  max-width: 60ch;
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+  text-decoration-color: var(--coral);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  color: var(--accent-text);
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent-text);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--coral);
+  color: var(--ink);
+}
+
+.wrap {
+  width: min(100%, 68rem);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
