@@ -33,6 +33,7 @@ Registro de decisiones del proyecto en formato `DEC-XXX`. Las decisiones derivad
 | DEC-027 | 2026-12-31 | El repositorio usa pnpm en lugar de npm | Instalaciones más rápidas | **Aprobada** por Miguel; no está en el PDF |
 | DEC-028 | 2026-12-31 | El arte del Hero de la landing son etiquetas de precio colgando | Elegida por Miguel entre tres direcciones: etiquetas, panel de paletas y horizonte de precios | **Aprobada** por Miguel; no está en el PDF |
 | DEC-029 | 2026-12-31 | En la landing, la cabecera flota separada de los bordes y redondeada, con el Hero a pantalla completa por detrás; el idioma se cambia con un interruptor sin recargar la página y las etiquetas se balancean en bucle | Petición de Miguel al ver la página | **Aprobada** por Miguel; no está en el PDF |
+| DEC-030 | 2026-12-31 | La landing tiene seis preguntas frecuentes (incluye tipo de app, compatibilidad y plan gratuito, sin precios), dice que el aviso llega por correo en todos los planes y por Telegram en los de pago, y el pie muestra `hola.nylo@gmail.com`, TikTok e Instagram, con Facebook y YouTube como «Próximamente» | Petición de Miguel al ver la página | **Aprobada** por Miguel; no está en el PDF |
 
 ## Cómo añadir una decisión
 

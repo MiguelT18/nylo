@@ -6,20 +6,34 @@ interface Props {
 }
 
 const t = translator(Astro.props.lang);
-const questions = [
-  [t('faq.whenQuestion'), t('faq.whenAnswer')],
-  [t('faq.storesQuestion'), t('faq.storesAnswer')],
-  [t('faq.dataQuestion'), t('faq.dataAnswer')],
-];
+// Un dibujo por pregunta: se reconoce antes de leerla.
+const questions = (
+  [
+    ['app', 'M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1ZM3 9h18M6 7h.01M9 7h.01'],
+    ['compat', 'M3 5h13v10H3ZM1.500 18.500h13M17 10h5v10h-5Z'],
+    ['free', 'M3 12V4h8l10 10-8 8ZM8 9h.01'],
+    ['stores', 'M4 10v10h16V10M3 10l2-6h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0M10 20v-5h4v5'],
+    ['when', 'M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1ZM4 11h16M8 3v5M16 3v5'],
+    ['data', 'M12 3 5 6v5c0 5 3 8 7 10 4-2 7-5 7-10V6ZM9 12l2 2 4-4'],
+  ] as const
+).map(([key, icon]) => ({ icon, question: t(`faq.${key}Question`), answer: t(`faq.${key}Answer`) }));
 ---
 
 <section class="faq wrap" aria-labelledby="faq-title">
   <h2 id="faq-title">{t('faq.title')}</h2>
-  <div>
+  <div class="list">
     {
-      questions.map(([question, answer]) => (
+      questions.map(({ icon, question, answer }) => (
         <details>
-          <summary>{question}</summary>
+          <summary>
+            <svg class="icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+              <path d={icon} />
+            </svg>
+            <span>{question}</span>
+            <svg class="chevron" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </summary>
           <p>{answer}</p>
         </details>
       ))
@@ -30,8 +44,8 @@ const questions = [
 <style>
   .faq {
     display: grid;
+    align-items: start;
     gap: var(--space-l);
-    max-width: 46rem;
     padding-block: var(--space-xl);
   }
 
@@ -39,17 +53,43 @@ const questions = [
     text-align: center;
   }
 
+  @media (min-width: 56rem) {
+    .faq {
+      grid-template-columns: 1fr 1.8fr;
+    }
+
+    h2 {
+      position: sticky;
+      top: var(--header-space);
+      text-align: start;
+    }
+  }
+
+  .list {
+    display: grid;
+    gap: 0.75rem;
+  }
+
   details {
-    border-bottom: 1px solid var(--line);
+    border: 1px solid var(--line);
+    border-radius: 1.25rem;
+    background: var(--surface);
+    transition:
+      border-color 0.3s,
+      box-shadow 0.3s;
+  }
+
+  details[open] {
+    border-color: var(--coral);
+    box-shadow: 0 0.8rem 2rem light-dark(#ff8a5c33, #00000059);
   }
 
   summary {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: var(--space-s);
-    padding-block: var(--space-m);
-    font-size: var(--step-1);
+    gap: 0.85rem;
+    padding: 0.9rem 1rem;
+    border-radius: inherit;
     font-weight: 650;
     list-style: none;
     cursor: pointer;
@@ -59,51 +99,78 @@ const questions = [
     display: none;
   }
 
-  summary::after {
-    content: '+';
+  summary span {
+    flex: 1;
+  }
+
+  svg {
     flex: none;
-    display: grid;
-    place-items: center;
-    width: 2.25rem;
-    height: 2.25rem;
-    border: 1px solid var(--line);
-    border-radius: 50%;
-    font-weight: 400;
-    transition: transform 0.25s var(--ease);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
-  summary:hover {
+  .icon {
+    box-sizing: content-box;
+    padding: 0.55rem;
+    border-radius: 0.8rem;
+    background: var(--glow);
     color: var(--accent-text);
+    transition:
+      background-color 0.3s,
+      color 0.3s,
+      transform 0.3s var(--ease);
   }
 
-  summary:active::after {
-    transform: scale(0.9);
+  summary:hover .icon {
+    transform: rotate(-8deg);
   }
 
-  details[open] summary::after {
-    transform: rotate(45deg);
+  details[open] .icon {
+    background: var(--coral);
+    color: var(--ink);
+  }
+
+  .chevron {
+    transition: transform 0.35s var(--ease);
+  }
+
+  details[open] .chevron {
+    transform: rotate(180deg);
   }
 
   p {
-    padding-bottom: var(--space-m);
+    margin: 0;
+    padding: 0 1.25rem 1.25rem;
     color: var(--muted);
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    details[open] p {
-      animation: reveal 0.3s var(--ease);
-    }
+  /* La respuesta crece y se recoge. Sin soporte, se abre al momento. */
+  details::details-content {
+    interpolate-size: allow-keywords;
+    overflow: clip;
+    contain: layout;
+  }
 
-    @keyframes reveal {
-      from {
-        opacity: 0;
-        transform: translateY(-0.4rem);
-      }
+  details:not([open])::details-content {
+    block-size: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    details::details-content {
+      transition: block-size, content-visibility, display;
+      transition-duration: 0.35s;
+      transition-timing-function: ease-in-out;
+      transition-behavior: allow-discrete;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    summary::after {
+    details,
+    .icon,
+    .chevron {
       transition: none;
     }
   }

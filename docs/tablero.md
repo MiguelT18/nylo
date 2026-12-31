@@ -22,14 +22,17 @@
 
 ## En curso
 
-### T-011 — Landing de lista de espera
-
-- **Inicio:** 2026-12-31. **Agente:** sesión Claude Code.
-- **Desbloqueada:** Miguel eligió las etiquetas colgando como arte del Hero (`DEC-028`).
+Ninguna tarea en curso.
 
 ## En revisión
 
-Ninguna tarea en revisión.
+### T-011 — Landing de lista de espera
+
+- **Resumen (2026-12-31, sesión Claude Code):** página `es`/`en` con lista de espera, etiquetas colgando en el Hero (bucle y reacción al cursor), cabecera flotante, cambio de idioma sin recargar, escenas de «Cómo funcionará», preguntas frecuentes y pie (`DEC-028` a `DEC-030`).
+- **Commits:** `c9a7bb8`, `356683d`, `e3469a1`, `27da26b`, `c3d1e1b`, `1a0673e` y el que mueve esta tarea a revisión.
+- **Comprobar:** `pnpm test`, `pnpm lint`, `pnpm typecheck`, `pnpm build`, `python scripts/verify-docs.py`, `pnpm test:db` y `pnpm dev:landing`.
+- **Resultados:** pasan las comprobaciones; sin desplazamiento horizontal a 320 px; Lighthouse móvil 96/99 de rendimiento y 100 en accesibilidad, buenas prácticas y SEO. `pnpm test:db` (36) se ejecutó antes de reordenar las ayudas de su prueba.
+- **Sin probar:** API real de Supabase, lector de pantalla, teléfono real, TikTok, ampliación al 200 %, Chrome, Brave y Opera.
 
 ## Bloqueado
 

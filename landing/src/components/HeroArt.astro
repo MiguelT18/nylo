@@ -117,7 +117,39 @@ const layers = [
       running.forEach((controls) => controls.play());
       return () => running.forEach((controls) => controls.pause());
     });
+    // Solo con ratón o panel táctil: al tocar una etiqueta, recibe un empujón.
+    const controller = new AbortController();
+    const hero = art.parentElement;
+    if (hero && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      const tags = [...art.querySelectorAll<HTMLElement>('.tag')];
+      let hovered: HTMLElement | undefined;
+      // El dibujo queda detrás del texto y no recibe el cursor: se calcula aquí.
+      const touch = (event?: PointerEvent) => {
+        const found = event && tags.find((tag) => {
+          const box = tag.querySelector('.hang > *')?.getBoundingClientRect();
+          return box && event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom;
+        });
+        if (found === hovered) return;
+        hovered?.classList.remove('is-hover');
+        hovered = found;
+        if (!event || !found) return;
+        found.classList.add('is-hover');
+        const length = found.querySelector<HTMLElement>('.hang')?.offsetTop ?? 100;
+        const push = ((event.movementX < 0 ? 1 : -1) * Math.atan(34 / Math.max(length, 60)) * 180) / Math.PI;
+        // Oscila cada vez menos hasta quedarse quieta, colgada de su clavo.
+        animate(
+          found,
+          { transform: [0, 1, -0.7, 0.45, -0.25, 0.1, 0].map((part) => `rotate(${part * push}deg)`) },
+          { duration: 2.4, ease: 'easeInOut' },
+        );
+      };
+      const { signal } = controller;
+      hero.addEventListener('pointermove', touch, { signal });
+      hero.addEventListener('pointerleave', () => touch(), { signal });
+    }
+
     stop = () => {
+      controller.abort();
       unwatch();
       running.forEach((controls) => controls.stop());
     };
@@ -179,6 +211,18 @@ const layers = [
     transform-origin: 50% 2%;
   }
 
+  .art .tag {
+    transform-origin: 0 0;
+  }
+
+  .art .hang > * {
+    transition: scale 0.25s;
+  }
+
+  .art .tag.is-hover .hang > * {
+    scale: 1.12;
+  }
+
   .art .price {
     transform-box: fill-box;
     transform-origin: center;
@@ -231,7 +275,7 @@ const layers = [
   @media (min-width: 44rem) {
     .art .tag-g { --x: 5%; --drop: 32%; --w: 4.5rem; --angle: -6deg; }
     .art .tag-h { --x: 95%; --drop: 40%; --w: 4.5rem; --angle: 7deg; }
-    .art .tag-e { --x: 5%; --drop: 70%; --w: 5.5rem; --angle: 6deg; }
+    .art .tag-e { --x: 5%; --drop: 76%; --w: 5rem; --angle: 6deg; }
     .art .tag-c { --x: 10%; --drop: calc(var(--header-space) + 2%); --w: 4.5rem; --angle: 4deg; }
 
     .art :is(.tag-d, .tag-f) {

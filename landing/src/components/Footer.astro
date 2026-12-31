@@ -1,6 +1,6 @@
 ---
 import { routes, translator, type Lang } from '../i18n';
-import { CONTACT } from '../lib/site';
+import { CONTACT_EMAIL, SOCIAL } from '../lib/site';
 
 interface Props {
   lang: Lang;
@@ -8,42 +8,228 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = translator(lang);
-const email: string = CONTACT.email;
-const links = [
-  { label: 'TikTok', href: CONTACT.tiktok },
-  { label: 'Instagram', href: CONTACT.instagram },
-  { label: t('footer.email'), href: email && `mailto:${email}` },
-  { label: t('footer.privacy'), href: routes[lang].privacy },
-].filter((link) => link.href !== '');
+const icons = {
+  TikTok: 'M14 3v11.500a4 4 0 1 1-4-4M14 3c.3 2.8 2.2 4.700 5 5',
+  Instagram: 'M8 3.500h8A4.500 4.500 0 0 1 20.500 8v8a4.500 4.500 0 0 1-4.500 4.500H8A4.500 4.500 0 0 1 3.500 16V8A4.500 4.500 0 0 1 8 3.500ZM12 8.200a3.800 3.800 0 1 0 0 7.600 3.800 3.800 0 0 0 0-7.600ZM17.200 6.800h.01',
+  Facebook: 'M14.500 21v-8h2.700l.4-3.200h-3.100V7.900c0-1 .4-1.600 1.700-1.600h1.600V3.400c-.6-.1-1.400-.2-2.300-.2-2.500 0-4.100 1.500-4.100 4.200v2.400H8.700V13h2.700v8',
+  YouTube: 'M5.500 5.500h13a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-13a3 3 0 0 1-3-3v-7a3 3 0 0 1 3-3ZM10 9l5 3-5 3Z',
+};
 ---
 
 <footer aria-label={t('footer.label')}>
-  <ul class="wrap">
-    {links.map((link) => (
-      <li>
-        <a href={link.href}>{link.label}</a>
-      </li>
-    ))}
-  </ul>
+  <div class="panel">
+    <div class="contact">
+      <img src="/nylo-logo-auto.svg" alt="Nylo" width="121" height="40" loading="lazy" />
+      <p class="label">{t('footer.write')}</p>
+      <a class="email" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+    </div>
+    <div class="social">
+      <p class="label" id="social-title">{t('footer.follow')}</p>
+      <ul aria-labelledby="social-title">
+        {
+          SOCIAL.map(({ name, handle, href }) => {
+            const content = (
+              <>
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                  <path d={icons[name]} />
+                </svg>
+                <span>
+                  <strong>{name}</strong>
+                  <small>{handle || t('footer.pending')}</small>
+                </span>
+              </>
+            );
+            return (
+              <li>
+                {href ? (
+                  <a class="network" href={href} target="_blank" rel="noopener">
+                    {content}
+                  </a>
+                ) : (
+                  <button class="network" type="button" data-soon={t('footer.soon').replace('{network}', name)}>
+                    {content}
+                  </button>
+                )}
+              </li>
+            );
+          })
+        }
+      </ul>
+      <output class="toast" aria-live="polite"></output>
+    </div>
+    <p class="legal"><a href={routes[lang].privacy}>{t('footer.privacy')}</a></p>
+  </div>
 </footer>
+
+<script>
+  // Perfiles que aún no existen: un aviso que se va solo.
+  const SECONDS = 4;
+  let timer: number | undefined;
+
+  document.addEventListener('click', (event) => {
+    const button = (event.target as Element).closest<HTMLElement>('[data-soon]');
+    const toast = button?.closest('.social')?.querySelector('.toast');
+    if (!button || !toast) return;
+    clearTimeout(timer);
+    toast.textContent = button.dataset['soon'] ?? '';
+    timer = window.setTimeout(() => (toast.textContent = ''), SECONDS * 1000);
+  });
+</script>
 
 <style>
   footer {
-    border-top: 1px solid var(--line);
-    padding-block: var(--space-l);
+    padding: var(--header-gap);
+  }
+
+  /* Un panel redondeado que hace pareja con la cabecera. */
+  .panel {
+    display: grid;
+    gap: var(--space-l);
+    max-width: 68rem;
+    margin-inline: auto;
+    padding: clamp(1.25rem, 0.5rem + 3vw, 2.75rem);
+    border: 1px solid var(--line);
+    border-radius: 2rem;
+    background:
+      radial-gradient(60% 80% at 0% 0%, var(--glow), transparent),
+      var(--surface);
+  }
+
+  @media (min-width: 52rem) {
+    .panel {
+      grid-template-columns: 1fr 1.2fr;
+    }
+  }
+
+  p {
+    margin: 0;
+  }
+
+  .label {
+    margin-block-end: 0.5rem;
+    color: var(--muted);
+    font-size: var(--step-small);
+  }
+
+  .contact img {
+    margin-block-end: var(--space-m);
+  }
+
+  .email {
+    display: inline-block;
+    padding-block: 0.4rem;
+    overflow-wrap: anywhere;
+    /* Cabe en una línea también a 320 px. */
+    font-size: min(var(--step-2), 6vw);
+    font-weight: 750;
+  }
+
+  .social {
+    position: relative;
   }
 
   ul {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: var(--space-m);
-    margin-block: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0;
     list-style: none;
   }
 
-  a {
+  .network {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    height: 100%;
+    padding: 0.7rem 0.9rem;
+    border: 1px solid var(--line);
+    border-radius: 1.1rem;
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      transform 0.2s,
+      border-color 0.2s;
+  }
+
+  .network:hover {
+    border-color: var(--coral);
+    transform: translateY(-3px);
+  }
+
+  .network span {
+    display: grid;
+    line-height: 1.3;
+  }
+
+  small {
+    color: var(--muted);
+    font-size: var(--step-small);
+  }
+
+  /* Borde discontinuo: el perfil todavía no está. */
+  button.network {
+    border-style: dashed;
+    border-color: var(--muted);
+    background: transparent;
+  }
+
+  svg {
+    flex: none;
+    fill: none;
+    stroke: var(--accent-text);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* Flota sobre las redes: no mueve nada al aparecer. */
+  .toast {
+    position: absolute;
+    bottom: calc(100% - 1rem);
+    left: 50%;
+    width: max-content;
+    max-width: min(19rem, 90vw);
+    padding: 0.6rem 1rem;
+    border-radius: var(--radius);
+    background: var(--text);
+    color: var(--bg);
+    font-size: var(--step-small);
+    text-align: center;
+    translate: -50% 0;
+    transition:
+      opacity 0.25s,
+      transform 0.25s;
+  }
+
+  .toast:empty {
+    opacity: 0;
+    transform: translateY(0.5rem);
+    pointer-events: none;
+  }
+
+  .legal {
+    grid-column: 1 / -1;
+    max-width: none;
+    padding-block-start: var(--space-s);
+    border-top: 1px solid var(--line);
+    text-align: center;
+  }
+
+  .legal a {
     display: inline-block;
-    padding-block: 0.75rem;
+    padding-block: 0.5rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .network,
+    .toast {
+      transition: none;
+    }
   }
 </style>

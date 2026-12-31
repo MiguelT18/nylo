@@ -1,12 +1,12 @@
 # 14 — Landing de lista de espera
 
-> **Estado:** diseño aprobado por Miguel (2026-12-31, `DEC-023`). Programada salvo el arte del Hero, que espera la elección de Miguel: tarea `T-011` del [tablero](tablero.md). No está en el PDF fuente. Lo marcado como **recomendación** no lo ha decidido Miguel.
+> **Estado:** diseño aprobado por Miguel (2026-12-31, `DEC-023`). Programada; falta la revisión y los datos para publicarla: tarea `T-011` del [tablero](tablero.md). No está en el PDF fuente. Lo marcado como **recomendación** no lo ha decidido Miguel.
 
 ## Objetivo
 
 Que la persona deje su correo. Nada más compite con eso.
 
-El producto no está terminado: la página no lo presenta como disponible, no enlaza a una instalación y no muestra planes ni precios. Sin videos por ahora. La landing de lanzamiento, con planes y «Añadir a Chrome», es otra y llega después ([`13`](13-identidad-y-go-to-market.md#lanzamiento)).
+El producto no está terminado: la página no lo presenta como disponible, no enlaza a una instalación y no muestra precios. Las preguntas frecuentes resumen qué incluirá el plan gratuito (`DEC-030`). Sin videos por ahora. La landing de lanzamiento, con planes y «Añadir a Chrome», es otra y llega después ([`13`](13-identidad-y-go-to-market.md#lanzamiento)).
 
 ## Dónde vive y con qué se hace
 
@@ -21,9 +21,9 @@ En este orden y sin secciones extra:
 
 1. **Cabecera:** logo e interruptor de idioma (ES / EN). Sin menú. Flota separada de los bordes, redondeada, y el Hero pasa por detrás (`DEC-029`).
 2. **Hero centrado:** «En desarrollo», título, subtítulo, campo de correo, botón «Avísame cuando salga» y la nota «Sin spam» con enlace a privacidad.
-3. **Cómo funcionará**, en 3 pasos: señalas un precio, Nylo lo revisa por ti, te llega el aviso.
-4. **Tres preguntas:** cuándo sale, para qué tiendas sirve y qué hacemos con tus datos.
-5. **Pie:** TikTok, Instagram, correo y privacidad.
+3. **Cómo funcionará**, en 3 pasos: señalas un precio, Nylo lo revisa por ti, te avisa nuestro bot (Telegram en los planes de pago; correo en todos). Las escenas se repiten cada pocos segundos y al volver a la ventana.
+4. **Preguntas frecuentes:** qué tipo de app será, compatibilidad, si será gratis, tiendas, fecha y datos (`DEC-030`).
+5. **Pie:** correo, TikTok, Instagram, Facebook y YouTube (estos dos, «Próximamente») y privacidad.
 
 **Tras enviar el correo**, en el mismo lugar y sin cambiar de página, se confirma el registro y aparece un paso opcional para dejar el teléfono y recibir el aviso por WhatsApp. El correo ya queda guardado aunque la persona no siga.
 
@@ -78,7 +78,7 @@ La página dice poco, así que lo que la hace memorable son los estilos, el arte
 | Tema | Por qué importa | Propuesta |
 |---|---|---|
 | Cómo se envía el aviso por WhatsApp | El stack solo prevé Telegram y Resend (`DEC-001`) | Decidirlo antes del lanzamiento; no bloquea la página |
-| Texto de privacidad, fecha de salida, dominio y cuentas de redes | La página los enlaza o los menciona; no se inventan | Los aporta o aprueba Miguel |
+| Texto de privacidad, fecha de salida, dominio y perfiles de Facebook y YouTube | La página los enlaza o los menciona; no se inventan | Los aporta o aprueba Miguel |
 
 ## Se da por buena cuando
 

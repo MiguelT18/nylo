@@ -4,7 +4,7 @@
 
 ## Fase actual
 
-**Fundaciones documentales completadas; T-000 a T-003 aprobadas.** El repositorio contiene la documentación técnica derivada del PDF fuente, el árbol de directorios del MVP, la migración inicial de Supabase, los diccionarios i18n base y la ficha de verificación documental. `main` y `dev` están publicadas en `origin` (`git@github.com:MiguelT18/nylo.git`), con hooks y CI. Existe `package.json` raíz con workspaces y un scaffold Vite + React + TypeScript del panel y del popup de la extensión; hay lint, pruebas y versión `0.1.0` (sin publicar ni etiquetar). La landing de lista de espera está montada en `landing/` salvo el arte del Hero; no está publicada. Aún no hay funcionalidades de producto.
+**Fundaciones documentales completadas; T-000 a T-003 aprobadas.** El repositorio contiene la documentación técnica derivada del PDF fuente, el árbol de directorios del MVP, la migración inicial de Supabase, los diccionarios i18n base y la ficha de verificación documental. `main` y `dev` están publicadas en `origin` (`git@github.com:MiguelT18/nylo.git`), con hooks y CI. Existe `package.json` raíz con workspaces y un scaffold Vite + React + TypeScript del panel y del popup de la extensión; hay lint, pruebas y versión `0.1.0` (sin publicar ni etiquetar). La landing de lista de espera está programada en `landing/` y en revisión (T-011); no está publicada. Aún no hay funcionalidades de producto.
 
 ## Fuente de verdad
 
@@ -25,19 +25,19 @@
 | Repositorio Git (`.git`, `main`, `dev`) | Publicado en `origin`; hooks en `.githooks/`, hook Stop en `.claude/settings.json` y CI en `.github/workflows/ci.yml` |
 | `package.json` raíz, workspaces y scaffold Vite/TypeScript | Creado: scripts `dev`, `dev:extension`, `build`, `typecheck`, `test` (Vitest) y `lint` (oxlint); panel en `:5180` y popup en `:5181` |
 | Dominio compartido (`packages/shared`) | Precios, alertas, planes y Shopify con pruebas (T-003); la aplicación aún no lo usa |
-| Landing (`landing/`, Astro) | Página `es`/`en`, formulario y lista de espera en la base; sin arte del Hero ni despliegue |
+| Landing (`landing/`, Astro) | Página `es`/`en`, formulario y lista de espera en la base; con arte, animaciones y pie de contacto; sin desplegar |
 | Código de aplicación (extensión, panel, funciones) | Placeholder visual mínimo con el logo, el favicon y los iconos de la extensión ([marca](13-identidad-y-go-to-market.md#logo)); funcionalidades pendientes (Semanas 1–2) |
 
 ## Siguiente paso
 
-1. Miguel elige el arte del Hero de la landing (T-011, bloqueada).
+1. Revisar T-011 (landing) en otra sesión.
 2. T-004 (extensión base con inicio de sesión).
 
 ## Pendientes
 
 - Publicar `v0.1.0` cuando Miguel autorice pasar a `main`.
 - Implementar extensión, motor de revisión, alertas, panel y webhook MoR (T-004–T-008).
-- Landing: arte del Hero, texto de privacidad, correo y redes del pie, dominio y proyecto de Supabase de producción para publicarla (T-011).
+- Landing: texto de privacidad, dominio y proyecto de Supabase de producción para publicarla (T-011).
 - Validación con 10 tiendas Shopify y 5 no Shopify; envío a Chrome Web Store (T-009).
 - Definir el alcance de «múltiples alertas» y «3 usuarios» para `AGENCY` (ver [`decisiones.md`](decisiones.md)).
 
@@ -80,11 +80,11 @@ Los puertos `5180` a `5182` se eligieron para no chocar con otros proyectos Vite
 
 Para probar la extensión como extensión: `pnpm build` y cargar `extension/dist` en Chrome, Brave u Opera. `pnpm dev:extension` solo sirve el popup como vista previa web.
 
-Resultado de la última ejecución (2026-12-31): `pnpm test` (197 pruebas, 2 solo en Supabase real), `pnpm lint`, `pnpm typecheck`, `pnpm build`, `pnpm test:db` (36) y `python scripts/verify-docs.py` pasan; la CI está en verde. La landing se vio en Edge headless a 320, 360, 390 y 1280 px, en claro y oscuro, con las respuestas de la base simuladas.
+Resultado de la última ejecución (2026-12-31): `pnpm test`, `pnpm lint`, `pnpm typecheck` y `pnpm build` pasan. La landing se vio en Edge headless de 320 a 1920 px, con las respuestas de la base simuladas; Lighthouse móvil: rendimiento 96 (`es`) y 99 (`en`), y accesibilidad, buenas prácticas y SEO 100.
 
 ## Lo que no se pudo probar
 
 - Registro real con Google o Magic Link y acceso por la API: en local solo se arranca la base de datos (T-004).
 - Carga de `extension/dist` en Chrome, Brave u Opera (en la revisión cargó en Edge headless).
-- Landing: envío contra la API real de Supabase (solo se arranca la base), lector de pantalla, teléfono real, navegador interno de TikTok, ampliación al 200 % y Lighthouse.
+- Landing: envío contra la API real de Supabase (solo se arranca la base), lector de pantalla, teléfono real, navegador interno de TikTok, ampliación al 200 % y navegadores distintos de Edge.
 - Flujos reales de producto (auth, monitores, alertas, panel y cobros).
