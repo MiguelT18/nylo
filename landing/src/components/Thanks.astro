@@ -46,16 +46,16 @@ const t = translator(lang);
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: var(--space-s);
+    gap: 0.75rem;
     min-height: 100dvh;
-    /* El mismo hueco arriba y abajo: así queda en el centro de la pantalla. */
-    padding-block: var(--header-space);
+    /* El mismo hueco arriba y abajo: así queda centrado y sin pegarse a la barra. */
+    padding-block: calc(var(--header-space) + var(--space-l));
     text-align: center;
   }
 
   h1 {
-    max-width: 18ch;
-    font-size: var(--step-3);
+    max-width: 22ch;
+    font-size: var(--step-2);
   }
 
   h1:focus {
@@ -63,8 +63,9 @@ const t = translator(lang);
   }
 
   p {
-    max-width: 34ch;
+    max-width: 38ch;
     margin: 0;
+    font-size: var(--step-small);
     color: var(--muted);
   }
 
@@ -81,14 +82,15 @@ const t = translator(lang);
     display: inline-block;
     margin-block-start: var(--space-s);
     padding-block: 0.6rem;
+    font-size: var(--step-small);
     font-weight: 700;
   }
 
   .seal {
     display: grid;
     place-items: center;
-    width: 5rem;
-    height: 5rem;
+    width: 4rem;
+    height: 4rem;
     border-radius: 50%;
     background: var(--coral);
     color: var(--ink);
@@ -101,6 +103,39 @@ const t = translator(lang);
     stroke-width: 3;
     stroke-linecap: round;
     stroke-linejoin: round;
+  }
+
+  /* En pantallas bajas se encoge el contenido, no el hueco con la barra. */
+  @media (height < 44rem) {
+    .thanks {
+      gap: 0.4rem;
+      padding-block: calc(var(--header-space) + var(--space-s));
+    }
+
+    .seal {
+      width: 3rem;
+      height: 3rem;
+      box-shadow: 0 0 0 0.4rem var(--glow);
+    }
+
+    h1 {
+      font-size: var(--step-1);
+    }
+
+    a {
+      margin-block-start: 0;
+    }
+  }
+
+  /* Teléfono en horizontal: el sello sobra. */
+  @media (height < 26rem) {
+    .seal {
+      display: none;
+    }
+
+    .thanks {
+      padding-block: var(--header-space);
+    }
   }
 
   @media (prefers-reduced-motion: no-preference) {
