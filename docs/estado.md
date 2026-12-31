@@ -32,7 +32,7 @@
 ## Siguiente paso
 
 1. Revisar T-004 (inicio de sesión) y T-011 (landing) en otra sesión.
-2. T-005 (alta de monitores). T-012 (botón de Google) espera las credenciales de Miguel.
+2. **Decisión de Miguel** sobre las tiendas Shopify, que bloquea T-005 y T-006 ([riesgo](03-arquitectura.md#lectura-automática-de-tiendas-shopify)). T-012 (botón de Google) espera las credenciales de Miguel.
 
 ## Pendientes
 

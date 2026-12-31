@@ -21,12 +21,7 @@
 
 ## En curso
 
-### T-005 — Alta de monitor
-
-- **Fecha de inicio:** 2026-12-31
-- **Agente:** sesión Claude Code.
-- **Requisitos:** RF-02, RF-03. Depende de T-004, que sigue en revisión.
-- **Alcance:** Alta de monitor: detección Shopify (`/products/[handle].json`) + selector visual y extracción inicial. Antes, comparar `/products/[handle].js` y `.json` en varias tiendas reales: cuál incluye `available` por producto y variante, y en qué formato da cada uno el precio (puede cambiar entre los dos). Resolver el respaldo del caso borde 1 (un monitor Shopify no tiene `css_selector`). Definir la RPC para reseleccionar el elemento. La URL canónica descarta `?variant=` y se lee la primera variante: avisar si el usuario estaba viendo otra. Si el texto elegido da `INVALID_PRICE`, mostrar el motivo y dejar reseleccionar solo el precio (`DEC-021`); avisar también si captura texto además del precio
+Ninguna tarea en curso.
 
 ## En revisión
 
@@ -58,7 +53,15 @@
 
 ## Bloqueado
 
-Ninguna tarea bloqueada.
+### T-005 — Alta de monitor
+
+- **Fecha de inicio:** 2026-12-31
+- **Agente:** sesión Claude Code.
+- **Requisitos:** RF-02, RF-03. Depende de T-004, que sigue en revisión.
+- **Alcance:** Alta de monitor: detección Shopify (`/products/[handle].json`) + selector visual y extracción inicial. Antes, comparar `/products/[handle].js` y `.json` en varias tiendas reales: cuál incluye `available` por producto y variante, y en qué formato da cada uno el precio (puede cambiar entre los dos). Resolver el respaldo del caso borde 1 (un monitor Shopify no tiene `css_selector`). Definir la RPC para reseleccionar el elemento. La URL canónica descarta `?variant=` y se lee la primera variante: avisar si el usuario estaba viendo otra. Si el texto elegido da `INVALID_PRICE`, mostrar el motivo y dejar reseleccionar solo el precio (`DEC-021`); avisar también si captura texto además del precio
+- **Motivo del bloqueo (2026-12-31):** Shopify limita y restringe la lectura automática de sus tiendas ([riesgo](03-arquitectura.md#lectura-automática-de-tiendas-shopify)). Afecta también a T-006.
+- **Qué falta:** que Miguel decida cómo leer las tiendas Shopify (`IDEA-015`). El selector visual (RF-03) no depende de esa decisión.
+- **Comparación de `.js` y `.json`:** sin hacer en tiendas reales; todas respondieron 429, también de una en una y con la identidad de Nylo. La documentación oficial de `.js` muestra `available` en producto y variantes, y un precio entero (`12900`), al parecer en céntimos. Falta comprobar `.json`.
 
 ## Hecho
 

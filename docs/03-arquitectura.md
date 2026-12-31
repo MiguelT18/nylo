@@ -277,6 +277,16 @@ scripts/          → Automatización local/CI
 
 ## Riesgos técnicos y mitigaciones
 
+### Lectura automática de tiendas Shopify
+
+**Sin resolver (2026-12-31).** RF-02 y el motor de revisión suponen que `/products/[handle].json` se puede consultar libremente. Ya no es así:
+
+- **Límite técnico:** desde el 2026-05-30, Shopify aplica [límites más estrictos](https://shopify.dev/changelog/posts/bots-and-agents-should-identify-themselves-via-web-bot-auth) a los programas que no firman sus consultas con Web Bot Auth. En nuestra prueba, las tiendas respondieron 429 también de una en una y con espera. Hay un registro para subir el límite.
+- **Límite de uso:** las [condiciones de la API](https://www.shopify.com/legal/api-terms) (2026-10-07) prohíben la recogida sistemática o automatizada de datos y crear índices de productos. Según [personal de Shopify](https://community.shopify.dev/t/can-a-deal-aggregator-register-for-web-bot-auth-under-the-api-terms/39291), se aplican también a la Ajax API, que no pide acceso, y registrarse no autoriza el uso: hay que pedir autorización por escrito.
+
+No se simula un navegador ni se rotan direcciones para evitar el límite. Las alternativas están en `IDEA-015` ([ideas](ideas-y-propuestas.md)).
+
+
 | Riesgo | Mitigación |
 |---|---|
 | Cambios de DOM o bloqueo de `.json` | Fallback automático, estado `ERROR`, botón de reselección, alerta al usuario |
