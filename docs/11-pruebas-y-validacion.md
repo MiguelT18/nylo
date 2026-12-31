@@ -14,7 +14,7 @@
 |---|---|---|---|
 | Unitarias | Normalización de precios, reglas de alerta, límites de plan, detección de URL Shopify, formateo de mensajes | `packages/shared/tests/` | Vitest |
 | Unitarias UI | Componentes, diccionarios i18n, paridad de claves | `extension/tests/`, `dashboard/tests/` | Vitest + Testing Library |
-| Esquema, cuotas y permisos | Migraciones, triggers, RLS, RPC e idempotencia | `supabase/tests/` | Vitest: PGlite (`npm test`, sin Docker) y Supabase local (`npm run test:db`) |
+| Esquema, cuotas y permisos | Migraciones, triggers, RLS, RPC e idempotencia | `supabase/tests/` | Vitest: PGlite (`ppnpm test`, sin Docker) y Supabase local (`ppnpm test:db`) |
 | Integración backend | P1 (alta), P2 (revisión), P3 (alertas), trigger de cuotas, RLS, webhook idempotente | `supabase/tests/` | Deno test + Supabase local/emulador |
 | E2E extensión | Instalación MV3, login, selector visual, alta, revisión manual, alertas | `extension/tests/e2e/` (propuesto) | Playwright con Chrome/Brave/Opera |
 | Validación manual real | 10 tiendas Shopify + 5 no Shopify | Checklist de abajo | Navegador real + extensión cargada |

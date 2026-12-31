@@ -57,7 +57,7 @@ supabase secrets set \
 
 ```text
 cd dashboard
-npm run build
+pnpm build
 # Vercel: framework Vite, output dist
 ```
 

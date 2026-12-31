@@ -42,7 +42,7 @@ dashboard/
 ## Configuración
 
 - `package.json` con React, TypeScript y Vite; scripts `dev`, `build`, `preview` y `typecheck`.
-- `vite.config.ts` sirve el panel en el puerto `5180` y genera `dist/`; `npm run dev` desde la raíz lo levanta en `http://localhost:5180`.
+- `vite.config.ts` sirve el panel en el puerto `5180` y genera `dist/`; `pnpm dev` desde la raíz lo levanta en `http://localhost:5180`.
 - Variables en Vercel: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_DASHBOARD_URL`, `VITE_APP_NAME` (ver `.env.example` raíz).
 - `service_role` nunca se configura aquí.
 - Build Vite a `dist/`; framework preset Vite en Vercel.

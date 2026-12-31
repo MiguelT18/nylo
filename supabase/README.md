@@ -39,16 +39,16 @@ Ver el diccionario completo en [Modelo de datos](../docs/04-modelo-de-datos.md).
 
 ## Puesta en marcha local
 
-La CLI se instala con `npm install`. Se arranca solo la base de datos.
+La CLI se instala con `pnpm install`. Se arranca solo la base de datos.
 
 **Docker solo desde la terminal, nunca Docker Desktop** (`DEC-022`): no ejecutes `docker desktop start` ni abras su aplicación. El motor es Docker Engine en Ubuntu (WSL). `docker-up` lo enciende y `docker-down` lo apaga (están en `%USERPROFILE%\.local\bin`; en Git Bash, `cmd.exe //c docker-up.cmd`). Escucha solo en `127.0.0.1:2375`, sin contraseña: **nunca lo abras a la red**. Los programas lo encuentran con `DOCKER_HOST=tcp://127.0.0.1:2375`; una terminal abierta antes de la instalación necesita definirla. Un volumen con ruta `C:\` no funciona: usa `wsl docker compose` desde la carpeta del proyecto. La instalación está en [`docs/12`](../docs/12-despliegue-y-operacion.md#docker-local-sin-docker-desktop).
 
 ```sh
 docker-up              # enciende Docker Engine
-npx supabase db start  # solo Postgres; crea la base y aplica las migraciones
-npm run test:db        # la suite de migraciones en Supabase real; borra los usuarios locales
-npx supabase db reset  # recrea la base desde cero
-npx supabase stop
+pnpm supabase db start  # solo Postgres; crea la base y aplica las migraciones
+ppnpm test:db        # la suite de migraciones en Supabase real; borra los usuarios locales
+pnpm supabase db reset  # recrea la base desde cero
+pnpm supabase stop
 docker-down            # salvo que haya otros contenedores en uso
 ```
 
@@ -88,5 +88,5 @@ Configurar con `supabase secrets set`:
 
 ## Pruebas
 
-- `supabase/tests/`: RLS (usuario A no ve datos de B), cuotas, trigger de alta, reintentos e idempotencia de eventos con Vitest, en PGlite (`npm test`) y en Supabase local (`npm run test:db`), donde se añaden dos altas simultáneas y el alta con el rol de Auth. Pendiente: procesos P1/P2/P3 con tiendas simuladas.
+- `supabase/tests/`: RLS (usuario A no ve datos de B), cuotas, trigger de alta, reintentos e idempotencia de eventos con Vitest, en PGlite (`ppnpm test`) y en Supabase local (`ppnpm test:db`), donde se añaden dos altas simultáneas y el alta con el rol de Auth. Pendiente: procesos P1/P2/P3 con tiendas simuladas.
 - Ver [Pruebas y validación](../docs/11-pruebas-y-validacion.md).

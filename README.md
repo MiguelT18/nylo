@@ -46,7 +46,7 @@ Detalle completo en [Planes y cuotas](docs/08-planes-y-cuotas.md).
 nylo/
 ├── README.md
 ├── package.json                    # workspaces y scripts raíz
-├── package-lock.json
+├── pnpm-lock.yaml
 ├── tsconfig.base.json              # TypeScript estricto compartido
 ├── vitest.config.ts
 ├── .oxlintrc.json
@@ -151,22 +151,22 @@ nylo/
 
 ## Desarrollo local
 
-Requisitos: Node.js 24.2 o superior y npm. Desde la raíz:
+Requisitos: Node.js 24.2 o superior y pnpm. Desde la raíz:
 
 ```sh
-npm install
-npm run dev            # panel: http://localhost:5180
-npm run dev:extension  # vista previa del popup: http://localhost:5181
-npm test
-npm run test:db        # migraciones en Supabase local; ver supabase/README.md
-npm run lint
-npm run typecheck
-npm run build          # dashboard/dist y extension/dist
+pnpm install
+pnpm dev                # panel: http://localhost:5180
+pnpm dev:extension  # vista previa del popup: http://localhost:5181
+pnpm test
+ppnpm test:db        # migraciones en Supabase local; ver supabase/README.md
+pnpm lint
+pnpm typecheck
+pnpm build              # dashboard/dist y extension/dist
 python scripts/verify-docs.py
 ```
 
-- `npm run dev:extension` sirve el popup como página web; para probarlo como extensión, ejecuta `npm run build` y carga `extension/dist` en `chrome://extensions`, `brave://extensions` u `opera://extensions` (modo desarrollador).
-- `npm install` activa los hooks de Git de `.githooks/`; la CI repite las mismas comprobaciones en GitHub.
+- `pnpm dev:extension` sirve el popup como página web; para probarlo como extensión, ejecuta `pnpm build` y carga `extension/dist` en `chrome://extensions`, `brave://extensions` u `opera://extensions` (modo desarrollador).
+- `pnpm install` activa los hooks de Git de `.githooks/`; la CI repite las mismas comprobaciones en GitHub.
 - La extensión todavía no tiene login, selector ni service worker; el panel solo muestra el placeholder visual y los textos base de i18n.
 
 ## Documentación

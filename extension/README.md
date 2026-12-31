@@ -50,7 +50,7 @@ extension/
 - `package.json` con React, TypeScript y Vite; `@supabase/supabase-js` se añade en T-004.
 - `vite.config.ts` sirve el popup en el puerto `5181` y genera `dist/`. El build multi-entrada (popup, background y content) se completará cuando existan esas entradas.
 - `public/manifest.json` es un Manifest V3 mínimo con el popup, los iconos y el permiso `storage`.
-- `npm run dev:extension` (desde la raíz) sirve una vista previa web en `http://localhost:5181`; para cargar la extensión, ejecuta `npm run build` y carga `extension/dist` en Chrome, Brave u Opera.
+- `pnpm dev:extension` (desde la raíz) sirve una vista previa web en `http://localhost:5181`; para cargar la extensión, ejecuta `pnpm build` y carga `extension/dist` en Chrome, Brave u Opera.
 - Variables de entorno públicas: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_DASHBOARD_URL`, `VITE_APP_NAME` (ver `.env.example` raíz).
 
 ## Manifest V3 (base)

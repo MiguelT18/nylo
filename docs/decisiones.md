@@ -30,6 +30,7 @@ Registro de decisiones del proyecto en formato `DEC-XXX`. Las decisiones derivad
 | DEC-024 | 2026-12-31 | La landing vive en `landing/`, aparte del panel, y se hace con Astro. Correos y teléfonos, en una tabla nueva de Supabase ([ADR 0006](adr/0006-landing-en-astro.md)) | Es pública y casi toda fija; el panel es privado y entrega el texto con JavaScript | **Aprobada** por Miguel; no está en el PDF |
 | DEC-025 | 2026-12-31 | La landing usa CSS puro y componentes propios en lugar del aspecto nativo del navegador ([`14`](14-landing-lista-de-espera.md#css-puro-y-componentes-propios)) | Más control del detalle y un estilo único | **Aprobada** por Miguel; conservar el elemento HTML por debajo es **decisión derivada** |
 | DEC-026 | 2026-12-31 | Estilo de la landing: letra fluida con `clamp()`, parallax, degradados, cabecera con glassmorphism y mucho espacio ([`14`](14-landing-lista-de-espera.md#estilo-visual-dec-026)) | Página llamativa y que respire. Los degradados son una excepción a la regla de diseño general, solo aquí | **Aprobada** por Miguel; los límites marcados como recomendación son **decisión derivada** |
+| DEC-027 | 2026-12-31 | El repositorio usa pnpm en lugar de npm | Instalaciones más rápidas | **Aprobada** por Miguel; no está en el PDF |
 
 ## Cómo añadir una decisión
 

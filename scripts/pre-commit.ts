@@ -28,9 +28,9 @@ if (import.meta.main) {
   }
   if (needsChecks(stagedFiles('ACDMRT'))) {
     for (const script of ['lint', 'typecheck', 'test']) {
-      const { status } = spawnSync(`npm run --silent ${script}`, { shell: true, stdio: 'inherit' });
+      const { status } = spawnSync(`pnpm --silent run ${script}`, { shell: true, stdio: 'inherit' });
       if (status !== 0) {
-        console.error(`Commit cancelado: falló «npm run ${script}».`);
+        console.error(`Commit cancelado: falló «pnpm ${script}».`);
         process.exit(1);
       }
     }

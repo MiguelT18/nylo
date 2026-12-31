@@ -9,7 +9,7 @@ const A = '00000000-0000-0000-0000-00000000000a';
 const B = '00000000-0000-0000-0000-00000000000b';
 const MIGRATIONS = new URL('../migrations/', import.meta.url);
 
-// `npm test` usa PGlite; `npm run test:db`, el Supabase local. La dirección es
+// `ppnpm test` usa PGlite; `ppnpm test:db`, el Supabase local. La dirección es
 // fija a propósito: las pruebas borran los usuarios y no deben salir del equipo.
 const ON_SUPABASE = process.env.MODE === 'supabase';
 const connect = (user = 'postgres') =>

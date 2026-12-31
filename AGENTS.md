@@ -52,7 +52,7 @@ Columnas del tablero: **Por hacer**, **En curso** (con fecha y agente), **En rev
 ### Definición de hecho
 
 - [ ] Hace lo que pide la tarea y cumple sus criterios de aceptación (con su `RF`/`RNF`).
-- [ ] Pasan `npm test`, `npm run typecheck`, `npm run lint` y `npm run build` (los que existan; si aún no hay scripts, se crean en la tarea de configuración inicial).
+- [ ] Pasan `ppnpm test`, `pnpm typecheck`, `pnpm lint` y `pnpm build` (los que existan; si aún no hay scripts, se crean en la tarea de configuración inicial).
 - [ ] Hay pruebas nuevas para lo nuevo, incluidos los casos límite de `docs/11-pruebas-y-validacion.md`.
 - [ ] Si cambió el esquema, hay migración nueva, probada en local, con RLS y pruebas.
 - [ ] Los documentos afectados están al día (tabla de «Mantener el contexto al día»).
@@ -72,28 +72,28 @@ No crees cuentas ni contrates servicios: las claves y cuentas las crea y las pon
 
 ## Comandos
 
-El repositorio tiene `package.json` raíz con workspaces (`packages/shared`, `extension` y `dashboard`) y un scaffold Vite + React + TypeScript. Los comandos disponibles hoy, desde la raíz, son:
+El repositorio usa **pnpm** (`DEC-027`; nunca `npm` ni `yarn`), con los workspaces de `pnpm-workspace.yaml` (`packages/shared`, `extension` y `dashboard`) y un scaffold Vite + React + TypeScript. Los comandos disponibles hoy, desde la raíz, son:
 
 ```sh
-npm install
-npm run dev            # panel Vite en http://localhost:5180
-npm run dev:extension  # vista previa web del popup en http://localhost:5181
-npm test               # vitest: i18n, versión, hooks, dominio y migraciones con PGlite
-npm run lint           # oxlint; cualquier aviso cuenta como error
-npm run typecheck      # TypeScript estricto en los tres workspaces y en scripts/
-npm run build          # shared + panel + extensión; salidas en dashboard/dist y extension/dist
+pnpm install
+pnpm dev                # panel Vite en http://localhost:5180
+pnpm dev:extension  # vista previa web del popup en http://localhost:5181
+pnpm test               # vitest: i18n, versión, hooks, dominio y migraciones con PGlite
+pnpm lint               # oxlint; cualquier aviso cuenta como error
+pnpm typecheck          # TypeScript estricto en los tres workspaces y en scripts/
+pnpm build              # shared + panel + extensión; salidas en dashboard/dist y extension/dist
 ```
 
-`npm install` activa los hooks de `.githooks/` (`commit-msg` valida el mensaje; `pre-commit` bloquea archivos prohibidos y, si hay código, ejecuta lint, tipos y pruebas). `.claude/settings.json` añade el hook Stop, que avisa una vez si queda algo sin confirmar o subir. La CI (`.github/workflows/ci.yml`) repite las comprobaciones en `dev`, `main` y los PR. Para probar la extensión como extensión, ejecuta `npm run build` y carga `extension/dist` en Chrome, Brave u Opera; `npm run dev:extension` solo sirve el popup como vista previa web.
+`pnpm install` activa los hooks de `.githooks/` (`commit-msg` valida el mensaje; `pre-commit` bloquea archivos prohibidos y, si hay código, ejecuta lint, tipos y pruebas). `.claude/settings.json` añade el hook Stop, que avisa una vez si queda algo sin confirmar o subir. La CI (`.github/workflows/ci.yml`) repite las comprobaciones en `dev`, `main` y los PR. Para probar la extensión como extensión, ejecuta `pnpm build` y carga `extension/dist` en Chrome, Brave u Opera; `pnpm dev:extension` solo sirve el popup como vista previa web.
 
 Supabase se desarrolla y se prueba siempre contra la base **local**; producción solo recibe migraciones ya probadas:
 
 ```sh
 docker-up              # enciende Docker Engine
-npx supabase db start  # solo Postgres; crea la base y aplica las migraciones
-npm run test:db        # la suite de migraciones en Supabase real; borra los usuarios locales
-npx supabase db reset  # recrea la base desde cero
-npx supabase stop
+pnpm supabase db start  # solo Postgres; crea la base y aplica las migraciones
+ppnpm test:db        # la suite de migraciones en Supabase real; borra los usuarios locales
+pnpm supabase db reset  # recrea la base desde cero
+pnpm supabase stop
 docker-down            # salvo que haya otros contenedores en uso
 supabase functions serve
 supabase gen types typescript --local > packages/shared/src/types/database.types.ts
@@ -151,7 +151,7 @@ Se sigue **SemVer estricto** (`X.Y.Z`) y etiquetas `vX.Y.Z`. La versión vive en
   4. Crea la etiqueta anotada `vX.Y.Z` (si existe workflow de publicación, la crea él; no dupliques etiquetas ni avisos a mano).
   5. `git push --follow-tags`.
 - **El CHANGELOG lo leen los usuarios:** escríbelo en lenguaje claro, sin nombres internos de módulos o funciones innecesarios.
-- `npm test` debe fallar si el `package.json` no coincide con la primera versión de `CHANGELOG.md` (`pnpm`/`npm` según el proyecto).
+- `ppnpm test` debe fallar si el `package.json` no coincide con la primera versión de `CHANGELOG.md`.
 - Nunca muevas ni borres una etiqueta ya subida. Si una versión salió mal, se corrige con otra nueva.
 - Lo que no se nota (refactor, docs, CI, tests) no sube versión. Los cambios que un usuario nota deben quedar reflejados en el `CHANGELOG` en la siguiente publicación, en el mismo commit si ya hay una versión pendiente.
 

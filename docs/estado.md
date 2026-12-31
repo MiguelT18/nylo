@@ -19,7 +19,7 @@
 |---|---|
 | Documentación (`docs/01`–`14`, ADRs, trazabilidad, proceso) | Completa para el MVP |
 | Árbol de directorios (`extension/`, `dashboard/`, `packages/shared/`, `supabase/`, `scripts/`, `.github/`) | Creado con READMEs de módulo y `.gitkeep` |
-| Esquema SQL y RLS (`supabase/migrations/0001` a `0003`) | Probado con PGlite (`npm test`) y en Supabase local (`npm run test:db`) |
+| Esquema SQL y RLS (`supabase/migrations/0001` a `0003`) | Probado con PGlite (`ppnpm test`) y en Supabase local (`ppnpm test:db`) |
 | Diccionarios i18n `es`/`en` en extensión y panel | Creados (65 claves, paridad verificada) |
 | Script de verificación documental (`scripts/verify-docs.py`) | Creado y ejecutado |
 | Repositorio Git (`.git`, `main`, `dev`) | Publicado en `origin`; hooks en `.githooks/`, hook Stop en `.claude/settings.json` y CI en `.github/workflows/ci.yml` |
@@ -59,22 +59,22 @@ Detalle en [`docs/decisiones.md`](decisiones.md).
 Desde la raíz:
 
 ```sh
-npm install
-npm run dev            # panel Vite en http://localhost:5180
-npm run dev:extension  # vista previa web del popup en http://localhost:5181
-npm test               # vitest
-npm run test:db        # migraciones en Supabase local (ver supabase/README.md)
-npm run lint           # oxlint
-npm run typecheck      # TypeScript estricto en los tres workspaces y en scripts/
-npm run build          # shared + panel + extensión; salidas en dashboard/dist y extension/dist
+pnpm install
+pnpm dev                # panel Vite en http://localhost:5180
+pnpm dev:extension  # vista previa web del popup en http://localhost:5181
+pnpm test               # vitest
+ppnpm test:db        # migraciones en Supabase local (ver supabase/README.md)
+pnpm lint               # oxlint
+pnpm typecheck          # TypeScript estricto en los tres workspaces y en scripts/
+pnpm build              # shared + panel + extensión; salidas en dashboard/dist y extension/dist
 python scripts/verify-docs.py
 ```
 
 Los puertos `5180` y `5181` se eligieron para no chocar con otros proyectos Vite locales.
 
-Para probar la extensión como extensión: `npm run build` y cargar `extension/dist` en Chrome, Brave u Opera. `npm run dev:extension` solo sirve el popup como vista previa web.
+Para probar la extensión como extensión: `pnpm build` y cargar `extension/dist` en Chrome, Brave u Opera. `pnpm dev:extension` solo sirve el popup como vista previa web.
 
-Resultado de la última ejecución (2026-12-30): `npm install`, `npm test` (169 pruebas), `npm run lint`, `npm run typecheck` y `npm run build` pasan; ambos servidores de desarrollo responden `200` y renderizan el placeholder en Edge headless (360 px y 1280 px, claro y oscuro); `python scripts/verify-docs.py` pasa.
+Resultado de la última ejecución (2026-12-30): `pnpm install`, `ppnpm test` (169 pruebas), `pnpm lint`, `pnpm typecheck` y `pnpm build` pasan; ambos servidores de desarrollo responden `200` y renderizan el placeholder en Edge headless (360 px y 1280 px, claro y oscuro); `python scripts/verify-docs.py` pasa.
 
 ## Lo que no se pudo probar
 
