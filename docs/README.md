@@ -19,6 +19,7 @@ Esta carpeta reúne la documentación técnica y funcional del **Monitor de Prec
 | 11 | [Pruebas y validación](11-pruebas-y-validacion.md) | QA, producto | Matriz de pruebas y validación con tiendas reales |
 | 12 | [Despliegue y operación](12-despliegue-y-operacion.md) | DevOps | Entornos, secretos, cron, monitoreo y costos |
 | 13 | [Identidad y go-to-market](13-identidad-y-go-to-market.md) | Marketing, producto | Nombres, contenido y meta de validación |
+| 14 | [Landing de lista de espera](14-landing-lista-de-espera.md) | Diseño, desarrollo | Estructura, arte, animaciones y formulario |
 | — | [Trazabilidad](trazabilidad.md) | Todo el equipo | Requisito → componente → prueba |
 | — | [Estado](estado.md) | Todo el equipo | Foto actual, siguiente paso y pendientes |
 | — | [Tablero](tablero.md) | Todo el equipo | Única fuente del estado de las tareas |

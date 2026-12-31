@@ -1,6 +1,6 @@
 # Nylo — instrucciones para agentes de IA
 
-Monitor de precios y stock para e-commerce: extensión Chrome (Manifest V3, React + TypeScript + Vite), panel web (React + TypeScript + Vite en Vercel), Supabase (Auth, PostgreSQL, RLS y Edge Functions), alertas por Telegram y Resend, y cobros con Merchant of Record. El propietario es Miguel. La documentación y la interfaz se escriben en español; los identificadores de código y las claves i18n, en inglés.
+Monitor de precios y stock para e-commerce: extensión Chrome (Manifest V3, React + TypeScript + Vite), panel web (React + TypeScript + Vite en Vercel), landing pública (Astro), Supabase (Auth, PostgreSQL, RLS y Edge Functions), alertas por Telegram y Resend, y cobros con Merchant of Record. El propietario es Miguel. La documentación y la interfaz se escriben en español; los identificadores de código y las claves i18n, en inglés.
 
 **Regla del proyecto:** primero se especifica, después se programa. El PDF de [`docs/fuente/`](docs/fuente/) es la fuente de verdad; lo que no está en él se marca como **decisión derivada** o **supuesto**. El alcance del MVP son solo los requisitos de [`docs/02-requisitos.md`](docs/02-requisitos.md). Se trabaja **una tarea a la vez**.
 
@@ -21,6 +21,7 @@ Monitor de precios y stock para e-commerce: extensión Chrome (Manifest V3, Reac
 | Pruebas y validación | `docs/11-pruebas-y-validacion.md` |
 | Despliegue, entornos y secretos | `docs/12-despliegue-y-operacion.md` |
 | Marca, posicionamiento y contenido | `docs/13-identidad-y-go-to-market.md` |
+| Landing de lista de espera (`landing/`, Astro) | `docs/14-landing-lista-de-espera.md`, `docs/adr/0006-landing-en-astro.md` |
 
 `docs/fuente/` es solo lectura: no se edita el PDF original. Los identificadores de requisitos (`RF-01`…, `RNF-01`…), procesos (`P1`…`P3`) y ADR (`0001`…) se conservan tal cual. Las fechas van en formato `AAAA-MM-DD`.
 
@@ -108,6 +109,7 @@ Si un script no existe todavía, no lo inventes en el resumen: créalo en la tar
 ```text
 extension/          # extensión Chrome/Brave/Opera MV3: popup, content script (selector), service worker, i18n
 dashboard/          # panel web en Vercel: login, monitores, historial, facturación
+landing/            # web pública en Astro: lista de espera (aún sin crear, T-011)
 packages/shared/    # dominio puro en TypeScript: precios, alertas, cuotas, Shopify y tipos
 supabase/
 ├── migrations/     # esquema, enums, triggers, RLS e idempotencia; una migración por cambio
@@ -129,7 +131,7 @@ Referencia completa: [`docs/03-arquitectura.md`](docs/03-arquitectura.md) y [`do
 - Antes de confirmar deben pasar las comprobaciones de la tarea. Si algo falla, no hay commit: avisa qué falló. Si solo cambiaste documentación o comentarios, no hace falta ejecutar build.
 - **Mensaje con Conventional Commits:** tipo y ámbito en inglés estándar, descripción en español, en imperativo y en minúscula, sin punto final; primera línea de 72 caracteres como máximo. Cuerpo opcional tras una línea en blanco explicando el porqué.
   - **Tipos:** `feat`, `fix`, `perf`, `refactor`, `docs`, `test`, `build`, `ci`, `chore`, `style`, `revert`.
-  - **Ámbitos habituales:** `extension`, `dashboard`, `shared`, `supabase`, `auth`, `motor`, `alertas`, `precios`, `planes`, `shopify`, `i18n`, `mor`, `docs`, `contexto`, `version`.
+  - **Ámbitos habituales:** `extension`, `dashboard`, `landing`, `shared`, `supabase`, `auth`, `motor`, `alertas`, `precios`, `planes`, `shopify`, `i18n`, `mor`, `docs`, `contexto`, `version`.
   - **Cambio incompatible:** `!` tras el tipo/ámbito o un pie `BREAKING CHANGE: <qué cambia y qué hacer>`.
   - Ejemplos: `feat(extension): detectar producto de Shopify por json`, `fix(alertas): no duplicar avisos si Telegram reintenta`, `docs(adr): registrar la decisión del MoR`.
 - Dominio y documentación van en el **mismo commit** que el cambio que describen. No dejes la documentación para un commit final aparte.
@@ -200,7 +202,7 @@ Hazlo en la misma tarea que el cambio, antes de darla por terminada.
 Antes de escribir UI o CSS:
 
 - **Diseño original, no genérico.** Nylo habla de precios, stock, alertas y competencia. Elige una idea concreta de ese mundo y deja que mande en la composición, no como adorno. Comprueba el plan: si la misma pantalla serviría para un banco o una tienda cambiando el título, es genérica y hay que rehacerla.
-- **Evita:** la tarjeta centrada con logo, título y formulario sin más; el panel de marca decorativo a un lado; relojes, contadores o cifras de relleno; degradados decorativos; rótulos en mayúsculas sobre cada título; textos unidos con puntos medios.
+- **Evita:** la tarjeta centrada con logo, título y formulario sin más; el panel de marca decorativo a un lado; relojes, contadores o cifras de relleno; degradados decorativos (salvo en la landing, `DEC-026`); rótulos en mayúsculas sobre cada título; textos unidos con puntos medios.
 - **Jerarquía clara:** en cada panel una sola cosa manda (el estado del monitor, el cambio de precio o la acción que toca) y se nota por tamaño, color, borde o sitio. Si todo destaca, nada destaca.
 - **La información se capta mirando, no leyendo:** frases cortas; iconos, cifras y formas antes que párrafos; la explicación larga va en una ayuda que se abre al pedirla.
 - **Lo que hay que hacer, junto a dónde se hace:** el paso resaltado lleva dentro sus campos o su botón.
@@ -212,6 +214,7 @@ Antes de escribir UI o CSS:
 
 ### Si tocas páginas públicas del panel o del sitio
 
+- **Landing de lista de espera:** sigue [`docs/14`](docs/14-landing-lista-de-espera.md). Tiene poco texto a propósito; el esfuerzo va en la estética: arte llamativo como fondo del Hero y animaciones con Motion, con CSS puro y componentes propios, letra con `clamp()`, parallax, degradados, cabecera de cristal y mucho espacio, sin saltarse las reglas de esta sección.
 - SEO y Core Web Vitals: LCP ≤ 2,5 s, INP ≤ 200 ms y CLS ≤ 0,1 en móvil; Lighthouse móvil: Rendimiento ≥ 90 y SEO, Accesibilidad y Buenas prácticas = 100.
 - Un solo `<h1>` por página, encabezados en orden, HTML semántico, texto importante renderizado en servidor, `title` y `description` propios, canonical y Open Graph en el layout base (nunca metas sueltos en las páginas).
 - Imágenes con dimensiones o `aspect-ratio`; lo que se ve primero no espera JS ni datos lentos; animaciones solo con `transform` y `opacity`; nada de scripts de terceros sin pedirlo.

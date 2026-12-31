@@ -15,6 +15,7 @@ Arquitectura **serverless**, multi-tenant lógico (aislamiento por `user_id` + R
 | Motor de revisión | Supabase Edge Functions (alternativa: Cloudflare Workers) | Cron periódico para verificar precios y stock | `supabase/functions/check-monitors/` |
 | Sistema de alertas | Bot de Telegram + Resend | Notificaciones instantáneas en móvil y respaldo por correo | `supabase/functions/_shared/alerts/` |
 | Panel web | React + TypeScript + Vite en Vercel | Historial, gráficas simples y exportación CSV | `dashboard/` |
+| Landing pública | Astro ([ADR 0006](adr/0006-landing-en-astro.md)) | Lista de espera | `landing/` (T-011) |
 | Cobros globales | Merchant of Record (MoR) | Suscripciones recurrentes e impuestos internacionales | `supabase/functions/mor-webhook/` |
 | Dominio compartido | TypeScript puro | Normalización de precios, reglas de alerta, cuotas, tipos | `packages/shared/` |
 
@@ -265,6 +266,7 @@ Las decisiones detalladas están en [`docs/adr/`](adr/).
 ```text
 extension/        → Frontend MV3 (popup, content script, background, i18n)
 dashboard/        → Panel web Vercel
+landing/          → Landing pública en Astro (T-011)
 packages/shared/  → Lógica pura de dominio reutilizable
 supabase/         → Migraciones SQL, RLS, Edge Functions y pruebas de backend
 docs/             → Esta documentación y ADRs

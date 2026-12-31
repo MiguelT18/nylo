@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-> Foto del presente. Se reescribe; no acumula historial. Fecha: 2026-12-30.
+> Foto del presente. Se reescribe; no acumula historial. Fecha: 2026-12-31.
 
 ## Fase actual
 
@@ -17,7 +17,7 @@
 
 | Área | Estado |
 |---|---|
-| Documentación (`docs/01`–`13`, ADRs, trazabilidad, proceso) | Completa para el MVP |
+| Documentación (`docs/01`–`14`, ADRs, trazabilidad, proceso) | Completa para el MVP |
 | Árbol de directorios (`extension/`, `dashboard/`, `packages/shared/`, `supabase/`, `scripts/`, `.github/`) | Creado con READMEs de módulo y `.gitkeep` |
 | Esquema SQL y RLS (`supabase/migrations/0001` a `0003`) | Probado con PGlite (`npm test`) y en Supabase local (`npm run test:db`) |
 | Diccionarios i18n `es`/`en` en extensión y panel | Creados (65 claves, paridad verificada) |
@@ -35,6 +35,7 @@
 
 - Publicar `v0.1.0` cuando Miguel autorice pasar a `main`.
 - Implementar extensión, motor de revisión, alertas, panel y webhook MoR (T-004–T-008).
+- Landing de lista de espera: diseño aprobado (`DEC-023`), en `landing/` con Astro (`DEC-024`), sin programar (T-011).
 - Validación con 10 tiendas Shopify y 5 no Shopify; envío a Chrome Web Store (T-009).
 - Definir el alcance de «múltiples alertas» y «3 usuarios» para `AGENCY` (ver [`decisiones.md`](decisiones.md)).
 

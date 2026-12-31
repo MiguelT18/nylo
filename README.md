@@ -27,6 +27,7 @@ Documento fuente: [Documentación Técnica y Plan de Ejecución - Extensión Mon
 | Motor de revisión | Supabase Edge Functions (alternativa: Cloudflare Workers) | Cron horario para verificar precios y stock |
 | Alertas | Bot de Telegram + Resend | Notificaciones instantáneas y respaldo por email |
 | Panel web | React + TypeScript + Vite en Vercel | Historial, gráficas simples y exportación CSV |
+| Landing pública | Astro | Lista de espera (aún sin crear) |
 | Cobros | Merchant of Record (MoR) | Suscripciones recurrentes e impuestos internacionales |
 
 ## Planes

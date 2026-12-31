@@ -70,7 +70,7 @@ Publicar **videos cortos diarios** en TikTok, Reels y Shorts alternando tres án
 Checklist de lanzamiento (Días 10–14):
 
 - [ ] Ficha de Chrome Web Store con capturas, video/demo, descripción `es`/`en` y política de privacidad.
-- [ ] Landing simple (puede ser el panel público o una página estática) con propuesta de valor, planes y botón «Añadir a Chrome».
+- [ ] Landing simple (puede ser el panel público o una página estática) con propuesta de valor, planes y botón «Añadir a Chrome». Hasta entonces, la pública es la [lista de espera](14-landing-lista-de-espera.md).
 - [ ] Enlace de instalación y onboarding (crear cuenta → añadir primer monitor → vincular Telegram).
 - [ ] Soporte mínimo: email o formulario; documentación de ayuda básica.
 - [ ] Canales sociales creados y bio con enlace.
