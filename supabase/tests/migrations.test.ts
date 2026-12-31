@@ -133,6 +133,10 @@ describe('cuotas', () => {
     await as('authenticated', A);
     const ids: string[] = [];
     for (let i = 0; i < 5; i++) for (const { id } of await create(6)) ids.push(id);
+    // PGlite guarda milisegundos: sin fechas distintas, un empate lo decidiría el id aleatorio.
+    await as('service_role');
+    for (const [day, id] of ids.entries())
+      await rows(`update monitors set created_at = timestamptz '2026-01-01' + make_interval(days => $1) where id = $2`, [day, id]);
     await setPlan(A, 'FREE');
 
     const monitors = await rows<{ id: string; status: string; interval_hours: number }>('select * from monitors');
