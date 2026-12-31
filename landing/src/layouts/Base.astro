@@ -9,12 +9,14 @@ import { routes, type Lang } from '../i18n';
 
 interface Props {
   lang: Lang;
-  page: 'home' | 'privacy';
+  page: 'home' | 'privacy' | 'thanks';
+  /** Sin pie ni botón de subir, y fuera de los buscadores. */
+  bare?: boolean;
   title: string;
   description: string;
 }
 
-const { lang, page, title, description } = Astro.props;
+const { lang, page, title, description, bare = false } = Astro.props;
 const absolute = (path: string) => (Astro.site ? new URL(path, Astro.site).href : undefined);
 const canonical = absolute(routes[lang][page]);
 ---
@@ -30,6 +32,7 @@ const canonical = absolute(routes[lang][page]);
     <ClientRouter />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {bare && <meta name="robots" content="noindex" />}
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -53,7 +56,7 @@ const canonical = absolute(routes[lang][page]);
   <body>
     <Header lang={lang} page={page} />
     <main><slot /></main>
-    <Footer lang={lang} />
-    <BackToTop lang={lang} />
+    {!bare && <Footer lang={lang} />}
+    {!bare && <BackToTop lang={lang} />}
   </body>
 </html>

@@ -26,7 +26,9 @@ En este orden y sin secciones extra:
 4. **Preguntas frecuentes:** qué tipo de app será, compatibilidad, si será gratis, tiendas, fecha y datos (`DEC-030`).
 5. **Pie:** correo, TikTok, Instagram, Facebook y YouTube (estos dos, «Próximamente») y privacidad. Al bajar, un botón abajo a la derecha vuelve al inicio.
 
-**WhatsApp:** una casilla sin marcar bajo el correo despliega el país (bandera, prefijo y buscador) y el teléfono, que se formatea al escribir. La casilla va encima del botón; cada error aparece bajo su campo. Se envía junto con el correo y, en el mismo lugar, se confirma el registro (`DEC-031`).
+**WhatsApp:** una casilla sin marcar bajo el correo despliega el país (bandera, prefijo y buscador) y el teléfono, que se formatea al escribir. La casilla va encima del botón; cada error aparece bajo su campo. Se envía junto con el correo (`DEC-031`).
+
+**Tras el envío** se pasa a una página aparte (`/gracias`, `/en/thanks`), centrada en una pantalla y sin pie, que confirma el envío y dice si mirar el correo o también WhatsApp. No se indexa (`DEC-033`).
 
 ## Estética: aquí va el esfuerzo
 

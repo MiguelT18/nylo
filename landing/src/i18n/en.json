@@ -21,8 +21,6 @@
   "form.failed": "We couldn’t save it. Please try again.",
   "form.tooMany": "Too many sign-ups from your connection. Try again in an hour.",
   "form.unavailable": "Sign-up is not available yet.",
-  "form.successTitle": "You’re on the list",
-  "form.successBody": "We’ll write to you when Nylo launches.",
   "phone.check": "Also notify me on WhatsApp",
   "phone.note": "Only to tell you about the launch.",
   "phone.country": "Country",
@@ -30,7 +28,6 @@
   "phone.noMatch": "No country matches.",
   "phone.number": "Phone",
   "phone.invalid": "Check the number: some digits are missing or extra.",
-  "phone.also": "We’ll also tell you on WhatsApp.",
   "phone.loading": "Loading countries…",
   "steps.title": "How it will work",
   "steps.selectTitle": "You point at a price",
@@ -63,5 +60,11 @@
   "privacy.title": "Privacy policy",
   "privacy.updated": "Last updated:",
   "privacy.pending": "to be added",
-  "privacy.back": "Back to home"
+  "privacy.back": "Back to home",
+  "meta.thanksTitle": "Details sent | Nylo",
+  "meta.thanksDescription": "You are on the Nylo waiting list.",
+  "thanks.title": "Your details were sent",
+  "thanks.email": "Keep an eye on your inbox: we’ll tell you there when Nylo is out.",
+  "thanks.both": "Keep an eye on your inbox and your WhatsApp: we’ll tell you there when Nylo is out.",
+  "thanks.back": "Back to the home page"
 }

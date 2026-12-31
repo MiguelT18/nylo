@@ -1,4 +1,4 @@
-import { useAnimate } from 'motion/react-mini';
+import { navigate } from 'astro:transitions/client';
 import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties, type SyntheticEvent } from 'react';
 import type { CountryCode } from '../lib/phone.ts';
 import { addWaitlistPhone, joinWaitlist, normalizeEmail, TooManyError } from '../lib/waitlist.ts';
@@ -17,8 +17,6 @@ export interface FormTexts {
   failed: string;
   tooMany: string;
   unavailable: string;
-  successTitle: string;
-  successBody: string;
   whatsapp: string;
   whatsappNote: string;
   country: string;
@@ -26,7 +24,6 @@ export interface FormTexts {
   noMatch: string;
   number: string;
   phoneInvalid: string;
-  alsoPhone: string;
   loading: string;
 }
 
@@ -34,6 +31,7 @@ interface Props {
   lang: 'es' | 'en';
   texts: FormTexts;
   privacyHref: string;
+  thanksHref: string;
 }
 
 const url = import.meta.env.PUBLIC_SUPABASE_URL;
@@ -65,8 +63,7 @@ function Loading({ text }: { text: string }) {
   );
 }
 
-export default function WaitlistForm({ lang, texts, privacyHref }: Props) {
-  const [done, setDone] = useState<'' | 'email' | 'both'>('');
+export default function WaitlistForm({ lang, texts, privacyHref, thanksHref }: Props) {
   const [sending, setSending] = useState(false);
   const [email, setEmail] = useState('');
   const [emailError, setEmailError] = useState<Problem>('');
@@ -81,18 +78,6 @@ export default function WaitlistForm({ lang, texts, privacyHref }: Props) {
   const [formError, setFormError] = useState<Problem>('');
   const emailInput = useRef<HTMLInputElement>(null);
   const phoneInput = useRef<HTMLInputElement>(null);
-  const title = useRef<HTMLHeadingElement>(null);
-  const [scope, animate] = useAnimate<HTMLDivElement>();
-
-  // Al terminar, el foco va al nuevo título y el bloque entra.
-  useEffect(() => {
-    if (!done) return;
-    title.current?.focus();
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      animate(scope.current, { transform: ['translateY(1rem)', 'none'], opacity: [0, 1] }, { duration: 0.45 });
-    }
-  }, [done, animate, scope]);
-
   // El alto del bloque del teléfono, que llega después de cargar la librería.
   useEffect(() => {
     if (!fields.current) return;
@@ -134,28 +119,16 @@ export default function WaitlistForm({ lang, texts, privacyHref }: Props) {
       // La casilla marcada es el permiso para escribirle por WhatsApp.
       if (number) await addWaitlistPhone(backend, token, number);
       await seen;
-      setDone(number ? 'both' : 'email');
+      // La página de gracias dice dónde mirar.
+      sessionStorage.setItem('nylo-channel', number ? 'both' : 'email');
+      sessionStorage.setItem('nylo-sent', '1');
+      await navigate(thanksHref);
     } catch (error) {
       setFormError(error instanceof TooManyError ? 'tooMany' : 'failed');
     } finally {
       setSending(false);
     }
   };
-
-  if (done) {
-    return (
-      <div className={styles['done']} ref={scope}>
-        <h2 className={styles['title']} ref={title} tabIndex={-1}>
-          <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
-            <path d="m4 12.500 5 5L20 6.500" />
-          </svg>
-          {texts.successTitle}
-        </h2>
-        <p>{texts.successBody}</p>
-        {done === 'both' && <p>{texts.alsoPhone}</p>}
-      </div>
-    );
-  }
 
   return (
     <form className={styles['form']} method="post" noValidate onSubmit={submit} aria-busy={sending}>

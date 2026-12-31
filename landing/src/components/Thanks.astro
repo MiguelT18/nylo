@@ -1,0 +1,118 @@
+---
+import { routes, translator, type Lang } from '../i18n';
+import Base from '../layouts/Base.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = translator(lang);
+---
+
+<Base lang={lang} page="thanks" bare title={t('meta.thanksTitle')} description={t('meta.thanksDescription')}>
+  <section class="thanks wrap" aria-labelledby="thanks-title">
+    <span class="seal" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="40" height="40">
+        <path d="m4 12.500 5 5L20 6.500"></path>
+      </svg>
+    </span>
+    <h1 id="thanks-title" tabindex="-1">{t('thanks.title')}</h1>
+    <p class="email">{t('thanks.email')}</p>
+    <p class="both">{t('thanks.both')}</p>
+    <a href={routes[lang].home}>{t('thanks.back')}</a>
+  </section>
+</Base>
+
+<script>
+  // El formulario deja dicho si hay que mirar también WhatsApp. No va en la
+  // dirección, para que no quede en el historial ni se pueda compartir.
+  const mark = () => {
+    document.querySelector('.thanks')?.toggleAttribute('data-whatsapp', sessionStorage.getItem('nylo-channel') === 'both');
+  };
+  document.addEventListener('astro:after-swap', mark);
+  document.addEventListener('astro:page-load', () => {
+    mark();
+    // Recién enviado, el foco va al título; al cambiar de idioma se queda donde está.
+    if (!sessionStorage.getItem('nylo-sent')) return;
+    sessionStorage.removeItem('nylo-sent');
+    document.querySelector<HTMLElement>('#thanks-title')?.focus({ preventScroll: true });
+  });
+</script>
+
+<style>
+  .thanks {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-s);
+    min-height: 100dvh;
+    /* El mismo hueco arriba y abajo: así queda en el centro de la pantalla. */
+    padding-block: var(--header-space);
+    text-align: center;
+  }
+
+  h1 {
+    max-width: 18ch;
+    font-size: var(--step-3);
+  }
+
+  h1:focus {
+    outline: none;
+  }
+
+  p {
+    max-width: 34ch;
+    margin: 0;
+    color: var(--muted);
+  }
+
+  .both,
+  .thanks:global([data-whatsapp]) .email {
+    display: none;
+  }
+
+  .thanks:global([data-whatsapp]) .both {
+    display: block;
+  }
+
+  a {
+    display: inline-block;
+    margin-block-start: var(--space-s);
+    padding-block: 0.6rem;
+    font-weight: 700;
+  }
+
+  .seal {
+    display: grid;
+    place-items: center;
+    width: 5rem;
+    height: 5rem;
+    border-radius: 50%;
+    background: var(--coral);
+    color: var(--ink);
+    box-shadow: 0 0 0 0.75rem var(--glow);
+  }
+
+  svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .seal {
+      animation: pop 0.6s var(--spring) both;
+    }
+
+    @keyframes pop {
+      from {
+        transform: scale(0.4);
+        opacity: 0;
+      }
+    }
+  }
+</style>

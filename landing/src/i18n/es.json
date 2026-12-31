@@ -21,8 +21,6 @@
   "form.failed": "No pudimos guardarlo. Inténtalo otra vez.",
   "form.tooMany": "Hay demasiados registros desde tu conexión. Prueba dentro de una hora.",
   "form.unavailable": "El registro todavía no está disponible.",
-  "form.successTitle": "Ya estás en la lista",
-  "form.successBody": "Te escribiremos cuando Nylo salga.",
   "phone.check": "Avísame también por WhatsApp",
   "phone.note": "Solo para avisarte del lanzamiento.",
   "phone.country": "País",
@@ -30,7 +28,6 @@
   "phone.noMatch": "Ningún país coincide.",
   "phone.number": "Teléfono",
   "phone.invalid": "Revisa el número: faltan o sobran cifras.",
-  "phone.also": "También te avisaremos por WhatsApp.",
   "phone.loading": "Cargando países…",
   "steps.title": "Cómo funcionará",
   "steps.selectTitle": "Señalas un precio",
@@ -63,5 +60,11 @@
   "privacy.title": "Política de privacidad",
   "privacy.updated": "Última actualización:",
   "privacy.pending": "dato pendiente",
-  "privacy.back": "Volver al inicio"
+  "privacy.back": "Volver al inicio",
+  "meta.thanksTitle": "Datos enviados | Nylo",
+  "meta.thanksDescription": "Ya estás en la lista de espera de Nylo.",
+  "thanks.title": "Tus datos se enviaron correctamente",
+  "thanks.email": "Estate atento a tu bandeja de entrada: ahí te avisaremos cuando Nylo salga.",
+  "thanks.both": "Estate atento a tu bandeja de entrada y a tu WhatsApp: ahí te avisaremos cuando Nylo salga.",
+  "thanks.back": "Volver al inicio"
 }

@@ -21,8 +21,6 @@ const texts: FormTexts = {
   failed: t('form.failed'),
   tooMany: t('form.tooMany'),
   unavailable: t('form.unavailable'),
-  successTitle: t('form.successTitle'),
-  successBody: t('form.successBody'),
   whatsapp: t('phone.check'),
   whatsappNote: t('phone.note'),
   country: t('phone.country'),
@@ -30,7 +28,6 @@ const texts: FormTexts = {
   noMatch: t('phone.noMatch'),
   number: t('phone.number'),
   phoneInvalid: t('phone.invalid'),
-  alsoPhone: t('phone.also'),
   loading: t('phone.loading'),
 };
 ---
@@ -41,7 +38,7 @@ const texts: FormTexts = {
     <p class="badge"><span class="dot" aria-hidden="true"></span>{t('hero.badge')}</p>
     <h1 id="hero-title">{t('hero.title')}</h1>
     <p class="lead">{t('hero.subtitle')}</p>
-    <WaitlistForm transition:persist="waitlist" client:load lang={lang} texts={texts} privacyHref={routes[lang].privacy} />
+    <WaitlistForm transition:persist="waitlist" client:load lang={lang} texts={texts} privacyHref={routes[lang].privacy} thanksHref={routes[lang].thanks} />
   </div>
 </section>
 
