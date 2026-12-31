@@ -32,7 +32,7 @@ FIN
 
 ### Reglas precisas
 
-1. **Un solo número:** si el texto contiene varios (`19,99 € 29,99 €`, `$19.99 (-20%)`), el resultado es `INVALID_PRICE`; unirlos daría un precio falso (DEC-021). Un espacio o un apóstrofo entre grupos de tres cifras separa miles.
+1. **Un solo número:** si el texto contiene varios (`19,99 € 29,99 €`, `$19.99 (-20%)`), el resultado es `INVALID_PRICE`; unirlos daría un precio falso (DEC-021). Un espacio de la misma línea (normal, duro, fino o estrecho) o un apóstrofo entre grupos de tres cifras separa miles; un salto de línea o un tabulador separa números distintos, así que `$15⏎100` es `INVALID_PRICE`.
 2. **Eliminar caracteres no numéricos** excepto dígitos, `.` y `,`. También se eliminan espacios, símbolos de moneda (`$`, `€`, `£`, `¥`), letras y separadores de miles no estándar.
 3. **Ambos separadores presentes:** el que aparece **más a la derecha** es el separador decimal.
    - `,` más a la derecha → formato europeo (`1.299,50` → `1299.50`).

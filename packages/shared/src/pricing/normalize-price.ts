@@ -1,6 +1,7 @@
-// Un número, con espacios o apóstrofos como posibles separadores de miles. El
-// punto pegado a una letra («Rs.1,299») pertenece a la abreviatura.
-const NUMBER = /\d{1,3}(?:[\s'’]\d{3})+(?!\d)(?:[.,]\d+)?|(?:(?<!\p{L})[.,])?\d[\d.,]*/gu;
+// Un número, con espacios de la misma línea (normal, duro, fino o estrecho) o
+// apóstrofos como posibles separadores de miles: un salto de línea o un
+// tabulador separa dos textos distintos. El punto pegado a una letra («Rs.1,299») pertenece a la abreviatura.
+const NUMBER = /\d{1,3}(?:[ \u00A0\u2009\u202F'’]\d{3})+(?!\d)(?:[.,]\d+)?|(?:(?<!\p{L})[.,])?\d[\d.,]*/gu;
 const DOT_GROUPS = /^[1-9]\d{0,2}(?:\.\d{3})+$/;
 // Admite también los grupos de dos cifras de la India: 1,29,999.
 const COMMA_GROUPS = /^[1-9]\d{0,2}(?:,\d{2,3})*,\d{3}$/;
@@ -24,7 +25,7 @@ export function normalizePrice(raw: string): string | null {
   const [first] = numbers;
   if (first === undefined || numbers.length > 1) return null;
 
-  const text = first.replace(/[\s'’]/g, '').replace(/[.,]+$/, '');
+  const text = first.replace(/[^\d.,]/g, '').replace(/[.,]+$/, '');
   if (isGrouped(text)) return toDecimal(text.replace(/[.,]/g, ''), '');
 
   // El separador más a la derecha es el decimal; lo anterior solo puede llevar miles.

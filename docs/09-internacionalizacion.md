@@ -108,7 +108,7 @@ dashboard/src/i18n/
 
 - **Fechas:** usar `Intl.DateTimeFormat(locale)` con `dateStyle`/`timeStyle` o patrón corto; nunca concatenar fechas manualmente.
 - **«Hace X min»:** calcular la diferencia relativa desde `last_checked_at` y formatear con `Intl.RelativeTimeFormat(locale, { numeric: 'auto' })` (p. ej. «hace 5 minutos» / «5 minutes ago»).
-- **Números y moneda:** los precios se capturan y almacenan como texto crudo; para mostrar el valor normalizado se usa `Intl.NumberFormat(locale)` sin asumir moneda. En `es`, los miles se separan siempre con un espacio que no parte la línea y los decimales con coma: `1 299,50` (DEC-020). En `en` se mantiene `1,299.50`. La moneda se muestra con el símbolo capturado o la del sitio.
+- **Números y moneda:** los precios se capturan y almacenan como texto crudo; el valor normalizado se muestra con `formatPrice(precio, locale)` de `packages/shared`, sin asumir moneda. No se usa `Intl.NumberFormat`, que en español separa los miles con punto. En `es`, los miles se separan siempre con un espacio que no parte la línea y los decimales con coma: `1 299,50` (DEC-020). En `en` se mantiene `1,299.50`. La moneda se muestra con el símbolo capturado o la del sitio.
 - **Zona horaria:** mostrar en la zona local del navegador; en emails, incluir zona o usar UTC explícito en el pie.
 
 ## Notificaciones
