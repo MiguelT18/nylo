@@ -4,7 +4,7 @@
 
 ## Fase actual
 
-**Fundaciones documentales completadas; T-000 y T-001 aprobadas; T-003 en revisión.** El repositorio contiene la documentación técnica derivada del PDF fuente, el árbol de directorios del MVP, la migración inicial de Supabase, los diccionarios i18n base y la ficha de verificación documental. `main` y `dev` están publicadas en `origin` (`git@github.com:MiguelT18/nylo.git`), con hooks y CI. Existe `package.json` raíz con workspaces y un scaffold Vite + React + TypeScript del panel y del popup de la extensión; hay lint, pruebas y versión `0.1.0` (sin publicar ni etiquetar). Aún no hay funcionalidades de producto.
+**Fundaciones documentales completadas; T-000 y T-001 aprobadas; T-003 devuelta en revisión.** El repositorio contiene la documentación técnica derivada del PDF fuente, el árbol de directorios del MVP, la migración inicial de Supabase, los diccionarios i18n base y la ficha de verificación documental. `main` y `dev` están publicadas en `origin` (`git@github.com:MiguelT18/nylo.git`), con hooks y CI. Existe `package.json` raíz con workspaces y un scaffold Vite + React + TypeScript del panel y del popup de la extensión; hay lint, pruebas y versión `0.1.0` (sin publicar ni etiquetar). Aún no hay funcionalidades de producto.
 
 ## Fuente de verdad
 
@@ -24,12 +24,12 @@
 | Script de verificación documental (`scripts/verify-docs.py`) | Creado y ejecutado |
 | Repositorio Git (`.git`, `main`, `dev`) | Publicado en `origin`; hooks en `.githooks/`, hook Stop en `.claude/settings.json` y CI en `.github/workflows/ci.yml` |
 | `package.json` raíz, workspaces y scaffold Vite/TypeScript | Creado: scripts `dev`, `dev:extension`, `build`, `typecheck`, `test` (Vitest) y `lint` (oxlint); panel en `:5180` y popup en `:5181` |
-| Dominio compartido (`packages/shared`) | Precios, alertas, planes y Shopify con pruebas (T-003, en revisión); la aplicación aún no lo usa |
+| Dominio compartido (`packages/shared`) | Precios, alertas, planes y Shopify con pruebas (T-003, con cambios pendientes); la aplicación aún no lo usa |
 | Código de aplicación (extensión, panel, funciones) | Placeholder visual mínimo; funcionalidades pendientes (Semanas 1–2) |
 
 ## Siguiente paso
 
-1. Otra sesión revisa **T-003** en [`docs/tablero.md`](tablero.md).
+1. Aplicar los cambios pedidos en **T-003** ([`docs/tablero.md`](tablero.md)) y que otra sesión la revise.
 2. Después T-002 (Supabase local: migraciones probadas con RLS).
 
 ## Pendientes

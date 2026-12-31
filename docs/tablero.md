@@ -12,20 +12,39 @@
 
 | ID | Tarea | RF/RNF | Dependencias |
 |---|---|---|---|
+| T-003 | Dominio compartido: aplicar los cambios de la revisión (abajo) | RF-02, RF-05, RF-06 | T-001 |
 | T-002 | Supabase local: `supabase init`, `supabase start`, aplicar `0001_init.sql`, y `0002_harden_quotas_and_permissions.sql`, repetir las pruebas en Supabase real y comprobar dos altas simultáneas al límite de cuota | RF-01, RF-06 | T-001 |
 | T-004 | Extensión base: popup React + TS, cliente Supabase, Google OAuth y Magic Link | RF-01, RNF-01, RNF-03 | T-001, T-002 |
-| T-005 | Alta de monitor: detección Shopify (`/products/[handle].json`) + selector visual y extracción inicial. Comprobar antes si ese JSON incluye `variants[].available` y resolver el respaldo del caso borde 1 (un monitor Shopify no tiene `css_selector`). Definir la RPC para reseleccionar el elemento | RF-02, RF-03 | T-004, T-003 |
+| T-005 | Alta de monitor: detección Shopify (`/products/[handle].json`) + selector visual y extracción inicial. Comprobar antes si ese JSON incluye `variants[].available` y resolver el respaldo del caso borde 1 (un monitor Shopify no tiene `css_selector`). Definir la RPC para reseleccionar el elemento. La URL canónica descarta `?variant=` y se lee la primera variante: avisar si el usuario estaba viendo otra | RF-02, RF-03 | T-004, T-003 |
 | T-006 | Motor de revisión (`check-monitors`) + alertas Telegram/Resend + «Última revisión» y «Revisar ahora». Al recuperar un monitor en `ERROR` con el cupo lleno, guardar la lectura con `status = 'PAUSED'` ([`05`](05-procesos-de-negocio.md#p2--evaluación-periódica-y-disparo-de-alertas-cron)) y probarlo | RF-04, RF-05, RNF-02, RNF-04 | T-002, T-003, T-004 |
 | T-007 | Panel web en Vercel: login, monitores, historial, gráfica simple y exportación CSV; i18n completo | RF-04, RF-05, RNF-03 | T-002, T-003, T-004 |
 | T-008 | Cobros MoR: checkout, webhook idempotente y cambio de `plan_tier` | RF-06 | T-002, T-007 |
 | T-009 | Pruebas con 10 tiendas Shopify + 5 no Shopify, capturas, política de privacidad y envío a Chrome Web Store | RNF-01, RF-02, RF-03 | T-005, T-006, T-007 |
 | T-010 | Contenido y lanzamiento: clip de 15 s, demo de 20 s, videos Días 12–14, página de instalación | Meta de validación | T-006, T-009 |
 
+### Cambios pedidos en T-003
+
+- **Revisión:** 2026-12-30, sesión Claude Code que no implementó la tarea. Primera devolución.
+- **Correcto:** en un clon limpio pasan lint, tipos, 163 pruebas (10 de 10 veces), build y `verify-docs.py`; están todos los casos `T-PRICE` y `T-ALERT`; los límites por plan coinciden con el SQL.
+
+1. **Se unen números de líneas distintas, contra `DEC-021`.** `normalizePrice` trata cualquier espacio en blanco como separador de miles: `$15\n100` da `15100`, `29\n100 reseñas` da `29100` y `Talla 42\t150 €` da `42150`. Los tres deben ser `INVALID_PRICE`. Admitir solo espacios horizontales de miles (normal, duro y estrecho) y apóstrofos, y añadir los casos a T-PRICE-17.
+2. **[`09`](09-internacionalizacion.md#formatos-por-locale) pide `Intl.NumberFormat`** para mostrar precios, pero se usa `formatPrice`, que cumple `DEC-020`. Actualizar el documento.
+
+Límite conocido (no bloquea): con un espacio normal, `iPhone 15 999 €` se lee como `15999`, porque la regla 1 de [`06`](06-logica-precios-y-alertas.md#reglas-precisas) lo admite como separador de miles. Cambiarlo es decisión de Miguel.
+
 ## En curso
 
 Ninguna tarea actualmente en curso.
 
 ## En revisión
+
+Ninguna tarea en revisión.
+
+## Bloqueado
+
+Ninguna tarea bloqueada.
+
+## Historial de entregas devueltas
 
 ### T-003 — Dominio compartido
 
@@ -38,11 +57,7 @@ Ninguna tarea actualmente en curso.
 - **Comandos para comprobarlo:** `npm test`, `npm run lint` y `npm run typecheck`.
 - **Resultados obtenidos (2026-12-30):** 163 pruebas pasan, incluidas todas las `T-PRICE` y `T-ALERT`.
 - **Sin probar:** respuestas de tiendas Shopify reales. Si no publican `available`, la función devuelve `null` y la regla `STOCK` necesitará otra fuente (T-005).
-- **Revisor:** pendiente (otra sesión).
-
-## Bloqueado
-
-Ninguna tarea bloqueada.
+- **Revisor:** devuelta el 2026-12-30 (primera vez).
 
 ## Hecho
 
