@@ -188,9 +188,31 @@ where monitor_id = $1
 order by recorded_at desc;
 ```
 
+## Lista de espera
+
+Tabla `waitlist`, de la landing ([`14`](14-landing-lista-de-espera.md), `0004_waitlist.sql`). No se relaciona con `users`. **Decisión derivada** de `DEC-023` y `DEC-024`.
+
+| Columna | Tipo | Notas |
+|---|---|---|
+| `id` | `uuid` | Clave primaria |
+| `email` | `varchar(254)` | Único, en minúsculas |
+| `language` | `char(2)` | `es` o `en` |
+| `signup_token` | `uuid` | Lo genera el navegador; permite añadir el teléfono tras el alta |
+| `phone` | `varchar(16)` | Opcional, en formato E.164 |
+| `whatsapp_consent_at` | `timestamptz` | Obligatorio si hay teléfono |
+| `created_at` | `timestamptz` | Alta |
+
+RLS activa y sin políticas: `anon` y `authenticated` no leen ni escriben la tabla. Solo ejecutan dos funciones `security definer`:
+
+- `join_waitlist(email, language, token)`: un correo repetido responde igual que uno nuevo. Mientras no tenga teléfono, se queda con el último token.
+- `add_waitlist_phone(token, phone, consent)`: exige permiso, no sobrescribe un teléfono guardado y no avisa si el token no existe.
+
+No hay límite de altas por visitante: cualquiera puede llamar a las funciones con la clave pública.
+
 ## Retención y privacidad
 
 - Los datos mínimos personales son: email, idioma, `telegram_chat_id` y monitores.
 - El email se usa para autenticación, alertas y facturación (esta última la gestiona el MoR).
 - No se almacenan contraseñas, datos de pago ni contenido completo de las páginas.
+- La lista de espera guarda correo, idioma y, si la persona lo añade, teléfono y fecha del permiso. El plazo de conservación está sin definir.
 - Al eliminar la cuenta se eliminan `users`, `monitors` e `history` en cascada.

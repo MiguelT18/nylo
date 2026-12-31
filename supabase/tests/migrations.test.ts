@@ -100,7 +100,7 @@ beforeEach(async () => {
     reset role;
     alter table history drop constraint if exists test_fail;
     alter table users drop constraint if exists test_fail;
-    delete from auth.users; delete from webhook_events;
+    delete from auth.users; delete from webhook_events; delete from waitlist;
     insert into auth.users (id, email) values ('${A}', 'a@example.com'), ('${B}', 'b@example.com');
   `);
 });
@@ -326,5 +326,60 @@ describe.runIf(ON_SUPABASE)('solo en Supabase', () => {
     expect(await rows('select email, language, plan_tier from users where id = $1', [id])).toEqual([
       { email: 'c2@example.com', language: 'en', plan_tier: 'FREE' },
     ]);
+  });
+});
+
+const T1 = '10000000-0000-0000-0000-000000000001';
+const T2 = '10000000-0000-0000-0000-000000000002';
+
+const join = (email: string, token = T1) => rows('select join_waitlist($1, $2, $3)', [email, 'es', token]);
+const addPhone = (token: string, phone: string, consent = true) =>
+  rows('select add_waitlist_phone($1, $2, $3)', [token, phone, consent]);
+const list = async () => {
+  await as('service_role');
+  return rows('select email, phone, whatsapp_consent_at is not null as consent from waitlist order by email');
+};
+
+describe('lista de espera', () => {
+  it('guarda el correo normalizado y un repetido responde igual', async () => {
+    await as('anon');
+    const first = await join('  Ana@Example.com ');
+    const second = await join('ana@example.com', T2);
+    expect(second).toEqual(first);
+    expect(await list()).toEqual([{ email: 'ana@example.com', phone: null, consent: false }]);
+  });
+
+  it('rechaza un correo mal formado', async () => {
+    await as('anon');
+    await expect(join('ana@example')).rejects.toThrow(/check constraint/);
+  });
+
+  it('no deja leer ni escribir la tabla a un cliente', async () => {
+    for (const role of ['anon', 'authenticated'] as const) {
+      await as(role, role === 'anon' ? '' : A);
+      await expect(rows('select * from waitlist')).rejects.toThrow(/permission denied/);
+      await expect(
+        rows(`insert into waitlist (email, language, signup_token) values ('x@example.com', 'es', $1)`, [T1]),
+      ).rejects.toThrow(/permission denied/);
+    }
+  });
+
+  it('añade el teléfono con permiso y no lo sobrescribe', async () => {
+    await as('anon');
+    await join('ana@example.com');
+    await addPhone(T1, '+34612345678');
+    await addPhone(T1, '+34699999999');
+    await join('ana@example.com', T2);
+    await addPhone(T2, '+34699999999');
+    expect(await list()).toEqual([{ email: 'ana@example.com', phone: '+34612345678', consent: true }]);
+  });
+
+  it('no guarda el teléfono sin permiso, con otro token o mal formado', async () => {
+    await as('anon');
+    await join('ana@example.com');
+    await expect(addPhone(T1, '+34612345678', false)).rejects.toThrow(/CONSENT_REQUIRED/);
+    await expect(addPhone(T1, '612345678')).rejects.toThrow(/check constraint/);
+    await addPhone(T2, '+34612345678');
+    expect(await list()).toEqual([{ email: 'ana@example.com', phone: null, consent: false }]);
   });
 });
