@@ -78,6 +78,7 @@
   "errors.PLAN_INTERVAL_NOT_ALLOWED": "Tu plan no permite esta frecuencia.",
   "errors.INVALID_URL": "Introduce una URL válida de producto.",
   "errors.INVALID_PRICE": "No se pudo leer un precio válido.",
+  "errors.UNKNOWN_STOCK": "No sabemos si hay stock: la tienda no lo dice con claridad.",
   "errors.EXTRACTION_FAILED": "No se pudo leer el producto. Revisa la URL o vuelve a seleccionar el elemento.",
   "errors.UNAUTHORIZED": "Tu sesión ha caducado. Inicia sesión de nuevo.",
   "alert.emailSubject": "Alerta de cambio: {title}",

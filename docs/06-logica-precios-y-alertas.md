@@ -79,23 +79,24 @@ FIN
 
 ### `PRICE_DROP`
 
-- Requiere que ambos valores sean precios normalizables; si alguno es inválido, no se dispara la alerta y se registra un error de evaluación.
+- Requiere que ambos valores sean precios normalizables; si alguno es inválido, no se dispara la alerta y se registra `INVALID_PRICE`. Si el inválido es el nuevo, se conserva `last_value` (DEC-039).
 - `precio_nuevo < precio_anterior` estrictamente menor; igual no alerta.
 - Una bajada dispara alerta; una subida actualiza `last_value` y `history` sin alerta.
 
 ### `STOCK`
 
-`EsEstadoStockDiferente` compara el estado de disponibilidad normalizado, no el texto literal. Estados canónicos propuestos:
+`EsEstadoStockDiferente` compara el estado de disponibilidad normalizado, no el texto literal. Se reconocen frases en español, inglés, alemán, francés, italiano, portugués, sueco y neerlandés, con cantidades (`Quantité en stock : 6`). Estados canónicos:
 
 | Estado canónico | Valores de entrada reconocidos (ejemplos) |
 |---|---|
-| `IN_STOCK` | `in stock`, `available`, `en stock`, `disponible`, `true`, `1` |
-| `OUT_OF_STOCK` | `out of stock`, `sold out`, `agotado`, `no disponible`, `false`, `0`, `unavailable` |
-| `UNKNOWN` | cualquier otro texto no reconocido |
+| `IN_STOCK` | `in stock`, `available`, `en stock`, `disponible`, `sofort lieferbar`, `true`, `1` |
+| `OUT_OF_STOCK` | `out of stock`, `sold out`, `agotado`, `no disponible`, `rupture`, `nicht lieferbar`, `slut i lager`, `Stock: 0`, `false`, `0` |
+| `UNKNOWN` | cualquier texto que no se entienda **entero**: `Notificarme cuando esté disponible`, `Disponible en 2 semanas`, `En stock / Agotado`, `Lieferzeit 1-3 Werktage` |
 
-- La comparación distingue `IN_STOCK` ↔ `OUT_OF_STOCK`; si un valor pasa a `UNKNOWN`, se trata como cambio (y puede provocar falsos positivos por cambio de diseño de la tienda).
+- **Ante la duda, `UNKNOWN`** (DEC-039): es «no lo sé», no un cambio. No avisa, no entra en el historial y conserva `last_value`; se registra `UNKNOWN_STOCK`. Así, el siguiente cambio real sí avisa.
+- Solo avisa el paso `IN_STOCK` ↔ `OUT_OF_STOCK`. Si el valor anterior era `UNKNOWN`, se guarda el nuevo sin avisar.
 - En Shopify, el estado se deriva de `variant.available` (boolean) → `IN_STOCK` / `OUT_OF_STOCK`.
-- Para el selector visual, el texto o atributo capturado se mapea con la tabla anterior; si no se reconoce, se guarda el texto crudo y se compara literalmente.
+- Para el selector visual, el texto o atributo capturado se mapea con la tabla anterior; si no se reconoce, se muestra que no se sabe.
 
 ### Flujo de evaluación
 
@@ -103,6 +104,10 @@ FIN
 nuevo = trim(valor_nuevo_raw)
 anterior = trim(monitor.last_value)
 si nuevo == anterior: no hay cambio (no historial, no alerta)
+
+si hay cambio y la regla es PRICE_DROP o STOCK:
+  si nuevo no se entiende: registrar error y terminar (se conserva last_value)
+  si anterior no se entendía: guardar nuevo sin notificar
 
 si hay cambio:
   insertar history(monitor_id, nuevo, NOW())

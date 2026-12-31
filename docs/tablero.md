@@ -21,9 +21,27 @@
 
 ## En curso
 
-Ninguna tarea en curso.
+### T-014 — Prueba con 20 tiendas que no son Shopify
+
+- **Fecha de inicio:** 2026-12-31
+- **Agente:** sesión Claude Code.
+- **Requisitos:** RF-03. Pedida por Miguel antes de construir el selector visual.
+- **Alcance:** leer precio y stock de dos productos por tienda, cinco veces en 24 horas, a ritmo bajo, con la identidad de Nylo y sin insistir ante un bloqueo. Antes se miraron la portada y el `robots.txt` de 145 tiendas, y las condiciones de las candidatas.
+- **Falta:** terminar las lecturas (2027-01-01) y el informe, con precio y stock por separado y la compatibilidad de las 145 contando también las descartadas por sus condiciones.
 
 ## En revisión
+
+### T-013 — Lectura de stock en varios idiomas y precio «379€95»
+
+- **Fecha de paso a revisión:** 2026-12-31
+- **Agente:** sesión Claude Code.
+- **Requisitos:** RF-03, RF-05.
+- **Qué se hizo:** `toStockState` entiende ocho idiomas y cantidades, y responde `UNKNOWN` si no comprende el texto entero. `normalizePrice` lee `379€95`. `evaluateAlert` ya no avisa ni guarda una lectura dudosa (`DEC-039`). Texto `errors.UNKNOWN_STOCK` en los dos idiomas.
+- **Commits:** `fix(precios): leer precios con el símbolo como coma` y `fix(alertas): no adivinar el stock dudoso`.
+- **Comandos para comprobarlo:** `pnpm test`, `pnpm lint`, `pnpm typecheck` y `pnpm build`.
+- **Resultados obtenidos (2026-12-31):** pasan todas. Con los textos de la primera ronda de T-014, el stock visible se entiende en 15 de 20 tiendas (antes 7) y el precio en 18 (antes 17), sin contradecir los datos internos de ninguna.
+- **Sin probar:** italiano, portugués y neerlandés con tiendas reales. `ANY` sigue comparando el texto literal.
+- **Revisor:** pendiente (otra sesión).
 
 ### T-004 — Extensión base e inicio de sesión con enlace mágico
 

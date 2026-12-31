@@ -117,6 +117,7 @@ dashboard/src/i18n/
 | `errors.PLAN_INTERVAL_NOT_ALLOWED` | Tu plan no permite esta frecuencia. | Your plan doesn't allow this frequency. |
 | `errors.INVALID_URL` | Introduce una URL válida de producto. | Enter a valid product URL. |
 | `errors.INVALID_PRICE` | No se pudo leer un precio válido. | Couldn't read a valid price. |
+| `errors.UNKNOWN_STOCK` | No sabemos si hay stock: la tienda no lo dice con claridad. | We don't know if it's in stock: the store doesn't say clearly. |
 | `errors.EXTRACTION_FAILED` | No se pudo leer el producto. Revisa la URL o vuelve a seleccionar el elemento. | Couldn't read the product. Check the URL or select the element again. |
 | `errors.UNAUTHORIZED` | Tu sesión ha caducado. Inicia sesión de nuevo. | Your session expired. Please sign in again. |
 | `alert.emailSubject` | Alerta de cambio: {title} | Price alert: {title} |

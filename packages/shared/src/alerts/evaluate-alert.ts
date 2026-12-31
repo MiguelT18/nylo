@@ -9,11 +9,14 @@ export interface AlertInput {
 }
 
 export interface AlertEvaluation {
-  /** El valor cambió: hay que guardar historial aunque no se avise. */
+  /**
+   * Hay un valor nuevo y fiable: se guarda en `last_value` y en el historial,
+   * se avise o no. En `false` con `error`, se conserva el último valor bueno.
+   */
   changed: boolean;
   notify: boolean;
-  /** La regla no se pudo evaluar; se registra y no se avisa. */
-  error: 'INVALID_PRICE' | null;
+  /** No se sabe qué dice la tienda; se registra y no se avisa. */
+  error: 'INVALID_PRICE' | 'UNKNOWN_STOCK' | null;
 }
 
 export function evaluateAlert({ rule, previousValue, nextValue }: AlertInput): AlertEvaluation {
@@ -27,16 +30,16 @@ export function evaluateAlert({ rule, previousValue, nextValue }: AlertInput): A
     case 'PRICE_DROP': {
       const previousPrice = normalizePrice(previous);
       const nextPrice = normalizePrice(next);
-      if (previousPrice === null || nextPrice === null) {
-        return { changed: true, notify: false, error: 'INVALID_PRICE' };
-      }
+      if (nextPrice === null) return { changed: false, notify: false, error: 'INVALID_PRICE' };
+      if (previousPrice === null) return { changed: true, notify: false, error: 'INVALID_PRICE' };
       return { changed: true, notify: comparePrices(nextPrice, previousPrice) < 0, error: null };
     }
     case 'STOCK': {
       const state = toStockState(next);
-      // Dos textos no reconocidos se comparan literalmente, y ya sabemos que difieren.
-      const notify = state === 'UNKNOWN' || state !== toStockState(previous);
-      return { changed: true, notify, error: null };
+      const previousState = toStockState(previous);
+      if (state === 'UNKNOWN') return { changed: false, notify: false, error: 'UNKNOWN_STOCK' };
+      if (previousState === 'UNKNOWN') return { changed: true, notify: false, error: 'UNKNOWN_STOCK' };
+      return { changed: true, notify: state !== previousState, error: null };
     }
   }
 }

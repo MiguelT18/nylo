@@ -101,10 +101,11 @@ CADA 1 hora (ejecución programada del sistema):
 4. **Fallo de extracción:** `status = 'ERROR'`; **no** se actualiza `last_value`, **no** se inserta historial y se conserva `last_checked_at` previo. Se suma 1 a `failed_attempts`:
    - fallos 1 a 3: `retry_at = NOW() + 1 hora`; el estado `ERROR` ya es visible, pero todavía no se envía aviso;
    - fallo 4: `retry_at = NULL`, se avisa al usuario y no se vuelve a intentar hasta que actúe.
-5. **Cambio detectado:** se inserta historial con el valor nuevo; se evalúa la regla; si procede se dispara P3; se actualiza `last_value` y `last_checked_at` (y `status = 'ACTIVE'` si estaba en `ERROR` y la lectura tuvo éxito). Si al recuperarse la cuota ya está llena (`PLAN_LIMIT_REACHED`), se guarda la lectura y el monitor pasa a `PAUSED`.
-6. **Sin cambio:** solo se actualiza `last_checked_at` (y `status = 'ACTIVE'`).
-7. **Aislamiento de fallos:** un monitor con error no detiene el lote.
-8. **Solapamiento de ejecuciones:** usar bloqueo lógico por monitor (o `FOR UPDATE SKIP LOCKED`) para evitar alertas duplicadas si una ejecución tarda más de una hora.
+5. **Lectura dudosa** (`PRICE_DROP` y `STOCK`, DEC-039): si el valor nuevo no se entiende, se registra `INVALID_PRICE` o `UNKNOWN_STOCK`, sin historial, sin aviso y sin tocar `last_value`.
+6. **Cambio detectado:** se inserta historial con el valor nuevo; se evalúa la regla; si procede se dispara P3; se actualiza `last_value` y `last_checked_at` (y `status = 'ACTIVE'` si estaba en `ERROR` y la lectura tuvo éxito). Si al recuperarse la cuota ya está llena (`PLAN_LIMIT_REACHED`), se guarda la lectura y el monitor pasa a `PAUSED`.
+7. **Sin cambio:** solo se actualiza `last_checked_at` (y `status = 'ACTIVE'`).
+8. **Aislamiento de fallos:** un monitor con error no detiene el lote.
+9. **Solapamiento de ejecuciones:** usar bloqueo lógico por monitor (o `FOR UPDATE SKIP LOCKED`) para evitar alertas duplicadas si una ejecución tarda más de una hora.
 
 ### Consulta de vencidos
 

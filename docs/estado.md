@@ -24,15 +24,16 @@
 | Script de verificación documental (`scripts/verify-docs.py`) | Creado y ejecutado |
 | Repositorio Git (`.git`, `main`, `dev`) | Publicado en `origin`; hooks en `.githooks/`, hook Stop en `.claude/settings.json` y CI en `.github/workflows/ci.yml` |
 | `package.json` raíz, workspaces y scaffold Vite/TypeScript | Creado: scripts `dev`, `dev:extension`, `build`, `typecheck`, `test` (Vitest) y `lint` (oxlint); panel en `:5180` y popup en `:5181` |
-| Dominio compartido (`packages/shared`) | Precios, alertas, planes y Shopify con pruebas (T-003); la extensión usa los límites de plan |
+| Dominio compartido (`packages/shared`) | Precios, alertas, planes y Shopify con pruebas (T-003); stock en ocho idiomas y «no lo sé» ante la duda (T-013, en revisión); la extensión usa los límites de plan |
 | Landing (`landing/`, Astro) | Página `es`/`en`, formulario y lista de espera en la base; con arte, animaciones, página de gracias, política de privacidad fechada sola y pie de contacto; publicada en Vercel desde `main` |
 | Extensión | Inicio de sesión con enlace mágico, sesión, idioma y pantalla de cuenta (T-004, en revisión) |
 | Panel y funciones | Placeholder visual del panel con la [marca](13-identidad-y-go-to-market.md#logo); funcionalidades pendientes |
 
 ## Siguiente paso
 
-1. Revisar T-004 (inicio de sesión) y T-011 (landing) en otra sesión.
-2. **Decisión de Miguel** sobre las tiendas Shopify, que bloquea T-005 y T-006 ([riesgo](03-arquitectura.md#lectura-automática-de-tiendas-shopify)). T-012 (botón de Google) espera las credenciales de Miguel.
+1. Revisar T-004 (inicio de sesión), T-011 (landing) y T-013 (lectura de stock) en otra sesión.
+2. Terminar la prueba con 20 tiendas (T-014) y, con su resultado, empezar el selector visual.
+3. **Decisión de Miguel** sobre las tiendas Shopify, que bloquea T-005 y T-006 ([riesgo](03-arquitectura.md#lectura-automática-de-tiendas-shopify)). T-012 (botón de Google) espera las credenciales de Miguel.
 
 ## Pendientes
 

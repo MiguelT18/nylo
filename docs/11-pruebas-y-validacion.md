@@ -59,9 +59,11 @@
 | T-ALERT-07 | `PRICE_DROP` | `1.299,50 €` | `1.199,00 €` | Sí |
 | T-ALERT-08 | `STOCK` | `in stock` | `out of stock` | Sí |
 | T-ALERT-09 | `STOCK` | `available` | `en stock` | No (mismo estado canónico) |
-| T-ALERT-10 | `STOCK` | `in stock` | `unknown text` | Sí (cambio a `UNKNOWN`) |
+| T-ALERT-10 | `STOCK` | `in stock` | `unknown text` | No (`UNKNOWN_STOCK`; conserva el valor anterior, DEC-039) |
 | T-ALERT-11 | `PRICE_DROP` | `gratis` | `19.99` | No (anterior inválido; registrar error) |
 | T-ALERT-12 | `PRICE_DROP` | `1.299 €` | `999 €` | Sí |
+| T-ALERT-13 | `STOCK` | `Quantité en stock : 6` / `Lagervara, 8 st.` | `Rupture` / `Lagervara, 7 st.` | Sí / No |
+| T-ALERT-14 | `PRICE_DROP` y `STOCK` | lectura fiable | lectura dudosa | No; conserva el valor anterior y registra el error |
 
 ## Casos de prueba — cuotas y planes
 
