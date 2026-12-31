@@ -2,7 +2,7 @@ import { getPlanLimits, type Locale } from '@nylo/shared';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useCallback, useEffect, useState } from 'react';
 import type { Translate } from '../../i18n/index.ts';
-import { loadAccount, type Account } from '../../lib/account.ts';
+import { loadAccount, type Account } from '@nylo/session';
 import { ErrorMessage } from './ErrorMessage.tsx';
 
 const SHOWN_TAGS = 3;

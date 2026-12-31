@@ -2,7 +2,7 @@ import type { Locale } from '@nylo/shared';
 import type { Session, SupabaseClient } from '@supabase/supabase-js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { saveLanguage, translator, type Translate } from '../i18n/index.ts';
-import { saveAccountLanguage } from '../lib/account.ts';
+import { saveAccountLanguage } from '@nylo/session';
 import { forgetPendingLink, restoreSession, type PendingLink, type Restored } from '../lib/auth.ts';
 import { SESSION_KEY } from '../lib/supabase.ts';
 import { CheckEmail } from './components/CheckEmail.tsx';

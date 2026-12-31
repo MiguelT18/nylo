@@ -1,5 +1,6 @@
 packages:
   - packages/shared
+  - packages/session
   - extension
   - dashboard
   - landing

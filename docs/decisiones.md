@@ -43,6 +43,7 @@ Registro de decisiones del proyecto en formato `DEC-XXX`. Las decisiones derivad
 | DEC-037 | 2026-12-31 | El popup usa la marca y las etiquetas de precio de la landing: la pantalla de acceso es una etiqueta y cada hueco del plan, otra | Una sola identidad para la landing y el producto | **Decisión derivada** (T-004), a partir de `DEC-028` |
 | DEC-038 | 2026-12-31 | El enlace mágico se entrega antes que el botón de Google, que pasa a T-012 | Las credenciales de Google aún no existen | Orden **aprobado** por Miguel; separarlo en otra tarea es **decisión derivada** |
 | DEC-039 | 2026-12-31 | Si un precio o un stock no se entiende con seguridad, Nylo dice que no lo sabe y no adivina. En `PRICE_DROP` y `STOCK`, una lectura dudosa no avisa, no entra en el historial y no sustituye al último valor bueno | Un aviso falso cuesta más confianza que un «no lo sé», y perder el último valor bueno ocultaría el siguiente cambio real | **Aprobada** por Miguel; conservar el último valor es **decisión derivada** |
+| DEC-040 | 2026-12-31 | El acceso con enlace mágico vive en un paquete propio, `packages/session`, que usan la extensión y el panel | No se duplica la lógica de T-004, y `packages/shared` sigue sin depender de Supabase ni del navegador | **Decisión derivada** (T-007.1) |
 
 ## Cómo añadir una decisión
 

@@ -72,7 +72,7 @@ No crees cuentas ni contrates servicios: las claves y cuentas las crea y las pon
 
 ## Comandos
 
-**Usa siempre pnpm** (`DEC-027`), **nunca `npm`, `npx` ni `yarn`**: `pnpm add` para añadir dependencias, `pnpm exec` para herramientas del proyecto y `pnpm dlx` para las que no están instaladas. No subas `package-lock.json` ni `yarn.lock`. El repositorio tiene los workspaces de `pnpm-workspace.yaml` (`packages/shared`, `extension`, `dashboard` y `landing`), un scaffold Vite + React + TypeScript y la landing en Astro. Los comandos disponibles hoy, desde la raíz, son:
+**Usa siempre pnpm** (`DEC-027`), **nunca `npm`, `npx` ni `yarn`**: `pnpm add` para añadir dependencias, `pnpm exec` para herramientas del proyecto y `pnpm dlx` para las que no están instaladas. No subas `package-lock.json` ni `yarn.lock`. El repositorio tiene los workspaces de `pnpm-workspace.yaml` (`packages/shared`, `packages/session`, `extension`, `dashboard` y `landing`), un scaffold Vite + React + TypeScript y la landing en Astro. Los comandos disponibles hoy, desde la raíz, son:
 
 ```sh
 pnpm install
@@ -112,6 +112,7 @@ extension/          # extensión Chrome/Brave/Opera MV3: popup, content script (
 dashboard/          # panel web en Vercel: login, monitores, historial, facturación
 landing/            # web pública en Astro: lista de espera (T-011)
 packages/shared/    # dominio puro en TypeScript: precios, alertas, cuotas, Shopify y tipos
+packages/session/   # acceso con enlace mágico y cuenta, común a la extensión y el panel
 supabase/
 ├── migrations/     # esquema, enums, triggers, RLS e idempotencia; una migración por cambio
 ├── functions/      # Edge Functions: check-monitors, mor-webhook y _shared (alertas, Shopify)

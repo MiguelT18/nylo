@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "~6.0.2",
+    "@nylo/session": "workspace:*",
     "@nylo/shared": "workspace:*",
     "@supabase/supabase-js": "^2.121.0",
     "react": "^19.3.1",
