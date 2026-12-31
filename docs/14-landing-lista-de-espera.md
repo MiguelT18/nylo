@@ -1,6 +1,6 @@
 # 14 — Landing de lista de espera
 
-> **Estado:** diseño aprobado por Miguel (2026-12-31, `DEC-023`). Sin programar: tarea `T-011` del [tablero](tablero.md). No está en el PDF fuente. Lo marcado como **recomendación** no lo ha decidido Miguel.
+> **Estado:** diseño aprobado por Miguel (2026-12-31, `DEC-023`). Programada salvo el arte del Hero, que espera la elección de Miguel: tarea `T-011` del [tablero](tablero.md). No está en el PDF fuente. Lo marcado como **recomendación** no lo ha decidido Miguel.
 
 ## Objetivo
 

@@ -99,6 +99,7 @@ nylo/
 │   │   ├── i18n/                   # Diccionarios es.json / en.json
 │   │   └── lib/                    # Cliente Supabase, mensajería, almacenamiento
 │   └── tests/                      # Pruebas unitarias y de integración
+├── landing/                        # Lista de espera en Astro
 ├── dashboard/                      # Panel web (Vercel)
 │   ├── README.md
 │   ├── index.html
@@ -157,6 +158,7 @@ Requisitos: Node.js 24.2 o superior y pnpm. Desde la raíz:
 pnpm install
 pnpm dev                # panel: http://localhost:5180
 pnpm dev:extension  # vista previa del popup: http://localhost:5181
+pnpm dev:landing    # landing: http://localhost:5182
 pnpm test
 ppnpm test:db        # migraciones en Supabase local; ver supabase/README.md
 pnpm lint

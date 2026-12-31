@@ -22,10 +22,7 @@
 
 ## En curso
 
-### T-011 — Landing de lista de espera
-
-- **Inicio:** 2026-12-31. **Agente:** sesión Claude Code. Se toma antes que T-004 a petición de Miguel.
-- **Alcance:** según [`14`](14-landing-lista-de-espera.md). El arte del Hero espera la elección de Miguel.
+Ninguna tarea actualmente en curso.
 
 ## En revisión
 
@@ -33,7 +30,13 @@ Ninguna tarea en revisión.
 
 ## Bloqueado
 
-Ninguna tarea bloqueada.
+### T-011 — Landing de lista de espera
+
+- **Inicio:** 2026-12-31. **Agente:** sesión Claude Code.
+- **Motivo del bloqueo:** falta que Miguel elija el arte del Hero entre las tres direcciones: etiquetas de precio colgando, panel de paletas u horizonte de precios.
+- **Hecho:** workspace `landing/` (Astro), textos `es`/`en`, página completa salvo el arte, formulario con sus errores y el paso del teléfono, animaciones de los tres pasos, migración `0004_waitlist.sql` y política de privacidad provisional.
+- **Falta:** arte, parallax y animación del Hero; métricas Lighthouse; texto de privacidad, correo y redes del pie (los aporta Miguel); prueba contra la API local de Supabase. El `CHANGELOG` se anota al terminar.
+- **Commits:** desde `build(landing): crear el workspace Astro…` hasta `feat(landing): montar la página…` (ver `git log`).
 
 ## Hecho
 

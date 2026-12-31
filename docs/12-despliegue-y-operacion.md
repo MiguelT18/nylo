@@ -100,6 +100,10 @@ La clave `service_role` **nunca** se configura en Vercel.
 - Enviar `user_id` (o email) como metadato al crear el checkout para asociar el evento.
 - Probar eventos `subscription.created`, `subscription.updated` y `subscription.canceled` en staging, incluidos duplicados.
 
+## Landing de lista de espera
+
+`pnpm build` la deja en `landing/dist` como sitio estático. Lee del `.env` de la raíz, al compilar, `PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_ANON_KEY` y `PUBLIC_SITE_URL` ([`.env.example`](../.env.example)). Sin las dos primeras, el formulario dice que el registro no está disponible. Antes de publicarla hacen falta la migración `0004` en producción (con autorización) y el texto de privacidad aprobado.
+
 ## Matriz de secretos y visibilidad
 
 | Variable | Dónde vive | Visible en cliente |
