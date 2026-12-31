@@ -27,6 +27,14 @@ Ninguna tarea actualmente en curso.
 
 ## En revisión
 
+Ninguna tarea en revisión.
+
+## Bloqueado
+
+Ninguna tarea bloqueada.
+
+## Hecho
+
 ### T-000 — Documentación técnica, árbol y migración inicial
 
 - **Historial:** implementada por una sesión opencode; devuelta una vez el 2026-12-30 (8 cambios, detalle en el commit `66bea4a`); corregida el mismo día por la sesión Claude Code que la había revisado, a petición de Miguel; devuelta por segunda vez (1 cambio, detalle en el commit `e82f42c`) y corregida por esa misma sesión. **Una tercera devolución la bloquea.**
@@ -45,12 +53,13 @@ Ninguna tarea actualmente en curso.
 - **Comandos para comprobarlo:** `npm test` y `python scripts/verify-docs.py`.
 - **Resultados obtenidos (2026-12-30):** 136 pruebas pasan, 27 de ellas sobre las migraciones en PGlite.
 - **Sin probar:** el punto 4 con dos conexiones a la vez (PGlite solo admite una) y las migraciones en Supabase real; quedan en T-002.
-- **Revisor:** pendiente; debe ser otra sesión.
+- **Revisor:** aprobada el 2026-12-30 por una sesión Claude Code que no implementó ni corrigió la tarea.
+- **Comprobado en la aprobación:** CI de `cbd23a2` en verde; en un clon limpio pasan las 136 pruebas y `verify-docs.py`; las pruebas de migraciones pasaron 10 de 10 veces.
 
 ### T-001 — Infraestructura del repositorio
 
 - **Fecha de paso a revisión:** 2026-12-30
-- **Agente:** sesión Claude Code (implementación; pendiente de revisión por otra sesión). Se empezó antes de revisar T-000 a petición de Miguel.
+- **Agente:** sesión Claude Code (implementación; revisada por otra sesión). Se empezó antes de revisar T-000 a petición de Miguel.
 - **Requisitos:** RNF-01, RNF-04.
 - **Qué se hizo:**
   - Scaffold Vite, React y TypeScript con workspaces, y remoto `origin` con `main` y `dev`.
@@ -73,7 +82,8 @@ Ninguna tarea actualmente en curso.
   ```
 
 - **Resultados obtenidos (2026-12-30):** todo pasa en local (136 pruebas). Cada hook se probó con un caso válido y otro que debe bloquear.
-- **Revisor:** pendiente; debe ser otra sesión.
+- **Revisor:** aprobada el 2026-12-30 por una sesión Claude Code que no implementó ni corrigió la tarea.
+- **Comprobado en la aprobación:** En un clon limpio pasan `npm ci`, lint, tipos, pruebas y build; el hook rechaza un mensaje no válido; panel y popup vistos a 320, 390 y 1280 px en claro y oscuro, y la extensión cargada en Edge headless (no en Chrome, Brave ni Opera).
 
 ### T-003 — Dominio compartido
 
@@ -87,11 +97,3 @@ Ninguna tarea actualmente en curso.
 - **Resultados obtenidos (2026-12-30):** 163 pruebas pasan, incluidas todas las `T-PRICE` y `T-ALERT`.
 - **Sin probar:** respuestas de tiendas Shopify reales. Si no publican `available`, la función devuelve `null` y la regla `STOCK` necesitará otra fuente (T-005).
 - **Revisor:** pendiente (otra sesión).
-
-## Bloqueado
-
-Ninguna tarea bloqueada.
-
-## Hecho
-
-Ninguna tarea revisada todavía.
