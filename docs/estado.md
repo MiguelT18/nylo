@@ -33,7 +33,8 @@
 
 1. Revisar T-004 (inicio de sesión), T-011 (landing) y T-013 (lectura de stock) en otra sesión.
 2. Terminar la prueba con 20 tiendas (T-014) y, con su resultado, empezar el selector visual.
-3. **Decisión de Miguel** sobre las tiendas Shopify, que bloquea T-005 y T-006 ([riesgo](03-arquitectura.md#lectura-automática-de-tiendas-shopify)). T-012 (botón de Google) espera las credenciales de Miguel.
+3. Panel web (T-007), por porciones: sin Shopify, cobros ni credenciales nuevas.
+4. **Respuesta de Shopify**, que bloquea T-005: la autorización se pidió el 2026-12-31 y no hay plazo ([riesgo](03-arquitectura.md#lectura-automática-de-tiendas-shopify)). Mientras tanto, **ninguna petición a tiendas Shopify, tampoco de prueba**. T-012 (botón de Google) espera las credenciales de Miguel.
 
 ## Pendientes
 
@@ -55,6 +56,7 @@ Detalle en [`docs/decisiones.md`](decisiones.md).
 ## Riesgos y supuestos
 
 - Selectores CSS frágiles y bloqueo de `.json` en Shopify: cubiertos por fallback y estado `ERROR`, pendientes de validar con tiendas reales.
+- Acuerdo de Partner de Shopify, sección 2.5.10: por revisar qué supone para Nylo ([riesgo](03-arquitectura.md#lectura-automática-de-tiendas-shopify)).
 - `AGENCY` multi-usuario requiere `workspace_members`; no bloquea el MVP de un usuario, sí su venta como multi-usuario (supuesto).
 - La lista de espera limita las altas por red, no un envío masivo repartido entre muchas direcciones (`DEC-032`).
 - `pnpm audit` puede avisar de dependencias de Astro que procesan SVG al compilar; corregirlas hoy exige bajar Astro de versión (visto con `npm audit`, sin entradas de terceros).

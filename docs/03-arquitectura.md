@@ -284,6 +284,10 @@ scripts/          → Automatización local/CI
 - **Límite técnico:** desde el 2026-05-30, Shopify aplica [límites más estrictos](https://shopify.dev/changelog/posts/bots-and-agents-should-identify-themselves-via-web-bot-auth) a los programas que no firman sus consultas con Web Bot Auth. En nuestra prueba, las tiendas respondieron 429 también de una en una y con espera. Hay un registro para subir el límite.
 - **Límite de uso:** las [condiciones de la API](https://www.shopify.com/legal/api-terms) (2026-10-07) prohíben la recogida sistemática o automatizada de datos y crear índices de productos. Según [personal de Shopify](https://community.shopify.dev/t/can-a-deal-aggregator-register-for-web-bot-auth-under-the-api-terms/39291), se aplican también a la Ajax API, que no pide acceso, y registrarse no autoriza el uso: hay que pedir autorización por escrito.
 
+- **Autorización pedida (2026-12-31):** el soporte de Partners (ticket 73370042) nos derivó a `legal@shopify.com`, y Miguel envió allí la consulta ese día. No han dado ni negado el permiso, y no hay plazo.
+- **Compromiso de Nylo:** en ese correo se dijo que Nylo no leerá tiendas Shopify de forma automática hasta tener respuesta. **No se les hace ninguna petición, tampoco de prueba**, y no se envía el formulario de registro del rastreador.
+- **Por revisar:** al crear la cuenta de Partner, Miguel aceptó su acuerdo. La sección 2.5.10 limita el acceso a tiendas de comerciantes a trabajos autorizados. No se ha analizado qué supone para Nylo; hace falta una revisión legal.
+
 No se simula un navegador ni se rotan direcciones para evitar el límite. Las alternativas están en `IDEA-015` ([ideas](ideas-y-propuestas.md)).
 
 

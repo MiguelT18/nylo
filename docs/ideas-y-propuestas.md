@@ -18,7 +18,7 @@ Registro de ideas y propuestas en formato `IDEA-XXX`. Estados posibles: `Propues
 | IDEA-012 | Soporte de múltiples idiomas adicionales (pt, fr) | Propuesta | Solo `es` y `en` en el MVP (RNF-03) |
 | IDEA-013 | Notificación cuando un monitor lleva varios días en `ERROR` | Propuesta | El caso borde 1/2 ya avisa; añadir recordatorio/reintento programado |
 | IDEA-014 | Exportación CSV con filtros por fecha/monitor | Propuesta | El MVP exporta el historial del monitor; ampliar en panel |
-| IDEA-015 | Cómo leer las tiendas Shopify: (a) pedir autorización escrita a Shopify y registrar el lector con Web Bot Auth; (b) leer desde el navegador del usuario; (c) empezar solo con otras tiendas mediante el selector visual; (d) Global Catalog de Shopify | En análisis | [Riesgo](03-arquitectura.md#lectura-automática-de-tiendas-shopify). (b) no revisa con el navegador cerrado y no está claro que las condiciones lo permitan; (c) exige mirar las condiciones de cada tienda; (d) no permite guardar datos, así que no sirve para el historial |
+| IDEA-015 | Cómo leer las tiendas Shopify: (a) pedir autorización escrita a Shopify y registrar el lector con Web Bot Auth; (b) leer desde el navegador del usuario; (c) empezar solo con otras tiendas mediante el selector visual; (d) Global Catalog de Shopify | En análisis | [Riesgo](03-arquitectura.md#lectura-automática-de-tiendas-shopify). (b) no revisa con el navegador cerrado y no está claro que las condiciones lo permitan; (c) exige mirar las condiciones de cada tienda; (d) no permite guardar datos, así que no sirve para el historial. **(a) está pedida** desde el 2026-12-31, sin respuesta ni plazo |
 
 ## Cómo añadir una idea
 

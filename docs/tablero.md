@@ -14,12 +14,25 @@
 |---|---|---|---|
 | T-012 | Botón «Continuar con Google» en la extensión con `chrome.identity`. **Necesita de Miguel** las credenciales de Google OAuth en Supabase | RF-01 | T-004 |
 | T-006 | Motor de revisión (`check-monitors`) + alertas Telegram/Resend + «Última revisión» y «Revisar ahora». Al recuperar un monitor en `ERROR` con el cupo lleno, guardar la lectura con `status = 'PAUSED'` ([`05`](05-procesos-de-negocio.md#p2--evaluación-periódica-y-disparo-de-alertas-cron)) y probarlo | RF-04, RF-05, RNF-02, RNF-04 | T-002, T-003, T-004 |
-| T-007 | Panel web en Vercel: login, monitores, historial, gráfica simple y exportación CSV; i18n completo | RF-04, RF-05, RNF-03 | T-002, T-003, T-004 |
-| T-008 | Cobros MoR: checkout, webhook idempotente y cambio de `plan_tier` | RF-06 | T-002, T-007 |
-| T-009 | Pruebas con 10 tiendas Shopify + 5 no Shopify, capturas, política de privacidad y envío a Chrome Web Store | RNF-01, RF-02, RF-03 | T-005, T-006, T-007 |
+| T-007.4 | Panel: pausar, reanudar, cambiar la frecuencia y eliminar. «Revisar ahora» depende de T-006 | RF-04, RF-06 | T-007.2 |
+| T-007.5 | Panel: enlace a la facturación y despliegue en Vercel, con autorización de Miguel | RF-06 | T-007.3, T-008 |
+| T-008 | Cobros MoR: checkout, webhook idempotente y cambio de `plan_tier` | RF-06 | T-002, T-007.3 |
+| T-009 | Pruebas con 10 tiendas Shopify + 5 no Shopify, capturas, política de privacidad y envío a Chrome Web Store | RNF-01, RF-02, RF-03 | T-005, T-006, T-007.5 |
 | T-010 | Contenido y lanzamiento: clip de 15 s, demo de 20 s, videos Días 12–14, página de instalación | Meta de validación | T-006, T-009 |
 
 ## En curso
+
+### T-007 — Panel web
+
+- **Fecha de inicio:** 2026-12-31
+- **Agente:** sesión Claude Code.
+- **Requisitos:** RF-01, RF-04, RF-05, RF-06, RNF-02, RNF-03. Solo lo que no depende de Shopify, de cobros ni de credenciales nuevas; Google sigue en T-012.
+- **Porciones:**
+  - **T-007.1:** sesión con enlace mágico, reutilizando lo de T-004.
+  - **T-007.2:** lista de productos con estado, último valor y última revisión, y las cuotas del plan.
+  - **T-007.3:** detalle con historial, gráfica simple y exportación CSV.
+- **En las tres:** estados vacío, de carga, de error y de sesión caducada; «no lo sé» ante un dato dudoso (`DEC-039`); español e inglés.
+- **Espera:** que Miguel elija la dirección visual. Hasta entonces solo avanzan la sesión, los datos y las pruebas.
 
 ### T-014 — Prueba con 20 tiendas que no son Shopify
 
@@ -78,7 +91,7 @@
 - **Requisitos:** RF-02, RF-03. Depende de T-004, que sigue en revisión.
 - **Alcance:** Alta de monitor: detección Shopify (`/products/[handle].json`) + selector visual y extracción inicial. Antes, comparar `/products/[handle].js` y `.json` en varias tiendas reales: cuál incluye `available` por producto y variante, y en qué formato da cada uno el precio (puede cambiar entre los dos). Resolver el respaldo del caso borde 1 (un monitor Shopify no tiene `css_selector`). Definir la RPC para reseleccionar el elemento. La URL canónica descarta `?variant=` y se lee la primera variante: avisar si el usuario estaba viendo otra. Si el texto elegido da `INVALID_PRICE`, mostrar el motivo y dejar reseleccionar solo el precio (`DEC-021`); avisar también si captura texto además del precio
 - **Motivo del bloqueo (2026-12-31):** Shopify limita y restringe la lectura automática de sus tiendas ([riesgo](03-arquitectura.md#lectura-automática-de-tiendas-shopify)). Afecta también a T-006.
-- **Qué falta:** que Miguel decida cómo leer las tiendas Shopify (`IDEA-015`). El selector visual (RF-03) no depende de esa decisión.
+- **Qué falta:** la respuesta de Shopify a la autorización pedida el 2026-12-31 (`IDEA-015`); hasta tenerla, ninguna petición a sus tiendas. El selector visual (RF-03) no depende de esa decisión.
 - **Comparación de `.js` y `.json`:** sin hacer en tiendas reales; todas respondieron 429, también de una en una y con la identidad de Nylo. La documentación oficial de `.js` muestra `available` en producto y variantes, y un precio entero (`12900`), al parecer en céntimos. Falta comprobar `.json`.
 
 ## Hecho
