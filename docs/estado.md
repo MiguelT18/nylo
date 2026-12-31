@@ -4,7 +4,7 @@
 
 ## Fase actual
 
-**Fundaciones documentales completadas; T-000 a T-003 aprobadas.** El repositorio contiene la documentación técnica derivada del PDF fuente, el árbol de directorios del MVP, la migración inicial de Supabase, los diccionarios i18n base y la ficha de verificación documental. `main` y `dev` están publicadas en `origin` (`git@github.com:MiguelT18/nylo.git`), con hooks y CI. Existe `package.json` raíz con workspaces y un scaffold Vite + React + TypeScript del panel y del popup de la extensión; hay lint, pruebas y versión `0.1.0` (sin publicar ni etiquetar). La landing de lista de espera está programada en `landing/` y en revisión (T-011); no está publicada. Aún no hay funcionalidades de producto.
+**Fundaciones documentales completadas; T-000 a T-003 aprobadas.** El repositorio contiene la documentación técnica derivada del PDF fuente, el árbol de directorios del MVP, la migración inicial de Supabase, los diccionarios i18n base y la ficha de verificación documental. `main` y `dev` están publicadas en `origin` (`git@github.com:MiguelT18/nylo.git`), con hooks y CI. Existe `package.json` raíz con workspaces y un scaffold Vite + React + TypeScript del panel y del popup de la extensión; hay lint, pruebas y versión `0.1.0`. La landing de lista de espera está programada en `landing/` y en revisión (T-011); no está publicada. Aún no hay funcionalidades de producto.
 
 ## Fuente de verdad
 
@@ -35,7 +35,6 @@
 
 ## Pendientes
 
-- Publicar `v0.1.0` cuando Miguel autorice pasar a `main`.
 - Implementar extensión, motor de revisión, alertas, panel y webhook MoR (T-004–T-008).
 - Landing: dominio y publicación en Vercel, con la fecha de la política de privacidad (T-011).
 - Validación con 10 tiendas Shopify y 5 no Shopify; envío a Chrome Web Store (T-009).
