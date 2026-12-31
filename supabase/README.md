@@ -12,7 +12,8 @@ supabase/
 │   ├── 0001_init.sql             # enums, tablas, índices, triggers, RLS
 │   ├── 0002_harden_quotas_and_permissions.sql  # cuotas, permisos, reintentos, RPC
 │   ├── 0003_tune_policies_and_functions.sql    # RLS más rápida y search_path fijo
-│   └── 0004_waitlist.sql         # lista de espera de la landing
+│   ├── 0004_waitlist.sql         # lista de espera de la landing
+│   └── 0005_limit_waitlist_signups.sql         # límite de altas por red
 ├── functions/
 │   ├── README.md
 │   ├── check-monitors/           # cron horario: P2 + P3

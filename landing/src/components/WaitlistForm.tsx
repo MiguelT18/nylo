@@ -1,7 +1,7 @@
 import { useAnimate } from 'motion/react-mini';
 import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties, type SyntheticEvent } from 'react';
 import type { CountryCode } from '../lib/phone.ts';
-import { addWaitlistPhone, joinWaitlist, normalizeEmail } from '../lib/waitlist.ts';
+import { addWaitlistPhone, joinWaitlist, normalizeEmail, TooManyError } from '../lib/waitlist.ts';
 import ErrorMessage from './ErrorMessage.tsx';
 import styles from './WaitlistForm.module.css';
 
@@ -15,6 +15,7 @@ export interface FormTexts {
   emailRequired: string;
   emailInvalid: string;
   failed: string;
+  tooMany: string;
   unavailable: string;
   successTitle: string;
   successBody: string;
@@ -39,7 +40,7 @@ const url = import.meta.env.PUBLIC_SUPABASE_URL;
 const key = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
 const backend = url && key ? { url, key } : null;
 
-type Problem = 'emailRequired' | 'emailInvalid' | 'failed' | 'unavailable' | '';
+type Problem = 'emailRequired' | 'emailInvalid' | 'failed' | 'tooMany' | 'unavailable' | '';
 
 function checkEmail(value: string): Problem {
   if (normalizeEmail(value)) return '';
@@ -134,8 +135,8 @@ export default function WaitlistForm({ lang, texts, privacyHref }: Props) {
       if (number) await addWaitlistPhone(backend, token, number);
       await seen;
       setDone(number ? 'both' : 'email');
-    } catch {
-      setFormError('failed');
+    } catch (error) {
+      setFormError(error instanceof TooManyError ? 'tooMany' : 'failed');
     } finally {
       setSending(false);
     }

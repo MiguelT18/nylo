@@ -19,7 +19,7 @@
 |---|---|
 | Documentación (`docs/01`–`14`, ADRs, trazabilidad, proceso) | Completa para el MVP |
 | Árbol de directorios (`extension/`, `dashboard/`, `packages/shared/`, `supabase/`, `scripts/`, `.github/`) | Creado con READMEs de módulo y `.gitkeep` |
-| Esquema SQL y RLS (`supabase/migrations/0001` a `0004`) | Probado con PGlite (`ppnpm test`) y en Supabase local (`ppnpm test:db`) |
+| Esquema SQL y RLS (`supabase/migrations/0001` a `0005`) | Probado con PGlite (`ppnpm test`) y en Supabase local (`ppnpm test:db`) |
 | Diccionarios i18n `es`/`en` en extensión y panel | Creados (65 claves, paridad verificada) |
 | Script de verificación documental (`scripts/verify-docs.py`) | Creado y ejecutado |
 | Repositorio Git (`.git`, `main`, `dev`) | Publicado en `origin`; hooks en `.githooks/`, hook Stop en `.claude/settings.json` y CI en `.github/workflows/ci.yml` |
@@ -37,7 +37,7 @@
 
 - Publicar `v0.1.0` cuando Miguel autorice pasar a `main`.
 - Implementar extensión, motor de revisión, alertas, panel y webhook MoR (T-004–T-008).
-- Landing: texto de privacidad, dominio y proyecto de Supabase de producción para publicarla (T-011).
+- Landing: dominio y publicación en Vercel, con la fecha de la política de privacidad (T-011).
 - Validación con 10 tiendas Shopify y 5 no Shopify; envío a Chrome Web Store (T-009).
 - Definir el alcance de «múltiples alertas» y «3 usuarios» para `AGENCY` (ver [`decisiones.md`](decisiones.md)).
 
@@ -54,7 +54,7 @@ Detalle en [`docs/decisiones.md`](decisiones.md).
 
 - Selectores CSS frágiles y bloqueo de `.json` en Shopify: cubiertos por fallback y estado `ERROR`, pendientes de validar con tiendas reales.
 - `AGENCY` multi-usuario requiere `workspace_members`; no bloquea el MVP de un usuario, sí su venta como multi-usuario (supuesto).
-- La lista de espera no limita las altas por visitante: puede recibir registros basura.
+- La lista de espera limita las altas por red, no un envío masivo repartido entre muchas direcciones (`DEC-032`).
 - `pnpm audit` puede avisar de dependencias de Astro que procesan SVG al compilar; corregirlas hoy exige bajar Astro de versión (visto con `npm audit`, sin entradas de terceros).
 - El MoR aún no está elegido; la interfaz de webhook es agnóstica (`MOR_PROVIDER`).
 - Costo casi cero asumido en capas gratuitas de Supabase/Vercel/Resend durante la validación (supuesto de RNF-04).

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { joinWaitlist, normalizeEmail } from '../src/lib/waitlist.ts';
+import { joinWaitlist, normalizeEmail, TooManyError } from '../src/lib/waitlist.ts';
 
 describe('correo', () => {
   it('quita espacios y pasa a minúsculas', () => {
@@ -27,6 +27,11 @@ describe('envío', () => {
         body: '{"p_email":"ana@tienda.com","p_language":"es","p_token":"token"}',
       }),
     );
+  });
+
+  it('distingue el exceso de envíos', async () => {
+    vi.stubGlobal('fetch', vi.fn<typeof globalThis.fetch>().mockResolvedValue(new Response(null, { status: 429 })));
+    await expect(joinWaitlist(backend, 'ana@tienda.com', 'es', 'token')).rejects.toThrow(TooManyError);
   });
 
   it('falla si el servidor no acepta', async () => {

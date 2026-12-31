@@ -207,12 +207,12 @@ RLS activa y sin políticas: `anon` y `authenticated` no leen ni escriben la tab
 - `join_waitlist(email, language, token)`: un correo repetido responde igual que uno nuevo. Mientras no tenga teléfono, se queda con el último token.
 - `add_waitlist_phone(token, phone, consent)`: exige permiso, no sobrescribe un teléfono guardado y no avisa si el token no existe.
 
-No hay límite de altas por visitante: cualquiera puede llamar a las funciones con la clave pública.
+`join_waitlist` admite 30 altas por hora desde una misma red (la dirección IPv4 o el bloque /64 en IPv6) y después responde 429 (`DEC-032`, `0005_limit_waitlist_signups.sql`). La tabla `waitlist_attempts` guarda la red y la hora, sin relación con el correo, y una tarea de `pg_cron` borra cada hora las de más de una hora. La dirección sale de `cf-connecting-ip`; sin esa cabecera, como en local, no se limita.
 
 ## Retención y privacidad
 
 - Los datos mínimos personales son: email, idioma, `telegram_chat_id` y monitores.
 - El email se usa para autenticación, alertas y facturación (esta última la gestiona el MoR).
 - No se almacenan contraseñas, datos de pago ni contenido completo de las páginas.
-- La lista de espera guarda correo, idioma y, si la persona lo añade, teléfono y fecha del permiso. El plazo de conservación está sin definir.
+- La lista de espera guarda correo, idioma y, si la persona lo añade, teléfono y fecha del permiso. Los plazos están en la política de privacidad ([`es`](../landing/src/privacy/es.md), [`en`](../landing/src/privacy/en.md)); el borrado se hace a mano.
 - Al eliminar la cuenta se eliminan `users`, `monitors` e `history` en cascada.

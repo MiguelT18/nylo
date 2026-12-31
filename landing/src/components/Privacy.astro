@@ -1,6 +1,9 @@
 ---
 import { routes, translator, type Lang } from '../i18n';
 import Base from '../layouts/Base.astro';
+import { fillPolicy } from '../lib/privacy.ts';
+import * as en from '../privacy/en.md';
+import * as es from '../privacy/es.md';
 
 interface Props {
   lang: Lang;
@@ -8,27 +11,29 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = translator(lang);
+const pending = `[${t('privacy.pending')}]`;
+const { PUBLIC_LEGAL_NAME, PUBLIC_LEGAL_ADDRESS, PUBLIC_PRIVACY_DATE } = import.meta.env;
+
+const policy = fillPolicy(await { es, en }[lang].compiledContent(), {
+  OWNER_NAME: PUBLIC_LEGAL_NAME || pending,
+  OWNER_ADDRESS: PUBLIC_LEGAL_ADDRESS || pending,
+});
+const updated = PUBLIC_PRIVACY_DATE
+  ? new Intl.DateTimeFormat(lang, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(PUBLIC_PRIVACY_DATE))
+  : pending;
 ---
 
 <Base lang={lang} page="privacy" title={t('meta.privacyTitle')} description={t('meta.privacyDescription')}>
   <article class="wrap">
     <h1>{t('privacy.title')}</h1>
-    <p class="draft">{t('privacy.draft')}</p>
-    <h2>{t('privacy.dataTitle')}</h2>
-    <ul>
-      <li>{t('privacy.dataEmail')}</li>
-      <li>{t('privacy.dataPhone')}</li>
-    </ul>
-    <h2>{t('privacy.useTitle')}</h2>
-    <p>{t('privacy.use')}</p>
+    <p class="updated">{t('privacy.updated')} {updated}</p>
+    <div class="policy" set:html={policy} />
     <p><a href={routes[lang].home}>{t('privacy.back')}</a></p>
   </article>
 </Base>
 
 <style>
   article {
-    display: grid;
-    gap: var(--space-m);
     max-width: 46rem;
     padding-block: calc(var(--header-space) + var(--space-l)) var(--space-xl);
   }
@@ -37,14 +42,66 @@ const t = translator(lang);
     font-size: var(--step-3);
   }
 
-  ul {
-    margin: 0;
+  .updated {
+    margin-block: var(--space-s) var(--space-m);
+    color: var(--muted);
+  }
+
+  .policy :global(:is(p, ul, table)) {
+    margin-block: 0 var(--space-s);
+  }
+
+  .policy :global(h2) {
+    margin-block: var(--space-l) var(--space-s);
+  }
+
+  .policy :global(h3) {
+    margin-block: var(--space-m) 0.5rem;
+  }
+
+  .policy :global(ul) {
     padding-inline-start: 1.25rem;
   }
 
-  .draft {
-    padding: var(--space-s) var(--space-m);
-    border-inline-start: 4px solid var(--coral);
-    background: var(--surface);
+  .policy :global(li + li) {
+    margin-block-start: 0.4rem;
+  }
+
+  .policy :global(table) {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--step-small);
+  }
+
+  .policy :global(:is(th, td)) {
+    padding: 0.7rem 0.75rem 0.7rem 0;
+    border-block-end: 1px solid var(--line);
+    text-align: start;
+    vertical-align: top;
+  }
+
+  /* En el móvil, cada finalidad se lee en bloque y no en tres columnas. */
+  @media (max-width: 36rem) {
+    .policy :global(thead) {
+      display: none;
+    }
+
+    .policy :global(:is(table, tbody, tr, td)) {
+      display: block;
+    }
+
+    .policy :global(tr) {
+      padding-block: 0.75rem;
+      border-block-end: 1px solid var(--line);
+    }
+
+    .policy :global(td) {
+      padding: 0.15rem 0;
+      border: 0;
+    }
+
+    .policy :global(td:first-child) {
+      font-weight: 700;
+    }
   }
 </style>

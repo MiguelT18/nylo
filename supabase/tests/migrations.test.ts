@@ -100,7 +100,8 @@ beforeEach(async () => {
     reset role;
     alter table history drop constraint if exists test_fail;
     alter table users drop constraint if exists test_fail;
-    delete from auth.users; delete from webhook_events; delete from waitlist;
+    delete from auth.users; delete from webhook_events; delete from waitlist; delete from waitlist_attempts;
+    select set_config('request.headers', '', false);
     insert into auth.users (id, email) values ('${A}', 'a@example.com'), ('${B}', 'b@example.com');
   `);
 });
@@ -372,6 +373,25 @@ describe('lista de espera', () => {
     await join('ana@example.com', T2);
     await addPhone(T2, '+34699999999');
     expect(await list()).toEqual([{ email: 'ana@example.com', phone: '+34612345678', consent: true }]);
+  });
+
+  it('limita las altas por hora desde una misma red', async () => {
+    const from = (ip: string) => rows(`select set_config('request.headers', $1, false)`, [`{"cf-connecting-ip":"${ip}"}`]);
+    await as('anon');
+    await from('2001:db8:1:1::1');
+    for (let i = 0; i < 30; i++) await join(`p${i}@example.com`);
+    // Otra dirección del mismo /64 cuenta igual.
+    await from('2001:db8:1:1::2');
+    await expect(join('otra@example.com')).rejects.toThrow('RATE_LIMITED');
+    await from('203.0.113.7');
+    await join('otra@example.com');
+    await as('service_role');
+    await db.exec(`update waitlist_attempts set created_at = now() - interval '61 minutes'`);
+    await as('anon');
+    await from('2001:db8:1:1::1');
+    await join('luego@example.com');
+    await expect(rows('select * from waitlist_attempts')).rejects.toThrow(/permission denied/);
+    expect(await list()).toHaveLength(32);
   });
 
   it('no guarda el teléfono sin permiso, con otro token o mal formado', async () => {

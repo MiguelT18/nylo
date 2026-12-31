@@ -102,7 +102,11 @@ La clave `service_role` **nunca** se configura en Vercel.
 
 ## Landing de lista de espera
 
-`pnpm build` la deja en `landing/dist` como sitio estático. Lee del `.env` de la raíz, al compilar, `PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_ANON_KEY` y `PUBLIC_SITE_URL` ([`.env.example`](../.env.example)). Sin las dos primeras, el formulario dice que el registro no está disponible. Antes de publicarla hacen falta la migración `0004` en producción (con autorización) y el texto de privacidad aprobado.
+`pnpm build` la deja en `landing/dist` como sitio estático. Lee del `.env` de la raíz, al compilar, `PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_ANON_KEY` y `PUBLIC_SITE_URL` ([`.env.example`](../.env.example)). Sin las dos primeras, el formulario dice que el registro no está disponible. Las migraciones `0004` y `0005` ya están en producción.
+
+La política de privacidad está en [`landing/src/privacy/`](../landing/src/privacy/es.md), igual en los dos idiomas. El nombre y el domicilio del responsable no van al repositorio, que es público: se ponen al compilar desde `PUBLIC_LEGAL_NAME` y `PUBLIC_LEGAL_ADDRESS`, y la fecha desde `PUBLIC_PRIVACY_DATE` (`AAAA-MM-DD`). Si faltan, la página muestra «dato pendiente».
+
+En Vercel, el proyecto usa `landing` como carpeta raíz y necesita esas variables y las dos de Supabase; si falta alguna, la compilación de producción falla. [`landing/vercel.json`](../landing/vercel.json) solo despliega desde `main`. `PUBLIC_SITE_URL` se añade al tener dominio.
 
 ## Matriz de secretos y visibilidad
 

@@ -19,6 +19,7 @@
   "form.emailRequired": "Escribe tu correo.",
   "form.emailInvalid": "Revisa el correo, por ejemplo nombre@tienda.com.",
   "form.failed": "No pudimos guardarlo. Inténtalo otra vez.",
+  "form.tooMany": "Hay demasiados registros desde tu conexión. Prueba dentro de una hora.",
   "form.unavailable": "El registro todavía no está disponible.",
   "form.successTitle": "Ya estás en la lista",
   "form.successBody": "Te escribiremos cuando Nylo salga.",
@@ -59,12 +60,8 @@
   "footer.pending": "Próximamente",
   "footer.privacy": "Privacidad",
   "footer.top": "Volver arriba",
-  "privacy.title": "Privacidad",
-  "privacy.draft": "Texto provisional. La política completa está en preparación.",
-  "privacy.dataTitle": "Qué guardamos",
-  "privacy.dataEmail": "Tu correo y el idioma de la página.",
-  "privacy.dataPhone": "Tu teléfono y la fecha en que diste permiso, solo si lo añades.",
-  "privacy.useTitle": "Para qué",
-  "privacy.use": "Para avisarte del lanzamiento de Nylo.",
+  "privacy.title": "Política de privacidad",
+  "privacy.updated": "Última actualización:",
+  "privacy.pending": "dato pendiente",
   "privacy.back": "Volver al inicio"
 }

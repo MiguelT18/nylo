@@ -79,7 +79,7 @@ La página dice poco, así que lo que la hace memorable son los estilos, el arte
 | Tema | Por qué importa | Propuesta |
 |---|---|---|
 | Cómo se envía el aviso por WhatsApp | El stack solo prevé Telegram y Resend (`DEC-001`) | Decidirlo antes del lanzamiento; no bloquea la página |
-| Texto de privacidad, fecha de salida, dominio y perfiles de Facebook y YouTube | La página los enlaza o los menciona; no se inventan | Los aporta o aprueba Miguel |
+| Fecha de salida, dominio y perfiles de Facebook y YouTube | La página los enlaza o los menciona; no se inventan | Los aporta o aprueba Miguel |
 
 ## Se da por buena cuando
 

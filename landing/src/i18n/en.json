@@ -19,6 +19,7 @@
   "form.emailRequired": "Type your email.",
   "form.emailInvalid": "Check your email, for example name@store.com.",
   "form.failed": "We couldn’t save it. Please try again.",
+  "form.tooMany": "Too many sign-ups from your connection. Try again in an hour.",
   "form.unavailable": "Sign-up is not available yet.",
   "form.successTitle": "You’re on the list",
   "form.successBody": "We’ll write to you when Nylo launches.",
@@ -59,12 +60,8 @@
   "footer.pending": "Coming soon",
   "footer.privacy": "Privacy",
   "footer.top": "Back to top",
-  "privacy.title": "Privacy",
-  "privacy.draft": "Draft text. The full policy is being prepared.",
-  "privacy.dataTitle": "What we store",
-  "privacy.dataEmail": "Your email and the page language.",
-  "privacy.dataPhone": "Your phone and the date you gave permission, only if you add it.",
-  "privacy.useTitle": "What for",
-  "privacy.use": "To tell you when Nylo launches.",
+  "privacy.title": "Privacy policy",
+  "privacy.updated": "Last updated:",
+  "privacy.pending": "to be added",
   "privacy.back": "Back to home"
 }

@@ -10,6 +10,9 @@ export interface Backend {
   key: string;
 }
 
+/** El servidor ya recibió demasiadas altas desde esta conexión. */
+export class TooManyError extends Error {}
+
 async function rpc({ url, key }: Backend, name: string, body: Record<string, unknown>): Promise<void> {
   const response = await fetch(`${url}/rest/v1/rpc/${name}`, {
     method: 'POST',
@@ -17,6 +20,7 @@ async function rpc({ url, key }: Backend, name: string, body: Record<string, unk
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(10_000),
   });
+  if (response.status === 429) throw new TooManyError(name);
   if (!response.ok) throw new Error(`${name}: ${response.status}`);
 }
 
