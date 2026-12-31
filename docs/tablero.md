@@ -30,6 +30,10 @@ Ninguna tarea en revisión.
 
 ## Bloqueado
 
+Ninguna tarea bloqueada.
+
+## Hecho
+
 ### T-002 — Supabase local
 
 - **Fecha de paso a revisión:** 2026-12-30
@@ -44,11 +48,9 @@ Ninguna tarea en revisión.
 - **Resultados obtenidos (2026-12-30):** Postgres 17.12 de Supabase aplica `0001` y `0002`, también tras `db reset`; 29 pruebas pasan 7 de 7 veces. Sin el bloqueo de fila, la prueba de altas simultáneas falla, como debe.
 - **Ampliada a petición de Miguel:** `0003_tune_policies_and_functions.sql` corrige los nueve avisos de `supabase db advisors` (seis políticas RLS recalculaban `auth.uid()` en cada fila y tres funciones no fijaban `search_path`). El acceso permitido no cambia. Aplicada sobre la base existente y desde cero: sin avisos, y 31 pruebas pasan 4 de 4 veces. Las dos pruebas nuevas fallan sin la migración.
 - **Sin probar:** el registro real con Google o Magic Link y el acceso por la API, que necesitan los servicios de Auth y API (T-004).
-- **Motivo del bloqueo (2026-12-30):** la revisión no puede ejecutar `npm run test:db`. Miguel no quiere Docker Desktop (`DEC-022`) y no hay otro motor de Docker en el equipo.
-- **Qué falta:** instalar Docker Engine en Ubuntu (WSL), con permiso de Miguel; comprobar cómo se conecta a él la CLI de Supabase y anotar los comandos en `AGENTS.md`. Después vuelve a «En revisión».
-- **Revisado hasta ahora:** en un clon de `6339bf1` pasan lint, tipos, 169 pruebas (2 solo de Supabase real se omiten), build y `verify-docs.py`; la CI está en verde. No se ha verificado nada en Supabase real.
-
-## Hecho
+- **Bloqueo resuelto (2026-12-30):** se instaló Docker Engine en Ubuntu (WSL) con permiso de Miguel.
+- **Revisor:** aprobada el 2026-12-30 por una sesión Claude Code que no implementó la tarea (la misma que instaló el motor).
+- **Comprobado en la aprobación:** Postgres 17.12 aplica `0001` a `0003`; 31 pruebas pasan 7 de 7 veces y tras `db reset`; sin el bloqueo de fila falla la prueba de altas simultáneas; `supabase db advisors` no da avisos.
 
 ### T-003 — Dominio compartido
 
