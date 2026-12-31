@@ -19,11 +19,13 @@
 | T-008 | Cobros MoR: checkout, webhook idempotente y cambio de `plan_tier` | RF-06 | T-002, T-007 |
 | T-009 | Pruebas con 10 tiendas Shopify + 5 no Shopify, capturas, política de privacidad y envío a Chrome Web Store | RNF-01, RF-02, RF-03 | T-005, T-006, T-007 |
 | T-010 | Contenido y lanzamiento: clip de 15 s, demo de 20 s, videos Días 12–14, página de instalación | Meta de validación | T-006, T-009 |
-| T-011 | Landing de lista de espera en `landing/` con Astro, según [`14`](14-landing-lista-de-espera.md): workspace, migración de la lista y página. Antes de programar el Hero, Miguel elige el arte entre dos o tres direcciones | `DEC-023` a `DEC-026` | Ninguna |
 
 ## En curso
 
-Ninguna tarea actualmente en curso.
+### T-011 — Landing de lista de espera
+
+- **Inicio:** 2026-12-31. **Agente:** sesión Claude Code. Se toma antes que T-004 a petición de Miguel.
+- **Alcance:** según [`14`](14-landing-lista-de-espera.md). El arte del Hero espera la elección de Miguel.
 
 ## En revisión
 
