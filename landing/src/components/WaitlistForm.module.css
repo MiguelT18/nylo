@@ -89,7 +89,7 @@
 
 .secondary {
   border: 2px solid var(--line);
-  background: transparent;
+  background: var(--surface);
   color: var(--text);
 }
 

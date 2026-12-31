@@ -1,5 +1,6 @@
 ---
 import { routes, translator, type Lang } from '../i18n';
+import HeroArt from './HeroArt.astro';
 import WaitlistForm, { type FormTexts } from './WaitlistForm.tsx';
 
 interface Props {
@@ -36,21 +37,25 @@ const texts: FormTexts = {
 ---
 
 <section class="hero" aria-labelledby="hero-title">
-  <!-- El arte del Hero está pendiente de que Miguel elija una dirección (docs/14). -->
+  <HeroArt lang={lang} />
   <div class="wrap">
     <p class="badge">{t('hero.badge')}</p>
     <h1 id="hero-title">{t('hero.title')}</h1>
     <p class="lead">{t('hero.subtitle')}</p>
-    <WaitlistForm client:load lang={lang} texts={texts} privacyHref={routes[lang].privacy} />
+    <WaitlistForm transition:persist="waitlist" client:load lang={lang} texts={texts} privacyHref={routes[lang].privacy} />
   </div>
 </section>
 
 <style>
   .hero {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
     display: grid;
     align-items: center;
-    min-height: min(44rem, calc(100svh - 4rem));
-    padding-block: var(--space-l) var(--space-xl);
+    min-height: min(56rem, 100svh);
+    /* Empieza en el borde de la pantalla y pasa por detrás de la cabecera. */
+    padding-block: var(--header-space) var(--space-l);
     background: radial-gradient(70% 55% at 50% 0%, var(--glow), transparent 70%);
     text-align: center;
   }

@@ -58,7 +58,8 @@ const price = (value: number) =>
   import { animate, inView } from 'motion';
 
   // Las escenas ya se ven completas sin JS: el movimiento solo cuenta el paso.
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  document.addEventListener('astro:page-load', () => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const timing = { duration: 0.9, ease: [0.2, 0.8, 0.2, 1] } as const;
     const play: Record<string, (scene: Element) => void> = {
       select: (scene) => {
@@ -84,7 +85,7 @@ const price = (value: number) =>
     };
 
     inView('.scene', (scene) => play[(scene as HTMLElement).dataset['scene'] ?? '']?.(scene), { amount: 0.7 });
-  }
+  });
 </script>
 
 <style>

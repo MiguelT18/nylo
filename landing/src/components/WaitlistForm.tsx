@@ -41,6 +41,13 @@ const url = import.meta.env.PUBLIC_SUPABASE_URL;
 const key = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
 const backend = url && key ? { url, key } : null;
 
+type Problem = 'emailRequired' | 'emailInvalid' | 'failed' | 'unavailable' | '';
+
+function checkEmail(value: string): Problem {
+  if (normalizeEmail(value)) return '';
+  return value.trim() ? 'emailInvalid' : 'emailRequired';
+}
+
 function ErrorMessage({ id, text }: { id: string; text: string }) {
   return (
     <p className={styles['error']} id={id}>
@@ -56,16 +63,16 @@ export default function WaitlistForm({ lang, texts, privacyHref }: Props) {
   const [step, setStep] = useState<'email' | 'phone' | 'saved' | 'skipped'>('email');
   const [sending, setSending] = useState(false);
   const [email, setEmail] = useState('');
-  const [emailError, setEmailError] = useState('');
+  const [emailError, setEmailError] = useState<Problem>('');
   const [country, setCountry] = useState<CountryCode>(() =>
     // La lista solo se muestra en el navegador, así que no hay desajuste al hidratar.
     guessCountry(globalThis.navigator?.languages ?? [], lang === 'es' ? 'ES' : 'US'),
   );
   const [phone, setPhone] = useState('');
   const [consent, setConsent] = useState(false);
-  const [phoneError, setPhoneError] = useState('');
-  const [consentError, setConsentError] = useState('');
-  const [formError, setFormError] = useState('');
+  const [phoneError, setPhoneError] = useState(false);
+  const [consentError, setConsentError] = useState(false);
+  const [formError, setFormError] = useState<Problem>('');
   const token = useRef('');
   const emailInput = useRef<HTMLInputElement>(null);
   const phoneInput = useRef<HTMLInputElement>(null);
@@ -82,11 +89,6 @@ export default function WaitlistForm({ lang, texts, privacyHref }: Props) {
     }
   }, [step, animate, scope]);
 
-  const checkEmail = (value: string) => {
-    if (normalizeEmail(value)) return '';
-    return value.trim() ? texts.emailInvalid : texts.emailRequired;
-  };
-
   const send = async (request: () => Promise<void>, next: typeof step) => {
     setSending(true);
     setFormError('');
@@ -94,7 +96,7 @@ export default function WaitlistForm({ lang, texts, privacyHref }: Props) {
       await request();
       setStep(next);
     } catch {
-      setFormError(texts.failed);
+      setFormError('failed');
     } finally {
       setSending(false);
     }
@@ -107,7 +109,7 @@ export default function WaitlistForm({ lang, texts, privacyHref }: Props) {
     setEmailError(error);
     const address = normalizeEmail(email);
     if (!address) return emailInput.current?.focus();
-    if (!backend) return setFormError(texts.unavailable);
+    if (!backend) return setFormError('unavailable');
     token.current = crypto.randomUUID();
     return void send(() => joinWaitlist(backend, address, lang, token.current), 'phone');
   };
@@ -116,14 +118,14 @@ export default function WaitlistForm({ lang, texts, privacyHref }: Props) {
     event.preventDefault();
     if (sending || !backend) return;
     const number = toE164(dialOf(country), phone);
-    setPhoneError(number ? '' : texts.phoneInvalid);
-    setConsentError(consent ? '' : texts.consentRequired);
+    setPhoneError(!number);
+    setConsentError(!consent);
     if (!number) return phoneInput.current?.focus();
     if (!consent) return consentInput.current?.focus();
     return void send(() => addWaitlistPhone(backend, token.current, number), 'saved');
   };
 
-  const status = formError && <ErrorMessage id="form-error" text={formError} />;
+  const status = formError && <ErrorMessage id="form-error" text={texts[formError]} />;
 
   if (step === 'email') {
     return (
@@ -158,7 +160,7 @@ export default function WaitlistForm({ lang, texts, privacyHref }: Props) {
           </button>
         </div>
         <div aria-live="polite">
-          {emailError && <ErrorMessage id="email-error" text={emailError} />}
+          {emailError && <ErrorMessage id="email-error" text={texts[emailError]} />}
           {status}
         </div>
         <p className={styles['note']}>
@@ -198,11 +200,11 @@ export default function WaitlistForm({ lang, texts, privacyHref }: Props) {
                   autoComplete="tel-national"
                   enterKeyHint="send"
                   value={phone}
-                  aria-invalid={phoneError !== ''}
+                  aria-invalid={phoneError}
                   aria-describedby={phoneError ? 'phone-error' : undefined}
                   onChange={(event) => {
                     setPhone(event.target.value);
-                    setPhoneError('');
+                    setPhoneError(false);
                   }}
                 />
               </div>
@@ -213,19 +215,19 @@ export default function WaitlistForm({ lang, texts, privacyHref }: Props) {
                 type="checkbox"
                 name="consent"
                 checked={consent}
-                aria-invalid={consentError !== ''}
+                aria-invalid={consentError}
                 aria-describedby={consentError ? 'consent-error' : undefined}
                 onChange={(event) => {
                   setConsent(event.target.checked);
-                  setConsentError('');
+                  setConsentError(false);
                 }}
               />
               <span>{texts.consent}</span>
             </label>
           </fieldset>
           <div aria-live="polite">
-            {phoneError && <ErrorMessage id="phone-error" text={phoneError} />}
-            {consentError && <ErrorMessage id="consent-error" text={consentError} />}
+            {phoneError && <ErrorMessage id="phone-error" text={texts.phoneInvalid} />}
+            {consentError && <ErrorMessage id="consent-error" text={texts.consentRequired} />}
             {status}
           </div>
           <div className={styles['actions']}>

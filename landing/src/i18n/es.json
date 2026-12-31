@@ -8,6 +8,8 @@
   "hero.badge": "En desarrollo",
   "hero.title": "Cambian el precio. Tú\u00a0te\u00a0enteras.",
   "hero.subtitle": "Nylo vigilará precios y stock de tu competencia y te avisará cuando algo cambie.",
+  "art.soldOut": "Agotado",
+  "art.example": "Ejemplo",
   "form.email": "Tu correo",
   "form.emailPlaceholder": "nombre@tienda.com",
   "form.submit": "Avísame cuando salga",

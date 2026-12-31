@@ -1,0 +1,286 @@
+---
+import { translator, type Lang } from '../i18n';
+import PriceTag from './PriceTag.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = translator(lang);
+const money = new Intl.NumberFormat(lang, { style: 'currency', currency: lang === 'es' ? 'EUR' : 'USD' });
+const price = (value: number) => money.format(value);
+
+// Tres planos para el parallax. Posición y tamaño de cada etiqueta, en el CSS.
+const layers = [
+  {
+    depth: 'far',
+    tags: [
+      { id: 'a', price: price(129) },
+      { id: 'b', price: price(75) },
+    ],
+  },
+  {
+    depth: 'mid',
+    tags: [
+      { id: 'c', price: price(18.5) },
+      { id: 'd', price: price(32), tone: 'peach' as const },
+      { id: 'e', price: t('art.soldOut'), tone: 'peach' as const },
+      { id: 'f', price: price(9.99), old: price(12), tone: 'coral' as const },
+    ],
+  },
+  {
+    depth: 'near',
+    tags: [
+      { id: 'g', price: price(44.9), old: price(49.9), note: t('art.example'), tone: 'coral' as const },
+      { id: 'h', price: price(89) },
+    ],
+  },
+];
+---
+
+<div class="art" aria-hidden="true">
+  {
+    layers.map(({ depth, tags }) => (
+      <div class:list={['layer', depth]}>
+        {tags.map((tag) => (
+          <div class:list={['tag', `tag-${tag.id}`]}>
+            <div class="swing">
+              <span class="string" />
+              <div class="hang">
+                <PriceTag
+                  price={tag.price}
+                  old={'old' in tag ? tag.old : undefined}
+                  note={'note' in tag ? tag.note : undefined}
+                  tone={'tone' in tag ? tag.tone : undefined}
+                />
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    ))
+  }
+</div>
+
+<script>
+  import { animate, inView } from 'motion';
+
+  // Curva de un péndulo: lento en los extremos y rápido al pasar por el centro.
+  const SINE: [number, number, number, number] = [0.37, 0, 0.63, 1];
+  // El reloj no se reinicia al cambiar de idioma, así el balanceo continúa.
+  let start: number | undefined;
+  let stop: (() => void) | undefined;
+
+  const sway = (element: Element, degrees: number, seconds: number, at: number) => {
+    const controls = animate(
+      element,
+      { transform: [`rotate(${-degrees}deg)`, `rotate(${degrees}deg)`] },
+      { duration: seconds, ease: SINE, repeat: Infinity, repeatType: 'mirror' },
+    );
+    controls.time = at;
+    return controls;
+  };
+
+  // Las etiquetas ya están en su sitio sin JS y el movimiento arranca desde el
+  // centro, que es la posición de reposo.
+  document.addEventListener('astro:page-load', () => {
+    stop?.();
+    stop = undefined;
+    const art = document.querySelector('.art');
+    if (!art || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const first = start === undefined;
+    start ??= performance.now();
+    const elapsed = (performance.now() - start) / 1000;
+    const narrow = matchMedia('(width < 44rem)').matches;
+
+    const running = [...art.querySelectorAll<HTMLElement>('.swing')].flatMap((swing, index) => {
+      const hang = swing.querySelector<HTMLElement>('.hang');
+      const length = hang?.offsetTop;
+      if (!hang || !length) return [];
+      // Como en un péndulo real, un hilo largo oscila más despacio. El recorrido
+      // se mide en píxeles para que las de hilo largo no barran la pantalla.
+      const half = 0.11 * Math.sqrt(length) + 0.6 + (index % 3) * 0.12;
+      const travel = narrow ? 4 : Math.min(7 + length * 0.015, 14);
+      const side = index % 2 ? -1 : 1;
+      const at = half / 2 + elapsed;
+      return [
+        sway(swing, side * ((Math.atan(travel / length) * 180) / Math.PI), half, at),
+        // La etiqueta gira desde su enganche un poco por detrás del hilo.
+        sway(hang.firstElementChild ?? hang, side * (narrow ? 1.5 : 2.5), half, at + half * 0.8),
+      ];
+    });
+
+    // Fuera de la pantalla no se gasta batería.
+    const unwatch = inView(art, () => {
+      running.forEach((controls) => controls.play());
+      return () => running.forEach((controls) => controls.pause());
+    });
+    stop = () => {
+      unwatch();
+      running.forEach((controls) => controls.stop());
+    };
+
+    // La historia en un gesto, solo la primera vez: el precio nuevo destaca.
+    const changed = first && art.querySelector('.tag-g .price');
+    if (changed) animate(changed, { transform: ['scale(1)', 'scale(1.18)', 'scale(1)'] }, { duration: 0.6, delay: 1.1 });
+  });
+</script>
+
+<style is:global>
+  .art,
+  .art .layer,
+  .art .tag {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .art {
+    z-index: -1;
+    mask-image: linear-gradient(#000 92%, transparent);
+  }
+
+  /* --x: centro de la etiqueta; --drop: largo del hilo; --w: ancho. */
+  .art .tag {
+    right: auto;
+    left: var(--x);
+    width: 0;
+  }
+
+  .art .swing {
+    position: absolute;
+    inset: 0;
+    transform-origin: top;
+  }
+
+  .art .string {
+    position: absolute;
+    top: -3rem;
+    left: -1px;
+    width: 2px;
+    height: calc(var(--drop) + 3rem);
+    background: var(--text);
+    opacity: 0.3;
+  }
+
+  .art .hang {
+    position: absolute;
+    top: var(--drop);
+    left: calc(var(--w) / -2);
+    width: var(--w);
+    /* Solo se inclina la etiqueta: con el hilo largo, inclinar todo la sacaba de la pantalla. */
+    rotate: var(--angle);
+    transform-origin: top center;
+  }
+
+  .art .hang > * {
+    transform-origin: 50% 2%;
+  }
+
+  .art .price {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .art .far {
+    --shift: 30vh;
+    opacity: 0.45;
+  }
+
+  .art .mid {
+    --shift: 14vh;
+    opacity: 0.8;
+  }
+
+  .art .near {
+    --shift: -12vh;
+  }
+
+  /* Móvil: cuatro etiquetas en los bordes, lejos del texto. */
+  .art :is(.tag-a, .tag-b, .tag-c, .tag-d, .tag-f) {
+    display: none;
+  }
+
+  .art .tag-g { --x: 90%; --drop: calc(var(--header-space) + 0rem); --w: 3.75rem; --angle: -7deg; }
+  .art .tag-h { --x: 90%; --drop: calc(100% - 7rem); --w: 3.75rem; --angle: -5deg; }
+  .art .tag-e { --x: 10%; --drop: calc(100% - 6.5rem); --w: 3.75rem; --angle: 5deg; }
+  .art .tag-c { --x: 10%; --drop: calc(var(--header-space) + 0rem); --w: 3.5rem; --angle: 6deg; }
+
+  .art .tag-c {
+    display: block;
+  }
+
+  /* En pantallas bajas no queda sitio bajo el formulario. */
+  @media (width < 44rem) and (height < 41rem) {
+    .art :is(.tag-e, .tag-h) {
+      display: none;
+    }
+  }
+
+  /* En móvil, un hilo entero hasta abajo cruzaría el texto. */
+  @media (width < 44rem) {
+    .art :is(.tag-e, .tag-h) .string {
+      top: calc(var(--drop) - 3rem);
+      height: 3rem;
+      background: linear-gradient(transparent, var(--text));
+    }
+  }
+
+  @media (min-width: 44rem) {
+    .art .tag-g { --x: 5%; --drop: 32%; --w: 4.5rem; --angle: -6deg; }
+    .art .tag-h { --x: 95%; --drop: 40%; --w: 4.5rem; --angle: 7deg; }
+    .art .tag-e { --x: 5%; --drop: 70%; --w: 5.5rem; --angle: 6deg; }
+    .art .tag-c { --x: 10%; --drop: calc(var(--header-space) + 2%); --w: 4.5rem; --angle: 4deg; }
+
+    .art :is(.tag-d, .tag-f) {
+      display: block;
+    }
+
+    .art .tag-d { --x: 90%; --drop: calc(var(--header-space) + 3%); --w: 5rem; --angle: -4deg; }
+    .art .tag-f { --x: 95%; --drop: 74%; --w: 5rem; --angle: -8deg; }
+  }
+
+  @media (min-width: 68rem) {
+    .art :is(.tag-a, .tag-b) {
+      display: block;
+    }
+
+    .art .tag-a { --x: 4.5%; --drop: calc(var(--header-space) + 0%); --w: 5rem; --angle: 5deg; }
+    .art .tag-b { --x: 95.5%; --drop: calc(var(--header-space) + 3%); --w: 5rem; --angle: -5deg; }
+    .art .tag-c { --x: 18%; --drop: calc(var(--header-space) + 6%); --w: 5.5rem; }
+    .art .tag-d { --x: 81%; --drop: calc(var(--header-space) + 3%); --w: 6rem; }
+    .art .tag-g { --x: 11%; --drop: 38%; --w: 9rem; }
+    .art .tag-h { --x: 88%; --drop: 45%; --w: 9.5rem; }
+    .art .tag-e { --x: 7%; --drop: 68%; --w: 6.5rem; }
+    .art .tag-f { --x: 93%; --drop: 70%; --w: 6rem; }
+  }
+
+  /* Parallax nativo: donde no existe, el arte se queda quieto. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports ((animation-timeline: view()) and (animation-range: entry)) {
+      .art .layer {
+        animation: drift linear both;
+        animation-range: 0 100vh;
+      }
+
+      /* En otra regla: junto al atajo, el minificador los une y el navegador lo descarta. */
+      .art > .layer {
+        animation-timeline: scroll(root);
+      }
+
+      @media (max-width: 44rem) {
+        .art .layer {
+          animation-range: 0 250vh;
+        }
+      }
+    }
+
+    @keyframes drift {
+      to {
+        transform: translateY(var(--shift));
+      }
+    }
+  }
+</style>

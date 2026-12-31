@@ -13,13 +13,13 @@ El producto no está terminado: la página no lo presenta como disponible, no en
 - Workspace propio `landing/`, con **Astro** ([ADR 0006](adr/0006-landing-en-astro.md)). `dashboard/` queda para el panel privado.
 - Textos en `landing/src/i18n/{es,en}.json`, con las mismas reglas que los otros dos. `T-011` amplía a `landing/` la prueba de paridad y `scripts/verify-docs.py`.
 - Correos y teléfonos en una tabla nueva de Supabase: migración propia, RLS y sin lectura pública.
-- **Recomendación:** una dirección por idioma (`/` en español y `/en/` en inglés), para que cada una se renderice y se comparta en el suyo.
+- Una dirección por idioma (`/` en español y `/en/` en inglés), para que cada una se renderice y se comparta en el suyo. Al cambiar no se recarga la página y el formulario conserva lo escrito (`DEC-029`).
 
 ## Estructura
 
 En este orden y sin secciones extra:
 
-1. **Cabecera:** logo e idioma (ES / EN). Sin menú.
+1. **Cabecera:** logo e interruptor de idioma (ES / EN). Sin menú. Flota separada de los bordes, redondeada, y el Hero pasa por detrás (`DEC-029`).
 2. **Hero centrado:** «En desarrollo», título, subtítulo, campo de correo, botón «Avísame cuando salga» y la nota «Sin spam» con enlace a privacidad.
 3. **Cómo funcionará**, en 3 pasos: señalas un precio, Nylo lo revisa por ti, te llega el aviso.
 4. **Tres preguntas:** cuándo sale, para qué tiendas sirve y qué hacemos con tus datos.
@@ -35,7 +35,7 @@ La página dice poco, así que lo que la hace memorable son los estilos, el arte
 
 - El fondo del Hero es una pieza de arte **llamativa**, lo primero que se recuerda de la página.
 - Cumple la regla de diseño original de [`AGENTS.md`](../AGENTS.md#interfaz-y-diseño-obligatorio): nace de una idea del mundo de Nylo (precios que cambian, stock que se agota, algo que vigila, un aviso que llega). Los degradados pueden formar parte de la pieza, pero no ser la pieza: un fondo de manchas de color o partículas que serviría para cualquier marca no vale.
-- La pieza concreta está **sin elegir**. Antes de programarla, enseña a Miguel dos o tres direcciones en imagen y espera su elección.
+- La pieza son **etiquetas de precio colgando**, que se balancean en bucle como péndulos (`DEC-028`, `DEC-029`).
 - **Recomendación:** que se vea completa como imagen fija y que el movimiento se sume después; que el título y el campo mantengan contraste AA sobre ella en claro y oscuro.
 
 ### Animaciones con Motion

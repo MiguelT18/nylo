@@ -1,0 +1,70 @@
+---
+interface Props {
+  price: string;
+  old?: string | undefined;
+  note?: string | undefined;
+  tone?: 'cream' | 'coral' | 'peach' | undefined;
+}
+
+const { price, old, note, tone = 'cream' } = Astro.props;
+// Anchos de las barras del código: solo dibujo.
+const bars = [4, 2, 2, 4, 2, 2, 4, 2, 2, 4, 2, 2, 4, 2];
+---
+
+<svg class:list={['card', tone]} viewBox="-68 -2 136 194">
+  <path d="M-66 30 0 0 66 30V176q0 14-14 14H-52q-14 0-14-14Z"></path>
+  <circle cy="28" r="8"></circle>
+  {note && <text class="note" y="60">{note}</text>}
+  {old && <text class="old" y="90">{old}</text>}
+  <text class="price" class:list={{ long: price.length > 6 }} y={old ? 132 : 118}>{price}</text>
+  {bars.map((width, index) => <rect x={-42 + index * 6} y="150" width={width} height="20" />)}
+</svg>
+
+<style>
+  .card {
+    display: block;
+    width: 100%;
+    fill: #1b1620;
+    font-weight: 750;
+    text-anchor: middle;
+  }
+
+  path {
+    fill: var(--cream);
+    stroke: var(--ink);
+    stroke-width: 2.5;
+  }
+
+  .coral path {
+    fill: var(--coral);
+  }
+
+  .peach path {
+    fill: #ffd9c7;
+  }
+
+  circle {
+    fill: var(--cream);
+    stroke: var(--ink);
+    stroke-width: 2.5;
+  }
+
+  .price {
+    font-size: 32px;
+  }
+
+  .price.long {
+    font-size: 25px;
+  }
+
+  .old {
+    font-size: 23px;
+    opacity: 0.65;
+    text-decoration: line-through;
+  }
+
+  .note {
+    font-size: 14px;
+    font-weight: 600;
+  }
+</style>

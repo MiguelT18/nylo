@@ -31,6 +31,8 @@ Registro de decisiones del proyecto en formato `DEC-XXX`. Las decisiones derivad
 | DEC-025 | 2026-12-31 | La landing usa CSS puro y componentes propios en lugar del aspecto nativo del navegador ([`14`](14-landing-lista-de-espera.md#css-puro-y-componentes-propios)) | Más control del detalle y un estilo único | **Aprobada** por Miguel; conservar el elemento HTML por debajo es **decisión derivada** |
 | DEC-026 | 2026-12-31 | Estilo de la landing: letra fluida con `clamp()`, parallax, degradados, cabecera con glassmorphism y mucho espacio ([`14`](14-landing-lista-de-espera.md#estilo-visual-dec-026)) | Página llamativa y que respire. Los degradados son una excepción a la regla de diseño general, solo aquí | **Aprobada** por Miguel; los límites marcados como recomendación son **decisión derivada** |
 | DEC-027 | 2026-12-31 | El repositorio usa pnpm en lugar de npm | Instalaciones más rápidas | **Aprobada** por Miguel; no está en el PDF |
+| DEC-028 | 2026-12-31 | El arte del Hero de la landing son etiquetas de precio colgando | Elegida por Miguel entre tres direcciones: etiquetas, panel de paletas y horizonte de precios | **Aprobada** por Miguel; no está en el PDF |
+| DEC-029 | 2026-12-31 | En la landing, la cabecera flota separada de los bordes y redondeada, con el Hero a pantalla completa por detrás; el idioma se cambia con un interruptor sin recargar la página y las etiquetas se balancean en bucle | Petición de Miguel al ver la página | **Aprobada** por Miguel; no está en el PDF |
 
 ## Cómo añadir una decisión
 

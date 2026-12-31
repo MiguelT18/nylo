@@ -15,36 +15,82 @@ const languages = [
 ---
 
 <header>
-  <div class="wrap">
-    <a class="brand" href={routes[lang].home} aria-label={t('header.home')}>
-      <img src="/nylo-logo-auto.svg" alt="" width="97" height="32" />
-    </a>
-    <nav aria-label={t('header.language')}>
-      {
-        languages.map(({ code, label }) => (
-          <a href={routes[code][page]} hreflang={code} lang={code} aria-current={code === lang ? 'true' : undefined}>
-            {label}
-          </a>
-        ))
-      }
-    </nav>
-  </div>
+  <a class="brand" href={routes[lang].home} aria-label={t('header.home')}>
+    <img src="/nylo-logo-auto.svg" alt="" width="97" height="32" />
+  </a>
+  <nav class="lang" data-active={lang} aria-label={t('header.language')}>
+    <span class="knob" aria-hidden="true"></span>
+    {
+      languages.map(({ code, label }) => (
+        <a
+          class={code}
+          href={routes[code][page]}
+          hreflang={code}
+          lang={code}
+          aria-current={code === lang ? 'true' : undefined}
+        >
+          {label}
+        </a>
+      ))
+    }
+  </nav>
 </header>
+
+<script>
+  // Cambiar de idioma no mueve la página ni pierde el foco del teclado.
+  let scroll: number | undefined;
+
+  document.addEventListener('astro:before-preparation', (event) => {
+    scroll = event.sourceElement?.closest('.lang') ? scrollY : undefined;
+  });
+
+  document.addEventListener('astro:after-swap', () => {
+    if (scroll === undefined) return;
+    scrollTo({ top: scroll, behavior: 'instant' });
+    document.querySelector<HTMLElement>('.lang a[aria-current]')?.focus({ preventScroll: true });
+    scroll = undefined;
+  });
+
+  // Como en un interruptor, pulsar sobre la perilla también cambia. Solo con
+  // puntero: con teclado cada enlace va a su idioma.
+  document.addEventListener(
+    'click',
+    (event) => {
+      const link = (event.target as Element).closest('.lang a[aria-current]');
+      if (!link || event.detail === 0) return;
+      event.preventDefault();
+      event.stopPropagation();
+      link.parentElement?.querySelector<HTMLAnchorElement>('a:not([aria-current])')?.click();
+    },
+    true,
+  );
+</script>
 
 <style>
   header {
-    position: sticky;
-    top: 0;
+    position: fixed;
+    inset: var(--header-gap) var(--header-gap) auto;
     z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: 68rem;
+    min-height: var(--header-height);
+    margin-inline: auto;
+    padding-inline: 1.1rem 0.45rem;
+    border: 1px solid var(--line);
+    border-radius: 99rem;
     background: var(--bg);
-    border-bottom: 1px solid var(--line);
+    box-shadow: 0 0.6rem 2rem light-dark(#1b162017, #00000059);
   }
 
   @supports (backdrop-filter: blur(1px)) {
     header {
-      background: color-mix(in srgb, var(--bg) 68%, transparent);
+      background: color-mix(in srgb, var(--bg) 62%, transparent);
       backdrop-filter: blur(16px) saturate(1.6);
-      box-shadow: inset 0 1px light-dark(#ffffffb3, #fff8f01a);
+      box-shadow:
+        inset 0 1px light-dark(#ffffffcc, #fff8f01f),
+        0 0.6rem 2rem light-dark(#1b162017, #00000059);
     }
   }
 
@@ -53,13 +99,6 @@ const languages = [
       background: var(--bg);
       backdrop-filter: none;
     }
-  }
-
-  .wrap {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    min-height: 4rem;
   }
 
   .brand {
@@ -73,32 +112,68 @@ const languages = [
     width: auto;
   }
 
-  nav {
-    display: flex;
-    gap: 0.25rem;
+  /* Interruptor: un carril hundido y una perilla con volumen que se desliza. */
+  .lang {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 6.25rem;
+    height: 2.9rem;
     padding: 0.2rem;
-    border: 1px solid var(--line);
     border-radius: 99rem;
+    background: light-dark(#e9ded4, #0f0c13);
+    box-shadow:
+      inset 0 2px 5px light-dark(#1b162038, #000000a6),
+      0 1px 0 light-dark(#ffffff, #fff8f01a);
   }
 
-  nav a {
+  .knob {
+    position: absolute;
+    inset: 0.2rem auto 0.2rem 0.2rem;
+    width: calc(50% - 0.2rem);
+    border-radius: 99rem;
+    background: linear-gradient(#ffac8a, var(--coral) 55%, #f4794a);
+    box-shadow:
+      inset 0 1px 1px #ffffffb3,
+      inset 0 -2px 3px #9c3a1259,
+      0 2px 5px #1b162059;
+    view-transition-name: lang-knob;
+  }
+
+  [data-active='en'] .knob {
+    translate: 100%;
+  }
+
+  .lang:active .knob {
+    scale: 0.93;
+  }
+
+  .lang a {
+    position: relative;
+    z-index: 1;
     display: grid;
     place-items: center;
-    min-width: 2.75rem;
-    min-height: 2.75rem;
     border-radius: 99rem;
+    color: var(--muted);
     font-size: var(--step-small);
-    font-weight: 650;
+    font-weight: 750;
     text-decoration: none;
   }
 
-  nav a:hover {
-    background: var(--line);
-    color: inherit;
+  .lang a:hover {
+    color: var(--text);
   }
 
-  nav a[aria-current] {
-    background: var(--text);
-    color: var(--bg);
+  .lang a[aria-current] {
+    color: var(--ink);
+  }
+
+  /* Con nombre propio, las letras quedan por encima de la perilla al deslizarse. */
+  .lang .es {
+    view-transition-name: lang-es;
+  }
+
+  .lang .en {
+    view-transition-name: lang-en;
   }
 </style>
