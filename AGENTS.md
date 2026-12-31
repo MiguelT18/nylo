@@ -227,6 +227,7 @@ Antes de escribir UI o CSS:
 2. Documentación afectada actualizada en el mismo commit.
 3. Si la tarea se publica: versión, `CHANGELOG.md`, etiqueta `vX.Y.Z` y push de etiquetas.
 4. Todos los archivos propios confirmados y subidos a `origin/dev`; nada de cambios sin confirmar ni commits sin subir.
-5. Resumen a la persona en español: qué se hizo, comandos y resultados, riesgos, pendientes y lo que no se pudo probar.
+5. Cerradas todas las ventanas, navegadores de prueba y servidores de desarrollo que abrió la sesión, y Docker apagado. Los que abrió Miguel u otra sesión no se tocan.
+6. Resumen a la persona en español: qué se hizo, comandos y resultados, riesgos, pendientes y lo que no se pudo probar.
 
 Nunca revises tu propio trabajo, nunca uses `--force`, nunca subas secretos y nunca dejes trabajo sin subir.
