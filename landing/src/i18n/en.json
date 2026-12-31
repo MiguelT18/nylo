@@ -45,7 +45,7 @@
   "faq.freeQuestion": "Will it be free?",
   "faq.freeAnswer": "There will be a free plan: up to 3 products, checked every 24 hours, with email alerts. Paid plans will add more products, more frequent checks and the Telegram bot.",
   "faq.storesQuestion": "Which stores will it work with?",
-  "faq.storesAnswer": "Shopify stores first, which Nylo recognises on its own. On any other, you’ll pick the price on the page.",
+  "faq.storesAnswer": "We’re testing it with real stores. You’ll pick the price on the page and Nylo will watch it. Not every store allows this: we’ll tell you if yours isn’t supported.",
   "faq.whenQuestion": "When is it coming out?",
   "faq.whenAnswer": "There’s no date yet. When there is, you’ll hear it by email.",
   "faq.dataQuestion": "What do you do with my data?",

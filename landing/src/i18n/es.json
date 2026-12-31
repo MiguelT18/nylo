@@ -45,7 +45,7 @@
   "faq.freeQuestion": "¿Será gratis?",
   "faq.freeAnswer": "Habrá un plan gratuito: hasta 3 productos, revisados cada 24 horas, con aviso por correo. Los planes de pago añadirán más productos, revisiones más frecuentes y el bot de Telegram.",
   "faq.storesQuestion": "¿Para qué tiendas sirve?",
-  "faq.storesAnswer": "Primero, tiendas Shopify, que Nylo reconoce por sí solo. En las demás, señalarás el precio en la página.",
+  "faq.storesAnswer": "Lo estamos probando con tiendas reales. Señalarás el precio en la página y Nylo lo vigilará. No todas las tiendas lo permiten: te avisaremos si la tuya no es compatible.",
   "faq.whenQuestion": "¿Cuándo sale?",
   "faq.whenAnswer": "Todavía no hay fecha. Cuando la haya, la sabrás por correo.",
   "faq.dataQuestion": "¿Qué hacen con mis datos?",
