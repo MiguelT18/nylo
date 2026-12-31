@@ -2,6 +2,12 @@
 
 Lo que cambia en cada versión de Nylo. Las versiones siguen [SemVer](https://semver.org/lang/es/).
 
+## [0.2.1] · 2026-12-31 · Tiendas compatibles
+
+### Corregido
+
+- Las preguntas frecuentes explican mejor con qué tiendas funcionará Nylo: lo estamos probando y no todas serán compatibles.
+
 ## [0.2.0] · 2026-12-31 · Ajustes de la lista de espera
 
 ### Añadido
