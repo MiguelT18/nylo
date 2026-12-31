@@ -39,6 +39,9 @@ Registro de decisiones del proyecto en formato `DEC-XXX`. Las decisiones derivad
 | DEC-033 | 2026-12-31 | Tras enviar el formulario de la lista de espera se lleva a una página de gracias, en lugar de confirmar en el mismo sitio | Petición de Miguel | **Aprobada** por Miguel; no está en el PDF |
 | DEC-034 | 2026-12-31 | La fecha de la política de privacidad se actualiza sola cuando cambia su texto, y la página nunca muestra «dato pendiente» | Petición de Miguel | **Aprobada** por Miguel; guardar la fecha en el repositorio es **decisión derivada** |
 | DEC-035 | 2026-12-31 | Un correo que ya está en la lista de espera muestra un error, en lugar de la misma confirmación | Petición de Miguel. Contrapartida: se puede comprobar si un correo está apuntado; el límite por red frena hacerlo en masa | **Aprobada** por Miguel; sustituye la regla anterior de no revelarlo |
+| DEC-036 | 2026-12-31 | El enlace del correo vuelve a `auth.html`, una página de la extensión con identificador fijo (`key` del manifiesto) y accesible desde cualquier web | RF-01 pide volver a la extensión. El navegador comprueba la web donde está el correo (Gmail, Outlook…), que no se conoce de antemano. A cambio, una web puede saber si Nylo está instalado; no puede incrustar la página ni entrar con un código ajeno (PKCE) | **Decisión derivada** (T-004) |
+| DEC-037 | 2026-12-31 | El popup usa la marca y las etiquetas de precio de la landing: la pantalla de acceso es una etiqueta y cada hueco del plan, otra | Una sola identidad para la landing y el producto | **Decisión derivada** (T-004), a partir de `DEC-028` |
+| DEC-038 | 2026-12-31 | El enlace mágico se entrega antes que el botón de Google, que pasa a T-012 | Las credenciales de Google aún no existen | Orden **aprobado** por Miguel; separarlo en otra tarea es **decisión derivada** |
 
 ## Cómo añadir una decisión
 

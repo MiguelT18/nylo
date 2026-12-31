@@ -2,6 +2,7 @@
   "manifest_version": 3,
   "name": "Nylo",
   "version": "0.2.0",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAtdnC7EtPKEex8K48qYb8vPUGp6E7GmE9fPI0ecmAJcvloHMFX1mPcWqZ5RytmIS5PptpOuee9z4FoxX/JWttnbtKKs2S2KLvxyt90g+5+tAcgDkefq48xCgb/jlEhZhtlSL//AjA8M1bA0gvzj4PN0ViIQr8MLvPQNGLBQ4oTMyOBivmzhrbFUy59LwSTMEPBsQZNDrlAriioca8H+rSOL36MqR6l89dOsbxXkD/UMyXyw06u44jVgadba11qy30A3dl6kNa6bVliDujYnDB32w+iwDuZ8ciFZP1P4u7qYBlFhEXsEW+AgMngwpoq4CLUdKu9dk6AbY04a11OAtyBwIDAQAB",
   "icons": {
     "16": "icons/icon16.png",
     "32": "icons/icon32.png",
@@ -17,5 +18,20 @@
       "128": "icons/icon128.png"
     }
   },
-  "permissions": ["storage"]
+  "permissions": [
+    "storage"
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "auth.html"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'; frame-ancestors 'none'"
+  }
 }

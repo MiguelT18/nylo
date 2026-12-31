@@ -141,6 +141,7 @@ nylo/
 │   │       └── shopify/            # Fetch y fallback HTML/CSS
 │   └── tests/
 ├── scripts/                        # Scripts de validación, seed y operación
+│   ├── auth-local.sh               # Enciende Auth en local para probar el acceso
 │   ├── check-session.ts            # Hook Stop: avisa de trabajo sin confirmar o subir
 │   ├── commit-message.ts           # Valida Conventional Commits
 │   ├── pre-commit.ts               # Comprobaciones antes de cada commit

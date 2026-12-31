@@ -3,6 +3,12 @@ import { defineConfig } from 'vite';
 
 export default defineConfig({
   plugins: [react()],
+  // Las variables viven en el .env de la raíz, como en el resto del repositorio.
+  envDir: '..',
+  build: {
+    target: 'chrome123',
+    rolldownOptions: { input: ['index.html', 'auth.html'] },
+  },
   server: {
     host: 'localhost',
     port: 5181,

@@ -57,6 +57,21 @@ docker-down            # salvo que haya otros contenedores en uso
 
 La base queda en `127.0.0.1:54322`. La primera vez se descargan varias imágenes: además de Postgres, la CLI usa un momento las de Auth, Storage y Realtime para crear sus esquemas, pero no las deja en marcha.
 
+### Probar el inicio de sesión
+
+Además de la base hacen falta Auth, la API (PostgREST), Kong y Mailpit, aprobados por Miguel el 2026-12-31 solo para probar. Los servicios escuchan en todas las redes del equipo mientras están encendidos: apágalos al terminar.
+
+```sh
+docker-up
+wsl bash scripts/auth-local.sh start
+wsl bash scripts/auth-local.sh stop
+docker-down
+```
+
+- API: `http://127.0.0.1:54321`. Compila la extensión con `VITE_SUPABASE_URL` a esa dirección y `VITE_SUPABASE_ANON_KEY` con la clave «Publishable» que muestra el script.
+- Correos: `http://127.0.0.1:54324`. No sale ninguno del equipo.
+- `pnpm supabase start` desde Windows falla: la plantilla del correo se monta como volumen y el motor no admite rutas `C:\`.
+
 En un proyecto remoto:
 
 ```text
@@ -67,7 +82,8 @@ supabase db push
 ## Auth
 
 - Habilitar **Google OAuth** y **Email OTP (Magic Link)**; deshabilitar contraseñas.
-- Configurar URLs de redirección del panel y de la extensión (`chrome-extension://<ID>`).
+- Configurar URLs de redirección del panel y de la extensión ([detalle](../docs/12-despliegue-y-operacion.md#1-supabase)).
+- `templates/magic-link.html` es el correo de acceso, en español o inglés según `language` en los datos del usuario.
 - El trigger `handle_new_user` crea `public.users` con `language` tomado de `raw_user_meta_data.language` (`es` por defecto).
 
 ## Secretos de Edge Functions

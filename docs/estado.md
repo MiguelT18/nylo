@@ -4,7 +4,7 @@
 
 ## Fase actual
 
-**Fundaciones documentales completadas; T-000 a T-003 aprobadas.** El repositorio contiene la documentación técnica derivada del PDF fuente, el árbol de directorios del MVP, la migración inicial de Supabase, los diccionarios i18n base y la ficha de verificación documental. `main` y `dev` están publicadas en `origin` (`git@github.com:MiguelT18/nylo.git`), con hooks y CI. Existe `package.json` raíz con workspaces y un scaffold Vite + React + TypeScript del panel y del popup de la extensión; hay lint, pruebas y versión `0.1.0`. La landing de lista de espera está programada en `landing/` y en revisión (T-011); está publicada en <https://nylo.vercel.app>. Aún no hay funcionalidades de producto.
+**Fundaciones documentales completadas; T-000 a T-003 aprobadas; T-004 en revisión.** El repositorio contiene la documentación técnica derivada del PDF fuente, el árbol de directorios del MVP, la migración inicial de Supabase, los diccionarios i18n base y la ficha de verificación documental. `main` y `dev` están publicadas en `origin` (`git@github.com:MiguelT18/nylo.git`), con hooks y CI. Existe `package.json` raíz con workspaces y un scaffold Vite + React + TypeScript del panel y del popup de la extensión; hay lint, pruebas y versión `0.1.0`. La landing de lista de espera está programada en `landing/` y en revisión (T-011); está publicada en <https://nylo.vercel.app>. La extensión ya permite entrar con un enlace por correo; aún no vigila productos.
 
 ## Fuente de verdad
 
@@ -20,22 +20,24 @@
 | Documentación (`docs/01`–`14`, ADRs, trazabilidad, proceso) | Completa para el MVP |
 | Árbol de directorios (`extension/`, `dashboard/`, `packages/shared/`, `supabase/`, `scripts/`, `.github/`) | Creado con READMEs de módulo y `.gitkeep` |
 | Esquema SQL y RLS (`supabase/migrations/0001` a `0006`) | Probado con PGlite (`pnpm test`) y en Supabase local (`pnpm test:db`) |
-| Diccionarios i18n `es`/`en` en extensión y panel | Creados (65 claves, paridad verificada) |
+| Diccionarios i18n `es`/`en` en extensión y panel | Creados, con paridad verificada; la extensión ya cambia de idioma |
 | Script de verificación documental (`scripts/verify-docs.py`) | Creado y ejecutado |
 | Repositorio Git (`.git`, `main`, `dev`) | Publicado en `origin`; hooks en `.githooks/`, hook Stop en `.claude/settings.json` y CI en `.github/workflows/ci.yml` |
 | `package.json` raíz, workspaces y scaffold Vite/TypeScript | Creado: scripts `dev`, `dev:extension`, `build`, `typecheck`, `test` (Vitest) y `lint` (oxlint); panel en `:5180` y popup en `:5181` |
-| Dominio compartido (`packages/shared`) | Precios, alertas, planes y Shopify con pruebas (T-003); la aplicación aún no lo usa |
+| Dominio compartido (`packages/shared`) | Precios, alertas, planes y Shopify con pruebas (T-003); la extensión usa los límites de plan |
 | Landing (`landing/`, Astro) | Página `es`/`en`, formulario y lista de espera en la base; con arte, animaciones, página de gracias, política de privacidad fechada sola y pie de contacto; publicada en Vercel desde `main` |
-| Código de aplicación (extensión, panel, funciones) | Placeholder visual mínimo con el logo, el favicon y los iconos de la extensión ([marca](13-identidad-y-go-to-market.md#logo)); funcionalidades pendientes (Semanas 1–2) |
+| Extensión | Inicio de sesión con enlace mágico, sesión, idioma y pantalla de cuenta (T-004, en revisión) |
+| Panel y funciones | Placeholder visual del panel con la [marca](13-identidad-y-go-to-market.md#logo); funcionalidades pendientes |
 
 ## Siguiente paso
 
-1. Revisar T-011 (landing) en otra sesión.
-2. T-004 (extensión base con inicio de sesión).
+1. Revisar T-004 (inicio de sesión) y T-011 (landing) en otra sesión.
+2. T-005 (alta de monitores). T-012 (botón de Google) espera las credenciales de Miguel.
 
 ## Pendientes
 
-- Implementar extensión, motor de revisión, alertas, panel y webhook MoR (T-004–T-008).
+- Implementar alta de monitores, motor de revisión, alertas, panel y webhook MoR (T-005–T-008).
+- Preparar Auth en producción antes de usar la extensión con él: dirección de vuelta, plantillas y SMTP ([`12`](12-despliegue-y-operacion.md#1-supabase)).
 - Landing: dominio propio (T-011).
 - Validación con 10 tiendas Shopify y 5 no Shopify; envío a Chrome Web Store (T-009).
 - Definir el alcance de «múltiples alertas» y «3 usuarios» para `AGENCY` (ver [`decisiones.md`](decisiones.md)).
@@ -83,7 +85,7 @@ Resultado de la última ejecución (2026-12-31): `pnpm test`, `pnpm lint`, `pnpm
 
 ## Lo que no se pudo probar
 
-- Registro real con Google o Magic Link y acceso por la API: en local solo se arranca la base de datos (T-004).
-- Carga de `extension/dist` en Chrome, Brave u Opera (en la revisión cargó en Edge headless).
+- Entrar con Google (T-012) y con un correo real en Gmail u Outlook.
+- La extensión en Chrome y Opera, y el popup desde el icono de la barra (T-004 se probó en Edge y Brave sin ventana).
 - Landing: lector de pantalla, teléfono real, navegador interno de TikTok, ampliación al 200 % y Chrome, Brave, Opera o Safari.
 - Flujos reales de producto (auth, monitores, alertas, panel y cobros).

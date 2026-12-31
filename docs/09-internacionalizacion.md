@@ -44,6 +44,28 @@ dashboard/src/i18n/
 | `auth.magicLink` | Enviar enlace mágico | Send magic link |
 | `auth.magicLinkSent` | Revisa tu correo para continuar | Check your email to continue |
 | `auth.signOut` | Cerrar sesión | Sign out |
+| `auth.title` | Entra con tu correo | Sign in with your email |
+| `auth.noPassword` | Sin contraseñas. Te enviamos un enlace y listo. | No passwords. We'll email you a link. |
+| `auth.emailLabel` | Tu correo | Your email |
+| `auth.emailRequired` | Escribe tu correo. | Enter your email. |
+| `auth.emailInvalid` | Revisa el correo. Debe ser como nombre@tienda.com. | Check the email. It should look like name@store.com. |
+| `auth.sending` | Enviando… | Sending… |
+| `auth.sentTo` | Enviamos un enlace a {email}. Ábrelo en este mismo navegador. | We sent a link to {email}. Open it in this same browser. |
+| `auth.resend` | Reenviar enlace | Resend link |
+| `auth.resendIn` | Reenviar en {seconds} s | Resend in {seconds} s |
+| `auth.changeEmail` | Usar otro correo | Use another email |
+| `auth.tooMany` | Demasiados intentos seguidos. Espera unos minutos. | Too many attempts. Wait a few minutes. |
+| `auth.unavailable` | El acceso no está disponible en esta versión. | Sign-in isn't available in this version. |
+| `auth.offline` | No hay conexión. Tu sesión sigue guardada. | You're offline. You're still signed in. |
+| `auth.welcome` | Ya estás dentro | You're in |
+| `auth.welcomeHelp` | Abre Nylo desde la barra del navegador. | Open Nylo from your browser's toolbar. |
+| `auth.linkInvalid` | Este enlace ya no sirve | This link no longer works |
+| `auth.linkInvalidHelp` | Caduca en una hora y vale una sola vez. Pide otro desde Nylo, en este mismo navegador. | It expires in an hour and works once. Ask for another one from Nylo, in this same browser. |
+| `auth.closeTab` | Cerrar esta pestaña | Close this tab |
+| `home.empty` | Todavía no vigilas ningún producto | You're not watching any products yet |
+| `home.soon` | Muy pronto podrás añadirlos desde aquí. | You'll be able to add them here very soon. |
+| `home.usage` | {count} de {max} en uso | {count} of {max} in use |
+| `home.plan` | Plan {plan} | {plan} plan |
 | `nav.monitors` | Monitores | Monitors |
 | `nav.history` | Historial | History |
 | `nav.settings` | Configuración | Settings |

@@ -1,16 +1,139 @@
-import logo from '../assets/logos/nylo-logo-auto.svg';
-import es from '../i18n/es.json';
+import type { Locale } from '@nylo/shared';
+import type { Session, SupabaseClient } from '@supabase/supabase-js';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { saveLanguage, translator, type Translate } from '../i18n/index.ts';
+import { saveAccountLanguage } from '../lib/account.ts';
+import { forgetPendingLink, restoreSession, type PendingLink, type Restored } from '../lib/auth.ts';
+import { SESSION_KEY } from '../lib/supabase.ts';
+import { CheckEmail } from './components/CheckEmail.tsx';
+import { ErrorMessage } from './components/ErrorMessage.tsx';
+import { Frame } from './components/Frame.tsx';
+import { Home } from './components/Home.tsx';
+import { SignIn } from './components/SignIn.tsx';
 
-export function App() {
+/** Lo que se lee antes de pintar. La sesión puede tardar y se pide después. */
+export interface Start {
+  language: Locale;
+  pending: PendingLink | null;
+}
+
+export function App({ client, start }: { client: SupabaseClient | null; start: Start }) {
+  const [language, setLanguage] = useState(start.language);
+  const [session, setSession] = useState<Session | null>(null);
+  const t = translator(language);
+
+  const showLanguage = useCallback((next: Locale) => {
+    setLanguage(next);
+    void saveLanguage(next);
+  }, []);
+
+  const chooseLanguage = (next: Locale) => {
+    showLanguage(next);
+    // Sin conexión, queda guardado aquí y la cuenta conserva el anterior.
+    if (client && session) saveAccountLanguage(client, session.user.id, next).catch(() => undefined);
+  };
+
   return (
-    <main className="shell">
-      <header className="masthead">
-        <h1 className="wordmark">
-          <img className="logo" src={logo} alt={es['app.name']} width={1319} height={436} />
-        </h1>
-        <p className="tagline">{es['app.tagline']}</p>
-      </header>
-      <p className="baseline">{es['history.empty']}</p>
-    </main>
+    <Frame t={t} language={language} onLanguage={chooseLanguage}>
+      {client ? (
+        <Access
+          t={t}
+          language={language}
+          client={client}
+          session={session}
+          firstPending={start.pending}
+          onSession={setSession}
+          onLanguage={showLanguage}
+        />
+      ) : (
+        <section className="notice">
+          <ErrorMessage text={t('auth.unavailable')} />
+        </section>
+      )}
+    </Frame>
+  );
+}
+
+interface AccessProps {
+  t: Translate;
+  language: Locale;
+  client: SupabaseClient;
+  session: Session | null;
+  firstPending: PendingLink | null;
+  onSession: (session: Session | null) => void;
+  onLanguage: (language: Locale) => void;
+}
+
+function Access({ t, language, client, session, firstPending, onSession, onLanguage }: AccessProps) {
+  const [pending, setPending] = useState(firstPending);
+  const [email, setEmail] = useState('');
+  const [problem, setProblem] = useState<Restored['problem'] | 'loading'>('loading');
+  const leaving = useRef(false);
+
+  // También avisa si el enlace se abre en otra pestaña con el popup abierto.
+  useEffect(() => {
+    const { data } = client.auth.onAuthStateChange((event, next) => {
+      if (event === 'INITIAL_SESSION') return;
+      if (event === 'SIGNED_OUT') setProblem(leaving.current ? null : 'expired');
+      if (event === 'SIGNED_IN') setPending(null);
+      onSession(next);
+    });
+    return () => data.subscription.unsubscribe();
+  }, [client, onSession]);
+
+  useEffect(() => {
+    void restoreSession(client, SESSION_KEY).then((restored) => {
+      onSession(restored.session);
+      setProblem(restored.problem);
+    });
+  }, [client, onSession]);
+
+  const signOut = async () => {
+    leaving.current = true;
+    try {
+      const { error } = await client.auth.signOut({ scope: 'local' });
+      if (error) throw error;
+    } finally {
+      leaving.current = false;
+    }
+  };
+
+  if (session) return <Home t={t} client={client} onLanguage={onLanguage} onSignOut={signOut} />;
+  if (problem === 'loading') return <output className="notice waiting">{t('common.loading')}</output>;
+  if (problem === 'offline') {
+    return (
+      <section className="notice">
+        <ErrorMessage text={t('auth.offline')} />
+        <button className="button" type="button" onClick={() => location.reload()}>
+          {t('common.retry')}
+        </button>
+      </section>
+    );
+  }
+  if (pending) {
+    return (
+      <CheckEmail
+        t={t}
+        language={language}
+        client={client}
+        pending={pending}
+        onSent={setPending}
+        onChangeEmail={() => {
+          setEmail(pending.email);
+          setPending(null);
+          void forgetPendingLink();
+        }}
+      />
+    );
+  }
+  return (
+    <SignIn
+      t={t}
+      language={language}
+      client={client}
+      expired={problem === 'expired'}
+      initialEmail={email}
+      onSent={setPending}
+    />
   );
 }

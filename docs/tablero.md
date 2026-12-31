@@ -12,6 +12,7 @@
 
 | ID | Tarea | RF/RNF | Dependencias |
 |---|---|---|---|
+| T-012 | Botón «Continuar con Google» en la extensión con `chrome.identity`. **Necesita de Miguel** las credenciales de Google OAuth en Supabase | RF-01 | T-004 |
 | T-005 | Alta de monitor: detección Shopify (`/products/[handle].json`) + selector visual y extracción inicial. Antes, comparar `/products/[handle].js` y `.json` en varias tiendas reales: cuál incluye `available` por producto y variante, y en qué formato da cada uno el precio (puede cambiar entre los dos). Resolver el respaldo del caso borde 1 (un monitor Shopify no tiene `css_selector`). Definir la RPC para reseleccionar el elemento. La URL canónica descarta `?variant=` y se lee la primera variante: avisar si el usuario estaba viendo otra. Si el texto elegido da `INVALID_PRICE`, mostrar el motivo y dejar reseleccionar solo el precio (`DEC-021`); avisar también si captura texto además del precio | RF-02, RF-03 | T-004, T-003 |
 | T-006 | Motor de revisión (`check-monitors`) + alertas Telegram/Resend + «Última revisión» y «Revisar ahora». Al recuperar un monitor en `ERROR` con el cupo lleno, guardar la lectura con `status = 'PAUSED'` ([`05`](05-procesos-de-negocio.md#p2--evaluación-periódica-y-disparo-de-alertas-cron)) y probarlo | RF-04, RF-05, RNF-02, RNF-04 | T-002, T-003, T-004 |
 | T-007 | Panel web en Vercel: login, monitores, historial, gráfica simple y exportación CSV; i18n completo | RF-04, RF-05, RNF-03 | T-002, T-003, T-004 |
@@ -21,13 +22,26 @@
 
 ## En curso
 
-### T-004 — Extensión base
-
-- **Desde:** 2026-12-31, sesión Claude Code.
-- **Tarea:** popup React + TS, cliente Supabase, Google OAuth y Magic Link (RF-01, RNF-01, RNF-03). Depende de T-001 y T-002.
-- **Orden acordado con Miguel:** primero el enlace mágico; el botón de Google, cuando existan sus credenciales. Aprobó arrancar en local Auth, la API, Kong y Mailpit solo para probar.
+Ninguna tarea en curso.
 
 ## En revisión
+
+### T-004 — Extensión base e inicio de sesión con enlace mágico
+
+- **Fecha de paso a revisión:** 2026-12-31
+- **Agente:** sesión Claude Code.
+- **Requisitos:** RF-01 (sin Google, que pasa a T-012), RNF-01, RNF-03.
+- **Qué se hizo:**
+  - Popup con acceso por correo, espera de un minuto para reenviar y aviso si el enlace ya no sirve. Recuerda el envío aunque se cierre.
+  - `auth.html` recibe el enlace, y la sesión se guarda en `chrome.storage.local` y se refresca sola (`DEC-036`). Distingue sesión caducada de falta de conexión.
+  - Pantalla inicial con el plan, los productos en uso y cerrar sesión; los datos llegan por la API con RLS. Añadir productos es T-005.
+  - Español e inglés, sincronizados con `users.language`, también en el correo.
+  - Diseño con las etiquetas de la landing (`DEC-037`).
+- **Commits:** `feat(extension): entrar con un enlace por correo`.
+- **Comandos para comprobarlo:** `pnpm test`, `pnpm lint`, `pnpm typecheck`, `pnpm build` y los de [«Probar el inicio de sesión»](../supabase/README.md#probar-el-inicio-de-sesión).
+- **Resultados obtenidos (2026-12-31):** pasan todas las comprobaciones. Con la extensión cargada en Edge y Brave sin ventana, y Supabase local, pasan 26 comprobaciones del recorrido completo: errores, correo, enlace pulsado desde otra web, sesión, refresco, idioma, cierre, enlace usado o ajeno, sin conexión y sesión caducada. Visto a 320, 360 y 1280 px, en claro y oscuro.
+- **Sin probar:** el popup abierto desde el icono de la barra (se probó en una pestaña), Chrome y Opera, lector de pantalla, un correo real en Gmail u Outlook y el proyecto de Supabase de producción, que necesita la configuración de [`12`](12-despliegue-y-operacion.md#1-supabase).
+- **Revisor:** pendiente (otra sesión).
 
 ### T-011 — Landing de lista de espera
 

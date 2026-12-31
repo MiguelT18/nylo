@@ -26,8 +26,8 @@ supabase functions deploy mor-webhook
 - Activar en Auth los proveedores **Google** y **Email OTP / Magic Link**; deshabilitar contraseñas.
 - Configurar las URLs de redirección permitidas:
   - panel: `https://<dominio>/auth/callback` (y previews de Vercel si aplica);
-  - extensión: origen `chrome-extension://<ID>` (para el flujo de Magic Link/OAuth).
-- Configurar el correo de Auth (plantilla de Magic Link) y, si aplica, SMTP propio.
+  - extensión: `chrome-extension://geaaodglplblnpekempdgbkhnhimelpe/auth.html`. El campo `key` del manifiesto fija ese identificador en desarrollo; Chrome Web Store asigna el suyo, así que al publicar (T-009) hay que quitar `key` del paquete, añadir aquí la dirección nueva y copiar al manifiesto la clave pública que dé la tienda.
+- Configurar el correo de Auth: copiar [`magic-link.html`](../supabase/templates/magic-link.html) y su asunto de `supabase/config.jsonc` en las plantillas **Confirm signup** (primer acceso) y **Magic Link** (los siguientes). Configurar SMTP propio (Resend): el correo incluido en Supabase solo sirve para pruebas y envía muy pocos.
 
 ### 2. Secretos de Edge Functions
 

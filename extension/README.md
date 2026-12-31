@@ -4,7 +4,7 @@ Extensión de navegador construida con **React + TypeScript + Vite** en Manifest
 
 ## Responsabilidades
 
-- Login con Google OAuth y Magic Link (RF-01).
+- Login con Magic Link; Google OAuth llega en T-012 (RF-01).
 - Alta de monitores: detección Shopify o selector visual (RF-02, RF-03).
 - Lista y gestión de monitores: pausar, reanudar, eliminar, editar frecuencia, «Revisar ahora» (RF-04).
 - Mostrar estado (`ACTIVE`/`PAUSED`/`ERROR`) y `last_checked_at` (RNF-02).
@@ -16,10 +16,13 @@ Extensión de navegador construida con **React + TypeScript + Vite** en Manifest
 ```text
 extension/
 ├── README.md
+├── index.html                    # popup
+├── auth.html                     # vuelta del enlace del correo
 ├── public/
 │   └── icons/                    # iconos de la extensión (16, 32, 48 y 128 px)
 ├── src/
 │   ├── assets/logos/             # logos e iconos de marca en SVG
+│   ├── auth/                     # canjea el enlace y confirma el acceso
 │   ├── popup/                    # UI React del popup
 │   │   └── components/
 │   ├── content/                  # Content Script: selector visual + extracción DOM
@@ -29,29 +32,23 @@ extension/
 └── tests/                        # pruebas unitarias/E2E
 ```
 
-## Archivos previstos (Días 1–4)
+## Archivos previstos
 
 | Archivo | Propósito |
 |---|---|
-| `src/popup/main.tsx` | Entrada React del popup |
-| `src/popup/App.tsx` | Vista principal (login / lista / alta) |
 | `src/popup/components/MonitorList.tsx` | Lista con estado, última revisión y acciones |
 | `src/popup/components/AddMonitorForm.tsx` | URL, regla y frecuencia |
 | `src/content/selector.ts` | Resaltado y captura de selector CSS único |
 | `src/content/extractor.ts` | Lectura del valor según selector |
 | `src/background/service-worker.ts` | Mensajería y coordinación |
-| `src/lib/supabase.ts` | Cliente Supabase Auth/DB |
-| `src/lib/storage.ts` | Persistencia de sesión/preferencias |
-| `src/i18n/index.ts` | Resolución de idioma y helper `t(key, vars)` |
-| `public/manifest.json` | Manifiesto MV3 |
 
 ## Configuración
 
-- `package.json` con React, TypeScript y Vite; `@supabase/supabase-js` se añade en T-004.
-- `vite.config.ts` sirve el popup en el puerto `5181` y genera `dist/`. El build multi-entrada (popup, background y content) se completará cuando existan esas entradas.
-- `public/manifest.json` es un Manifest V3 mínimo con el popup, los iconos y el permiso `storage`.
+- `package.json` con React, TypeScript, Vite y `@supabase/supabase-js`.
+- `vite.config.ts` sirve el popup en el puerto `5181` y genera `dist/`. El build multi-entrada incluye el popup y `auth.html`; background y content se añadirán cuando existan.
+- `public/manifest.json` es un Manifest V3 mínimo con el popup, los iconos y el permiso `storage`. Su `key` fija el identificador de la extensión en desarrollo, y `auth.html` es lo único accesible desde la web (`DEC-036`).
 - `pnpm dev:extension` (desde la raíz) sirve una vista previa web en `http://localhost:5181`; para cargar la extensión, ejecuta `pnpm build` y carga `extension/dist` en Chrome, Brave u Opera.
-- Variables de entorno públicas: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_DASHBOARD_URL`, `VITE_APP_NAME` (ver `.env.example` raíz).
+- Variables de entorno públicas: `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` (ver `.env.example` raíz). Sin ellas, el popup avisa de que el acceso no está disponible. Para probar el acceso en local, ver [`supabase/README.md`](../supabase/README.md#probar-el-inicio-de-sesión).
 
 ## Manifest V3 (base)
 
