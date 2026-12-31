@@ -19,7 +19,7 @@
 |---|---|
 | Documentación (`docs/01`–`14`, ADRs, trazabilidad, proceso) | Completa para el MVP |
 | Árbol de directorios (`extension/`, `dashboard/`, `packages/shared/`, `supabase/`, `scripts/`, `.github/`) | Creado con READMEs de módulo y `.gitkeep` |
-| Esquema SQL y RLS (`supabase/migrations/0001` a `0005`) | Probado con PGlite (`ppnpm test`) y en Supabase local (`ppnpm test:db`) |
+| Esquema SQL y RLS (`supabase/migrations/0001` a `0006`) | Probado con PGlite (`ppnpm test`) y en Supabase local (`ppnpm test:db`) |
 | Diccionarios i18n `es`/`en` en extensión y panel | Creados (65 claves, paridad verificada) |
 | Script de verificación documental (`scripts/verify-docs.py`) | Creado y ejecutado |
 | Repositorio Git (`.git`, `main`, `dev`) | Publicado en `origin`; hooks en `.githooks/`, hook Stop en `.claude/settings.json` y CI en `.github/workflows/ci.yml` |
@@ -36,6 +36,7 @@
 ## Pendientes
 
 - Implementar extensión, motor de revisión, alertas, panel y webhook MoR (T-004–T-008).
+- Landing: aplicar en producción la migración `0006` (`supabase db push`); hasta entonces un correo repetido no se avisa.
 - Landing: dominio propio (T-011).
 - Validación con 10 tiendas Shopify y 5 no Shopify; envío a Chrome Web Store (T-009).
 - Definir el alcance de «múltiples alertas» y «3 usuarios» para `AGENCY` (ver [`decisiones.md`](decisiones.md)).
