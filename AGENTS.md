@@ -72,16 +72,17 @@ No crees cuentas ni contrates servicios: las claves y cuentas las crea y las pon
 
 ## Comandos
 
-El repositorio usa **pnpm** (`DEC-027`; nunca `npm` ni `yarn`), con los workspaces de `pnpm-workspace.yaml` (`packages/shared`, `extension` y `dashboard`) y un scaffold Vite + React + TypeScript. Los comandos disponibles hoy, desde la raíz, son:
+El repositorio usa **pnpm** (`DEC-027`; nunca `npm` ni `yarn`), con los workspaces de `pnpm-workspace.yaml` (`packages/shared`, `extension`, `dashboard` y `landing`): un scaffold Vite + React + TypeScript y la landing en Astro. Los comandos disponibles hoy, desde la raíz, son:
 
 ```sh
 pnpm install
 pnpm dev                # panel Vite en http://localhost:5180
 pnpm dev:extension  # vista previa web del popup en http://localhost:5181
+pnpm dev:landing    # landing en Astro en http://localhost:5182
 pnpm test               # vitest: i18n, versión, hooks, dominio y migraciones con PGlite
 pnpm lint               # oxlint; cualquier aviso cuenta como error
-pnpm typecheck          # TypeScript estricto en los tres workspaces y en scripts/
-pnpm build              # shared + panel + extensión; salidas en dashboard/dist y extension/dist
+pnpm typecheck          # TypeScript estricto en los workspaces y en scripts/
+pnpm build              # todos los workspaces; salidas en dashboard/dist, extension/dist y landing/dist
 ```
 
 `pnpm install` activa los hooks de `.githooks/` (`commit-msg` valida el mensaje; `pre-commit` bloquea archivos prohibidos y, si hay código, ejecuta lint, tipos y pruebas). `.claude/settings.json` añade el hook Stop, que avisa una vez si queda algo sin confirmar o subir. La CI (`.github/workflows/ci.yml`) repite las comprobaciones en `dev`, `main` y los PR. Para probar la extensión como extensión, ejecuta `pnpm build` y carga `extension/dist` en Chrome, Brave u Opera; `pnpm dev:extension` solo sirve el popup como vista previa web.
@@ -109,7 +110,7 @@ Si un script no existe todavía, no lo inventes en el resumen: créalo en la tar
 ```text
 extension/          # extensión Chrome/Brave/Opera MV3: popup, content script (selector), service worker, i18n
 dashboard/          # panel web en Vercel: login, monitores, historial, facturación
-landing/            # web pública en Astro: lista de espera (aún sin crear, T-011)
+landing/            # web pública en Astro: lista de espera (T-011)
 packages/shared/    # dominio puro en TypeScript: precios, alertas, cuotas, Shopify y tipos
 supabase/
 ├── migrations/     # esquema, enums, triggers, RLS e idempotencia; una migración por cambio

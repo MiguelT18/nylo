@@ -2,3 +2,4 @@ packages:
   - packages/shared
   - extension
   - dashboard
+  - landing

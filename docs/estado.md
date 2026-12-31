@@ -62,6 +62,7 @@ Desde la raíz:
 pnpm install
 pnpm dev                # panel Vite en http://localhost:5180
 pnpm dev:extension  # vista previa web del popup en http://localhost:5181
+pnpm dev:landing    # landing en Astro en http://localhost:5182
 pnpm test               # vitest
 ppnpm test:db        # migraciones en Supabase local (ver supabase/README.md)
 pnpm lint               # oxlint
@@ -70,7 +71,7 @@ pnpm build              # shared + panel + extensión; salidas en dashboard/dist
 python scripts/verify-docs.py
 ```
 
-Los puertos `5180` y `5181` se eligieron para no chocar con otros proyectos Vite locales.
+Los puertos `5180` a `5182` se eligieron para no chocar con otros proyectos Vite locales.
 
 Para probar la extensión como extensión: `pnpm build` y cargar `extension/dist` en Chrome, Brave u Opera. `pnpm dev:extension` solo sirve el popup como vista previa web.
 

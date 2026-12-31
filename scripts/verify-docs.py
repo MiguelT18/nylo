@@ -14,7 +14,7 @@ def load_json(path):
 
 
 def check_i18n():
-    for app in ("extension", "dashboard"):
+    for app in ("extension", "dashboard", "landing"):
         base = os.path.join(ROOT, app, "src", "i18n")
         es_path = os.path.join(base, "es.json")
         en_path = os.path.join(base, "en.json")

@@ -5,6 +5,7 @@ desktop.ini
 node_modules/
 dist/
 dist-web/
+.astro/
 coverage/
 .vercel/
 .turbo/

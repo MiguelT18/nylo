@@ -10,6 +10,7 @@
   "scripts": {
     "dev": "pnpm --filter @nylo/dashboard dev",
     "dev:extension": "pnpm --filter @nylo/extension dev",
+    "dev:landing": "pnpm --filter @nylo/landing dev",
     "build": "pnpm --recursive --workspace-concurrency=1 run build",
     "typecheck": "pnpm --recursive run typecheck && tsc -p scripts",
     "test": "vitest run",
