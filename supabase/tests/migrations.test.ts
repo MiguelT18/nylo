@@ -1,12 +1,19 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
 import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import postgres from 'postgres';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PLAN_LIMITS } from '../../packages/shared/src/index.ts';
 
 const A = '00000000-0000-0000-0000-00000000000a';
 const B = '00000000-0000-0000-0000-00000000000b';
 const MIGRATIONS = new URL('../migrations/', import.meta.url);
+
+// `npm test` usa PGlite; `npm run test:db`, el Supabase local. La dirección es
+// fija a propósito: las pruebas borran los usuarios y no deben salir del equipo.
+const ON_SUPABASE = process.env.MODE === 'supabase';
+const connect = (user = 'postgres') =>
+  postgres({ host: '127.0.0.1', port: 54322, database: 'postgres', user, password: 'postgres', max: 1, onnotice() {} });
 
 // Lo mínimo que aporta Supabase, con sus permisos por defecto sobre public.
 const SUPABASE_STUB = `
@@ -14,27 +21,52 @@ const SUPABASE_STUB = `
   create schema auth;
   create table auth.users (id uuid primary key, email varchar, raw_user_meta_data jsonb default '{}');
   create function auth.uid() returns uuid language sql stable
-    as $$ select nullif(current_setting('test.uid', true), '')::uuid $$;
+    as $$ select (nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub')::uuid $$;
   grant usage on schema auth, public to anon, authenticated, service_role;
   alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
   alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;
 `;
 
-let db: PGlite;
-
-async function as(role: 'anon' | 'authenticated' | 'service_role', uid = '') {
-  await db.exec(`reset role; select set_config('test.uid', '${uid}', false); set role ${role};`);
+interface Database {
+  exec(sql: string): Promise<unknown>;
+  query<T>(sql: string, params?: unknown[]): Promise<{ rows: T[] }>;
+  close(): Promise<void>;
 }
+
+function openSupabase(user?: string): Database {
+  const sql = connect(user);
+  return {
+    exec: (text) => sql.unsafe(text),
+    query: async <T>(text: string, params: unknown[] = []) => ({
+      rows: [...(await sql.unsafe(text, params as postgres.ParameterOrJSON<never>[]))] as T[],
+    }),
+    close: () => sql.end(),
+  };
+}
+
+async function openPglite(): Promise<Database> {
+  const pglite = new PGlite({ extensions: { pgcrypto } });
+  await pglite.exec(SUPABASE_STUB);
+  const files = readdirSync(MIGRATIONS).filter((name) => name.endsWith('.sql'));
+  for (const name of files.toSorted()) await pglite.exec(readFileSync(new URL(name, MIGRATIONS), 'utf8'));
+  return pglite;
+}
+
+let db: Database;
+
+const session = (role: 'anon' | 'authenticated' | 'service_role', uid = '') =>
+  `reset role; select set_config('request.jwt.claims', '${uid && JSON.stringify({ sub: uid, role })}', false); set role ${role};`;
+
+const as = (...args: Parameters<typeof session>) => db.exec(session(...args));
 
 async function rows<T>(sql: string, params: unknown[] = []): Promise<T[]> {
   return (await db.query<T>(sql, params)).rows;
 }
 
+const CREATE = `select * from create_monitor($1, 'Producto', 'ANY', '19.99', true, null, $2)`;
+
 const create = (interval: number | null = null, url = 'https://example.com/p') =>
-  rows<{ id: string; interval_hours: number }>(
-    `select * from create_monitor($1, 'Producto', 'ANY', '19.99', true, null, $2)`,
-    [url, interval],
-  );
+  rows<{ id: string; interval_hours: number }>(CREATE, [url, interval]);
 
 const setPlan = async (uid: string, plan: string) => {
   await as('service_role');
@@ -54,10 +86,13 @@ const applyEvent = async (id: string, plan: string | null, uid: string | null, e
 };
 
 beforeAll(async () => {
-  db = new PGlite({ extensions: { pgcrypto } });
-  await db.exec(SUPABASE_STUB);
-  const files = readdirSync(MIGRATIONS).filter((name) => name.endsWith('.sql'));
-  for (const name of files.toSorted()) await db.exec(readFileSync(new URL(name, MIGRATIONS), 'utf8'));
+  db = ON_SUPABASE ? openSupabase() : await openPglite();
+  // Otro proyecto podría usar el mismo puerto: sin las tablas de Nylo no se borra nada.
+  const [found] = await rows<{ nylo: boolean }>(`select to_regclass('public.monitors') is not null as nylo`);
+  if (!found?.nylo) {
+    await db.close();
+    throw new Error('La base de 127.0.0.1:54322 no tiene las migraciones de Nylo');
+  }
 }, 60_000);
 
 beforeEach(async () => {
@@ -229,5 +264,49 @@ describe('eventos de suscripción', () => {
     expect(await applyEvent('e1', 'PRO', null, 'nadie@example.com')).toBe('USER_NOT_FOUND');
     expect(await applyEvent('e2', null, A)).toBe('UNKNOWN_PLAN');
     expect(await rows('select event_id from webhook_events where processed_at is null')).toHaveLength(2);
+  });
+});
+
+// PGlite solo admite una conexión y no tiene los roles internos de Supabase.
+describe.runIf(ON_SUPABASE)('solo en Supabase', () => {
+  it('dos altas simultáneas no superan la cuota', async () => {
+    await as('authenticated', A);
+    await create();
+    await create();
+
+    const other = openSupabase();
+    try {
+      await other.exec(session('authenticated', A));
+      await db.exec('begin');
+      await create();
+      const second = other.query(CREATE, ['https://example.com/p', null]).then(
+        () => 'creado',
+        (error: Error) => error.message,
+      );
+      await vi.waitFor(async () => {
+        const waiting = await rows(`select 1 from pg_locks where not granted and locktype = 'transactionid'`);
+        expect(waiting).toHaveLength(1);
+      });
+      await db.exec('commit');
+      expect(await second).toBe('PLAN_LIMIT_REACHED');
+    } finally {
+      await db.exec('rollback');
+      await other.close();
+    }
+    expect(await rows('select id from monitors')).toHaveLength(3);
+  });
+
+  it('el rol de Auth crea el usuario y sincroniza su correo', async () => {
+    const auth = openSupabase('supabase_auth_admin');
+    const id = '00000000-0000-0000-0000-00000000000c';
+    try {
+      await auth.query(`insert into auth.users (id, email, raw_user_meta_data) values ($1, 'c@example.com', '{"language":"en"}')`, [id]);
+      await auth.query(`update auth.users set email = 'c2@example.com' where id = $1`, [id]);
+    } finally {
+      await auth.close();
+    }
+    expect(await rows('select email, language, plan_tier from users where id = $1', [id])).toEqual([
+      { email: 'c2@example.com', language: 'en', plan_tier: 'FREE' },
+    ]);
   });
 });

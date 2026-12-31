@@ -17,6 +17,7 @@
     "build": "npm run build -w packages/shared && npm run build -w dashboard && npm run build -w extension",
     "typecheck": "npm run typecheck --workspaces --if-present && tsc -p scripts",
     "test": "vitest run",
+    "test:db": "vitest run --mode supabase supabase/tests",
     "lint": "oxlint --deny-warnings",
     "prepare": "git config core.hooksPath .githooks || exit 0"
   },
@@ -24,6 +25,8 @@
     "@electric-sql/pglite": "^0.6.4",
     "@types/node": "^24.19.5",
     "oxlint": "^1.100.0",
+    "postgres": "^4.4.0",
+    "supabase": "^3.8.0",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
   }

@@ -125,6 +125,7 @@ nylo/
 │       └── tests/
 ├── supabase/
 │   ├── README.md
+│   ├── config.jsonc                # Entorno local
 │   ├── migrations/
 │   │   ├── 0001_init.sql           # Esquema, enums, índices, trigger y RLS
 │   │   └── 0002_harden_quotas_and_permissions.sql
@@ -155,6 +156,7 @@ npm install
 npm run dev            # panel: http://localhost:5180
 npm run dev:extension  # vista previa del popup: http://localhost:5181
 npm test
+npm run test:db        # migraciones en Supabase local; ver supabase/README.md
 npm run lint
 npm run typecheck
 npm run build          # dashboard/dist y extension/dist

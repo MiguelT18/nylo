@@ -12,7 +12,6 @@
 
 | ID | Tarea | RF/RNF | Dependencias |
 |---|---|---|---|
-| T-002 | Supabase local: `supabase init`, `supabase start`, aplicar `0001_init.sql`, y `0002_harden_quotas_and_permissions.sql`, repetir las pruebas en Supabase real y comprobar dos altas simultáneas al límite de cuota | RF-01, RF-06 | T-001 |
 | T-004 | Extensión base: popup React + TS, cliente Supabase, Google OAuth y Magic Link | RF-01, RNF-01, RNF-03 | T-001, T-002 |
 | T-005 | Alta de monitor: detección Shopify (`/products/[handle].json`) + selector visual y extracción inicial. Antes, comparar `/products/[handle].js` y `.json` en varias tiendas reales: cuál incluye `available` por producto y variante, y en qué formato da cada uno el precio (puede cambiar entre los dos). Resolver el respaldo del caso borde 1 (un monitor Shopify no tiene `css_selector`). Definir la RPC para reseleccionar el elemento. La URL canónica descarta `?variant=` y se lee la primera variante: avisar si el usuario estaba viendo otra. Si el texto elegido da `INVALID_PRICE`, mostrar el motivo y dejar reseleccionar solo el precio (`DEC-021`); avisar también si captura texto además del precio | RF-02, RF-03 | T-004, T-003 |
 | T-006 | Motor de revisión (`check-monitors`) + alertas Telegram/Resend + «Última revisión» y «Revisar ahora». Al recuperar un monitor en `ERROR` con el cupo lleno, guardar la lectura con `status = 'PAUSED'` ([`05`](05-procesos-de-negocio.md#p2--evaluación-periódica-y-disparo-de-alertas-cron)) y probarlo | RF-04, RF-05, RNF-02, RNF-04 | T-002, T-003, T-004 |
@@ -26,6 +25,22 @@
 Ninguna tarea actualmente en curso.
 
 ## En revisión
+
+### T-002 — Supabase local
+
+- **Fecha de paso a revisión:** 2026-12-30
+- **Agente:** sesión Claude Code.
+- **Requisitos:** RF-01, RF-06.
+- **Qué se hizo:**
+  - CLI de Supabase como dependencia de desarrollo y `supabase/config.jsonc`. Solo se arranca la base de datos (`DEC-022`).
+  - La suite de migraciones corre sin cambios en PGlite (`npm test`) y en Supabase real (`npm run test:db`). La segunda usa una dirección local fija y se niega a empezar si la base no es la de Nylo.
+  - Dos pruebas solo para Supabase real: dos altas simultáneas al límite de cuota, y alta y cambio de correo con el rol de Auth.
+- **Commits:** `test(supabase): probar las migraciones en Supabase local`.
+- **Comandos para comprobarlo:** los de [`supabase/README.md`](../supabase/README.md#puesta-en-marcha-local).
+- **Resultados obtenidos (2026-12-30):** Postgres 17.12 de Supabase aplica las dos migraciones, también tras `db reset`; 29 pruebas pasan 7 de 7 veces. Sin el bloqueo de fila, la prueba de altas simultáneas falla, como debe.
+- **Avisos de `supabase db advisors` (no bloquean):** seis políticas RLS recalculan `auth.uid()` en cada fila y tres funciones no fijan `search_path`. Se corrigen con una migración nueva; pendiente de decidir cuándo.
+- **Sin probar:** el registro real con Google o Magic Link y el acceso por la API, que necesitan los servicios de Auth y API (T-004).
+- **Revisor:** pendiente (otra sesión).
 
 ### T-003 — Dominio compartido
 
