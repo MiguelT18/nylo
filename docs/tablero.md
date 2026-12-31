@@ -13,7 +13,6 @@
 | ID | Tarea | RF/RNF | Dependencias |
 |---|---|---|---|
 | T-012 | Botón «Continuar con Google» en la extensión con `chrome.identity`. **Necesita de Miguel** las credenciales de Google OAuth en Supabase | RF-01 | T-004 |
-| T-005 | Alta de monitor: detección Shopify (`/products/[handle].json`) + selector visual y extracción inicial. Antes, comparar `/products/[handle].js` y `.json` en varias tiendas reales: cuál incluye `available` por producto y variante, y en qué formato da cada uno el precio (puede cambiar entre los dos). Resolver el respaldo del caso borde 1 (un monitor Shopify no tiene `css_selector`). Definir la RPC para reseleccionar el elemento. La URL canónica descarta `?variant=` y se lee la primera variante: avisar si el usuario estaba viendo otra. Si el texto elegido da `INVALID_PRICE`, mostrar el motivo y dejar reseleccionar solo el precio (`DEC-021`); avisar también si captura texto además del precio | RF-02, RF-03 | T-004, T-003 |
 | T-006 | Motor de revisión (`check-monitors`) + alertas Telegram/Resend + «Última revisión» y «Revisar ahora». Al recuperar un monitor en `ERROR` con el cupo lleno, guardar la lectura con `status = 'PAUSED'` ([`05`](05-procesos-de-negocio.md#p2--evaluación-periódica-y-disparo-de-alertas-cron)) y probarlo | RF-04, RF-05, RNF-02, RNF-04 | T-002, T-003, T-004 |
 | T-007 | Panel web en Vercel: login, monitores, historial, gráfica simple y exportación CSV; i18n completo | RF-04, RF-05, RNF-03 | T-002, T-003, T-004 |
 | T-008 | Cobros MoR: checkout, webhook idempotente y cambio de `plan_tier` | RF-06 | T-002, T-007 |
@@ -22,7 +21,12 @@
 
 ## En curso
 
-Ninguna tarea en curso.
+### T-005 — Alta de monitor
+
+- **Fecha de inicio:** 2026-12-31
+- **Agente:** sesión Claude Code.
+- **Requisitos:** RF-02, RF-03. Depende de T-004, que sigue en revisión.
+- **Alcance:** Alta de monitor: detección Shopify (`/products/[handle].json`) + selector visual y extracción inicial. Antes, comparar `/products/[handle].js` y `.json` en varias tiendas reales: cuál incluye `available` por producto y variante, y en qué formato da cada uno el precio (puede cambiar entre los dos). Resolver el respaldo del caso borde 1 (un monitor Shopify no tiene `css_selector`). Definir la RPC para reseleccionar el elemento. La URL canónica descarta `?variant=` y se lee la primera variante: avisar si el usuario estaba viendo otra. Si el texto elegido da `INVALID_PRICE`, mostrar el motivo y dejar reseleccionar solo el precio (`DEC-021`); avisar también si captura texto además del precio
 
 ## En revisión
 
