@@ -172,3 +172,19 @@ Palancas de control: cuotas por plan, lotes del cron, timeout de fetch, caché e
 - **Edge Functions:** conservar la versión anterior desplegada/etiquetada y volver a desplegarla si una release rompe el motor.
 - **Panel:** Vercel permite promover un despliegue anterior inmediatamente.
 - **Extensión:** la versión publicada en Chrome Web Store se puede revertir o publicar una corrección; los usuarios actualizan en horas/días, por lo que hay que ser compatible con el esquema durante la transición.
+
+## Docker local sin Docker Desktop
+
+Instalado el 2026-12-30 en el equipo de Miguel (`DEC-022`). Vale para cualquier proyecto, no solo para Nylo.
+
+| Pieza | Dónde |
+|---|---|
+| Motor, Compose y Buildx | Paquetes `docker.io`, `docker-compose-v2` y `docker-buildx` de Ubuntu 24.04 (WSL) |
+| Arranque | `systemd=true` en `/etc/wsl.conf` (copia previa en `/etc/wsl.conf.bak-docker`); el motor se activa al usar el socket |
+| Acceso desde Windows | `/etc/systemd/system/docker.socket.d/windows.conf` (`127.0.0.1:2375`) y la variable de usuario `DOCKER_HOST` |
+| Red de WSL | `networkingMode=mirrored` en `%USERPROFILE%\.wslconfig`; sin él, `run` y `exec` desde Windows no muestran salida |
+| Encender y apagar | `docker-up.cmd` y `docker-down.cmd` en `%USERPROFILE%\.local\bin` |
+
+- El cliente `docker` de Windows sigue siendo el que instaló Docker Desktop. Si se desinstala, hace falta instalar el cliente aparte.
+- Las imágenes y los volúmenes de Docker Desktop no pasan al motor nuevo.
+- Para volver a Docker Desktop: borrar `DOCKER_HOST` y `.wslconfig`, y ejecutar `wsl --shutdown`.

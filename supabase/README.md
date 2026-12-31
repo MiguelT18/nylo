@@ -41,13 +41,15 @@ Ver el diccionario completo en [Modelo de datos](../docs/04-modelo-de-datos.md).
 
 La CLI se instala con `npm install`. Se arranca solo la base de datos.
 
-**Docker solo desde la terminal, nunca Docker Desktop** (`DEC-022`): no ejecutes `docker desktop start` ni abras su aplicación. El motor es Docker Engine dentro de Ubuntu (WSL) y se apaga al terminar. **Aún no está instalado:** hasta entonces no ejecutes los comandos de Supabase local (`npm test` no necesita Docker) y avisa a Miguel.
+**Docker solo desde la terminal, nunca Docker Desktop** (`DEC-022`): no ejecutes `docker desktop start` ni abras su aplicación. El motor es Docker Engine en Ubuntu (WSL). `docker-up` lo enciende y `docker-down` lo apaga (están en `%USERPROFILE%\.local\bin`; en Git Bash, `cmd.exe //c docker-up.cmd`). Escucha solo en `127.0.0.1:2375`, sin contraseña: **nunca lo abras a la red**. Los programas lo encuentran con `DOCKER_HOST=tcp://127.0.0.1:2375`; una terminal abierta antes de la instalación necesita definirla. Un volumen con ruta `C:\` no funciona: usa `wsl docker compose` desde la carpeta del proyecto. La instalación está en [`docs/12`](../docs/12-despliegue-y-operacion.md#docker-local-sin-docker-desktop).
 
 ```sh
+docker-up              # enciende Docker Engine
 npx supabase db start  # solo Postgres; crea la base y aplica las migraciones
 npm run test:db        # la suite de migraciones en Supabase real; borra los usuarios locales
 npx supabase db reset  # recrea la base desde cero
 npx supabase stop
+docker-down            # salvo que haya otros contenedores en uso
 ```
 
 La base queda en `127.0.0.1:54322`. La primera vez se descargan varias imágenes: además de Postgres, la CLI usa un momento las de Auth, Storage y Realtime para crear sus esquemas, pero no las deja en marcha.

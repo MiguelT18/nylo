@@ -88,16 +88,18 @@ npm run build          # shared + panel + extensión; salidas en dashboard/dist 
 Supabase se desarrolla y se prueba siempre contra la base **local**; producción solo recibe migraciones ya probadas:
 
 ```sh
+docker-up              # enciende Docker Engine
 npx supabase db start  # solo Postgres; crea la base y aplica las migraciones
 npm run test:db        # la suite de migraciones en Supabase real; borra los usuarios locales
 npx supabase db reset  # recrea la base desde cero
 npx supabase stop
+docker-down            # salvo que haya otros contenedores en uso
 supabase functions serve
 supabase gen types typescript --local > packages/shared/src/types/database.types.ts
 supabase db push       # solo con autorización expresa y tras probar la migración en local
 ```
 
-**Docker solo desde la terminal, nunca Docker Desktop** (`DEC-022`): no ejecutes `docker desktop start` ni abras su aplicación. El motor es Docker Engine dentro de Ubuntu (WSL) y se apaga al terminar. **Aún no está instalado:** hasta entonces no ejecutes los comandos de Supabase local (`npm test` no necesita Docker) y avisa a Miguel. Se arranca solo la base de datos. Si una prueba necesita otro servicio de Supabase, dile antes a Miguel cuál y por qué (`DEC-022`).
+**Docker solo desde la terminal, nunca Docker Desktop** (`DEC-022`): no ejecutes `docker desktop start` ni abras su aplicación. El motor es Docker Engine en Ubuntu (WSL). `docker-up` lo enciende y `docker-down` lo apaga (están en `%USERPROFILE%\.local\bin`; en Git Bash, `cmd.exe //c docker-up.cmd`). Escucha solo en `127.0.0.1:2375`, sin contraseña: **nunca lo abras a la red**. Los programas lo encuentran con `DOCKER_HOST=tcp://127.0.0.1:2375`; una terminal abierta antes de la instalación necesita definirla. Un volumen con ruta `C:\` no funciona: usa `wsl docker compose` desde la carpeta del proyecto. La instalación está en [`docs/12`](docs/12-despliegue-y-operacion.md#docker-local-sin-docker-desktop). Se arranca solo la base de datos. Si una prueba necesita otro servicio de Supabase, dile antes a Miguel cuál y por qué (`DEC-022`).
 
 Si un script no existe todavía, no lo inventes en el resumen: créalo en la tarea de infraestructura que corresponda. Los comandos de despliegue y secretos están en `docs/12-despliegue-y-operacion.md` y solo se ejecutan con autorización.
 
