@@ -40,7 +40,6 @@
   "steps.checkBody": "It looks again without you opening the tab.",
   "steps.alertTitle": "You get the alert",
   "steps.alertBody": "On Telegram or email, when something changes.",
-  "steps.example": "Example",
   "faq.title": "Three questions",
   "faq.whenQuestion": "When does it launch?",
   "faq.whenAnswer": "There is no date yet. Once there is, you’ll hear it by email.",
