@@ -32,7 +32,9 @@
   - **T-007.2:** lista de productos con estado, último valor y última revisión, y las cuotas del plan.
   - **T-007.3:** detalle con historial, gráfica simple y exportación CSV.
 - **En las tres:** estados vacío, de carga, de error y de sesión caducada; «no lo sé» ante un dato dudoso (`DEC-039`); español e inglés.
-- **Espera:** que Miguel elija la dirección visual. Hasta entonces solo avanzan la sesión, los datos y las pruebas.
+- **Hecho hasta ahora:** sesión compartida con la extensión en `packages/session` (`DEC-040`), lectura de monitores e historial, puntos de la gráfica, CSV y datos de ejemplo. Con Supabase local se comprobó el acceso completo, que cada cuenta solo ve lo suyo, el cupo de `FREE` y la sesión no válida.
+- **Espera:** que Miguel elija la dirección visual entre las tres maquetas del 2026-12-31 (líneas de precio, perchero o tique). Sin eso no se programa la interfaz.
+- **Por decidir:** qué es el historial «básico» de `FREE` (`IDEA-004`). Hoy la base deja leer todo el historial propio; el límite de CSV solo se podrá aplicar en la pantalla.
 
 ### T-014 — Prueba con 20 tiendas que no son Shopify
 
