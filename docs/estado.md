@@ -36,7 +36,6 @@
 ## Pendientes
 
 - Implementar extensión, motor de revisión, alertas, panel y webhook MoR (T-004–T-008).
-- Landing: aplicar en producción la migración `0006` (`supabase db push`); hasta entonces un correo repetido no se avisa.
 - Landing: dominio propio (T-011).
 - Validación con 10 tiendas Shopify y 5 no Shopify; envío a Chrome Web Store (T-009).
 - Definir el alcance de «múltiples alertas» y «3 usuarios» para `AGENCY` (ver [`decisiones.md`](decisiones.md)).

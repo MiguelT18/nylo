@@ -102,7 +102,7 @@ La clave `service_role` **nunca** se configura en Vercel.
 
 ## Landing de lista de espera
 
-`pnpm build` la deja en `landing/dist` como sitio estático. Lee del `.env` de la raíz, al compilar, `PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_ANON_KEY` y `PUBLIC_SITE_URL` ([`.env.example`](../.env.example)). Sin las dos primeras, el formulario dice que el registro no está disponible. Las migraciones `0004` y `0005` ya están en producción; falta aplicar `0006` (aviso de correo repetido).
+`pnpm build` la deja en `landing/dist` como sitio estático. Lee del `.env` de la raíz, al compilar, `PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_ANON_KEY` y `PUBLIC_SITE_URL` ([`.env.example`](../.env.example)). Sin las dos primeras, el formulario dice que el registro no está disponible. Las migraciones `0004` a `0006` ya están en producción.
 
 La política de privacidad está en [`landing/src/privacy/`](../landing/src/privacy/es.md), igual en los dos idiomas. El nombre y el domicilio del responsable no van al repositorio, que es público: se ponen al compilar desde `PUBLIC_LEGAL_NAME` y `PUBLIC_LEGAL_ADDRESS`. Si faltan, el párrafo del responsable se sustituye por uno sin esos datos, con el correo de contacto. La fecha está en [`updated.json`](../landing/src/privacy/updated.json): el hook de commit la pone al día cuando cambia el texto, y una prueba falla si no coincide (`node scripts/stamp-privacy.ts`).
 
