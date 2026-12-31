@@ -106,7 +106,7 @@ La clave `service_role` **nunca** se configura en Vercel.
 
 La política de privacidad está en [`landing/src/privacy/`](../landing/src/privacy/es.md), igual en los dos idiomas. El nombre y el domicilio del responsable no van al repositorio, que es público: se ponen al compilar desde `PUBLIC_LEGAL_NAME` y `PUBLIC_LEGAL_ADDRESS`. Si faltan, el párrafo del responsable se sustituye por uno sin esos datos, con el correo de contacto. La fecha está en [`updated.json`](../landing/src/privacy/updated.json): el hook de commit la pone al día cuando cambia el texto, y una prueba falla si no coincide (`node scripts/stamp-privacy.ts`).
 
-En Vercel, el proyecto usa `landing` como carpeta raíz y necesita esas variables y las dos de Supabase; si falta alguna, la compilación de producción falla. [`landing/vercel.json`](../landing/vercel.json) solo despliega desde `main`. `PUBLIC_SITE_URL` se añade al tener dominio.
+En Vercel, el proyecto usa `landing` como carpeta raíz y necesita esas variables y las dos de Supabase; si falta alguna, la compilación de producción falla. [`landing/vercel.json`](../landing/vercel.json) solo despliega desde `main`. Está publicada en <https://nylo.vercel.app>, que es el valor de `PUBLIC_SITE_URL`; si se añade un dominio, hay que cambiarlo y volver a desplegar.
 
 ## Matriz de secretos y visibilidad
 

@@ -32,7 +32,7 @@ Ninguna tarea en curso.
 - **Commits:** `c9a7bb8`, `356683d`, `e3469a1`, `27da26b`, `c3d1e1b`, `1a0673e`, `351fe95` y el de los ajustes de `DEC-031`.
 - **Comprobar:** `pnpm test`, `pnpm lint`, `pnpm typecheck`, `pnpm build`, `python scripts/verify-docs.py`, `pnpm test:db` y `pnpm dev:landing`.
 - **Resultados:** pasan las comprobaciones; sin desplazamiento horizontal a 320 px en Edge y Firefox 162; Lighthouse móvil 92/94 de rendimiento y 100 en accesibilidad, buenas prácticas y SEO. `pnpm test:db` (36) se ejecutó antes de reordenar las ayudas de su prueba.
-- **Añadido después:** límite de altas por red (`DEC-032`), política de privacidad en los dos idiomas y ajustes de Vercel. La API real de Supabase está probada.
+- **Añadido después:** límite de altas por red (`DEC-032`), política de privacidad en los dos idiomas y ajustes de Vercel. La API real de Supabase está probada. Publicada el 2026-12-31 en <https://nylo.vercel.app>.
 - **Sin probar:** lector de pantalla, teléfono real, TikTok, ampliación al 200 %, Chrome, Brave y Opera.
 
 ## Bloqueado
