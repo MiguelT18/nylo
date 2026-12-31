@@ -21,6 +21,7 @@ Esta carpeta reúne la documentación técnica y funcional del **Monitor de Prec
 | 13 | [Identidad y go-to-market](13-identidad-y-go-to-market.md) | Marketing, producto | Nombres, contenido y meta de validación |
 | 14 | [Landing de lista de espera](14-landing-lista-de-espera.md) | Diseño, desarrollo | Estructura, arte, animaciones y formulario |
 | — | Política de privacidad de la landing: [español](privacidad/privacidad-es.md) e [inglés](privacidad/privacy-en.md) | Producto, legal | Texto completo para `/privacidad` y `/en/privacy`; faltan la fecha y el domicilio |
+| — | Política de privacidad vigente de la landing ([`es`](../landing/src/privacy/es.md), [`en`](../landing/src/privacy/en.md)) | Producto, desarrollo | Texto que se publica en `/privacidad` y `/en/privacy`, sin los datos del responsable |
 | — | [Trazabilidad](trazabilidad.md) | Todo el equipo | Requisito → componente → prueba |
 | — | [Estado](estado.md) | Todo el equipo | Foto actual, siguiente paso y pendientes |
 | — | [Tablero](tablero.md) | Todo el equipo | Única fuente del estado de las tareas |
