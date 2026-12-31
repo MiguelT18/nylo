@@ -125,9 +125,12 @@ Lógica pura y sin dependencias del navegador, reutilizada por extensión, panel
 
 - `pricing/normalize-price.ts` — normalización de precios internacionales.
 - `alerts/evaluate-alert.ts` — reglas `ANY`, `PRICE_DROP`, `STOCK`.
+- `readings/read-value.ts` — qué dice un valor guardado: precio, stock o «no lo sé» (`DEC-039`).
 - `plans/limits.ts` — límites de monitores y frecuencia por plan.
 - `shopify/detect.ts` — normalización de URL, detección y parseo de producto.
 - `types/` — tipos `PlanTier`, `MonitorStatus`, `AlertRule`, `Monitor`, `HistoryEntry`, `User`.
+
+**Sesión compartida (`packages/session/`):** envío del enlace mágico, canje del código y lectura de la cuenta. La usan la extensión y el panel, cada uno con su almacén y su página de vuelta (`DEC-040`).
 
 ### 3. Supabase (`supabase/`)
 
@@ -269,6 +272,7 @@ extension/        → Frontend MV3 (popup, content script, background, i18n)
 dashboard/        → Panel web Vercel
 landing/          → Landing pública en Astro (T-011)
 packages/shared/  → Lógica pura de dominio reutilizable
+packages/session/ → Acceso con enlace mágico para extensión y panel
 supabase/         → Migraciones SQL, RLS, Edge Functions y pruebas de backend
 docs/             → Esta documentación y ADRs
 scripts/          → Automatización local/CI

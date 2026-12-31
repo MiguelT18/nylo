@@ -72,6 +72,10 @@ docker-down
 - Correos: `http://127.0.0.1:54324`. No sale ninguno del equipo.
 - `pnpm supabase start` desde Windows falla: la plantilla del correo se monta como volumen y el motor no admite rutas `C:\`.
 
+### Datos de ejemplo para el panel
+
+Con los servicios encendidos, entra una vez en el panel con un correo de prueba y ejecuta `node scripts/seed-example.ts ana@ejemplo.test PRO`. Crea ocho productos rotulados «Ejemplo» que cubren todos los estados. La dirección es fija y local: no puede escribir en producción.
+
 En un proyecto remoto:
 
 ```text

@@ -27,7 +27,8 @@
 | Dominio compartido (`packages/shared`) | Precios, alertas, planes y Shopify con pruebas (T-003); stock en ocho idiomas y «no lo sé» ante la duda (T-013, en revisión); la extensión usa los límites de plan |
 | Landing (`landing/`, Astro) | Página `es`/`en`, formulario y lista de espera en la base; con arte, animaciones, página de gracias, política de privacidad fechada sola y pie de contacto; publicada en Vercel desde `main` |
 | Extensión | Inicio de sesión con enlace mágico, sesión, idioma y pantalla de cuenta (T-004, en revisión) |
-| Panel y funciones | Placeholder visual del panel con la [marca](13-identidad-y-go-to-market.md#logo); funcionalidades pendientes |
+| Panel | Sesión, lectura de datos, gráfica y CSV programados y probados, sin pantallas: la interfaz espera la dirección visual (T-007) |
+| Edge Functions | Pendientes (T-006, T-008) |
 
 ## Siguiente paso
 
@@ -75,7 +76,7 @@ pnpm dev:landing    # landing en Astro en http://localhost:5182
 pnpm test               # vitest
 pnpm test:db        # migraciones en Supabase local (ver supabase/README.md)
 pnpm lint               # oxlint
-pnpm typecheck          # TypeScript estricto en los tres workspaces y en scripts/
+pnpm typecheck          # TypeScript estricto en los workspaces y en scripts/
 pnpm build              # shared + panel + extensión; salidas en dashboard/dist y extension/dist
 python scripts/verify-docs.py
 ```

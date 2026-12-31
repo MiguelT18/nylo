@@ -95,6 +95,9 @@ dashboard/src/i18n/
 | `status.ACTIVE` | Activo | Active |
 | `status.PAUSED` | Pausado | Paused |
 | `status.ERROR` | Error | Error |
+| `stock.IN_STOCK` | En stock | In stock |
+| `stock.OUT_OF_STOCK` | Agotado | Out of stock |
+| `reading.unknown` | No lo sé | I don't know |
 | `plans.limitReached` | Has alcanzado el límite de tu plan. Actualiza a Pro. | You've reached your plan limit. Upgrade to Pro. |
 | `plans.intervalNotAllowed` | Tu plan no permite esta frecuencia. | Your plan doesn't allow this frequency. |
 | `plans.name.FREE` | Gratis | Free |
@@ -102,6 +105,12 @@ dashboard/src/i18n/
 | `plans.name.AGENCY` | Agencia | Agency |
 | `history.exportCsv` | Exportar CSV | Export CSV |
 | `history.empty` | Todavía no hay cambios registrados | No changes recorded yet |
+| `csv.product` | Producto | Product |
+| `csv.url` | URL | URL |
+| `csv.date` | Fecha (UTC) | Date (UTC) |
+| `csv.value` | Valor | Value |
+| `csv.currency` | Moneda | Currency |
+| `csv.original` | Texto de la tienda | Store text |
 | `settings.language` | Idioma | Language |
 | `settings.language.es` | Español | Spanish |
 | `settings.language.en` | Inglés | English |

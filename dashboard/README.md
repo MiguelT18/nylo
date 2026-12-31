@@ -47,6 +47,17 @@ dashboard/
 - `service_role` nunca se configura aquí.
 - Build Vite a `dist/`; framework preset Vite en Vercel.
 
+## Qué hay en `src/lib/`
+
+| Archivo | Propósito |
+|---|---|
+| `auth.ts`, `supabase.ts`, `storage.ts` | Sesión con [`packages/session`](../packages/session/README.md); el enlace vuelve a `/auth/callback` |
+| `monitors.ts` | Lee monitores e historial, por páginas, con RLS |
+| `problem.ts` | Distingue sesión caducada, sin conexión y otro fallo |
+| `series.ts` | Puntos de la gráfica; se corta donde no se sabe el precio |
+| `csv.ts` | CSV con el valor leído y el texto de la tienda; neutraliza fórmulas |
+| `format.ts`, `route.ts` | Importes, «hace 5 min» y direcciones del panel |
+
 ## Reglas de implementación
 
 - RLS protege todas las consultas; no confiar en filtros solo de UI.
