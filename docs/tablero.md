@@ -27,7 +27,18 @@ Ninguna tarea actualmente en curso.
 
 ## En revisión
 
-Ninguna tarea en revisión.
+### T-003 — Dominio compartido
+
+- **Fecha de paso a revisión:** 2026-12-30
+- **Agente:** sesión Claude Code. Se empezó con T-001 aún en revisión, a petición de Miguel.
+- **Requisitos:** RF-02, RF-05, RF-06.
+- **Qué se hizo:** en `packages/shared`, lectura, comparación y presentación de precios; reglas de alerta y estado de stock; límites por plan, con una prueba que los compara con el SQL; URL y lectura de producto de Shopify.
+- **Se aparta del pseudocódigo del PDF en:** `DEC-020` y `DEC-021`.
+- **Commits:** en `origin/dev`, con ámbitos `precios`, `alertas`, `planes` y `shopify`.
+- **Comandos para comprobarlo:** `npm test`, `npm run lint` y `npm run typecheck`.
+- **Resultados obtenidos (2026-12-30):** 163 pruebas pasan, incluidas todas las `T-PRICE` y `T-ALERT`.
+- **Sin probar:** respuestas de tiendas Shopify reales. Si no publican `available`, la función devuelve `null` y la regla `STOCK` necesitará otra fuente (T-005).
+- **Revisor:** pendiente (otra sesión).
 
 ## Bloqueado
 
@@ -84,16 +95,3 @@ Ninguna tarea bloqueada.
 - **Resultados obtenidos (2026-12-30):** todo pasa en local (136 pruebas). Cada hook se probó con un caso válido y otro que debe bloquear.
 - **Revisor:** aprobada el 2026-12-30 por una sesión Claude Code que no implementó ni corrigió la tarea.
 - **Comprobado en la aprobación:** En un clon limpio pasan `npm ci`, lint, tipos, pruebas y build; el hook rechaza un mensaje no válido; panel y popup vistos a 320, 390 y 1280 px en claro y oscuro, y la extensión cargada en Edge headless (no en Chrome, Brave ni Opera).
-
-### T-003 — Dominio compartido
-
-- **Fecha de paso a revisión:** 2026-12-30
-- **Agente:** sesión Claude Code. Se empezó con T-001 aún en revisión, a petición de Miguel.
-- **Requisitos:** RF-02, RF-05, RF-06.
-- **Qué se hizo:** en `packages/shared`, lectura, comparación y presentación de precios; reglas de alerta y estado de stock; límites por plan, con una prueba que los compara con el SQL; URL y lectura de producto de Shopify.
-- **Se aparta del pseudocódigo del PDF en:** `DEC-020` y `DEC-021`.
-- **Commits:** en `origin/dev`, con ámbitos `precios`, `alertas`, `planes` y `shopify`.
-- **Comandos para comprobarlo:** `npm test`, `npm run lint` y `npm run typecheck`.
-- **Resultados obtenidos (2026-12-30):** 163 pruebas pasan, incluidas todas las `T-PRICE` y `T-ALERT`.
-- **Sin probar:** respuestas de tiendas Shopify reales. Si no publican `available`, la función devuelve `null` y la regla `STOCK` necesitará otra fuente (T-005).
-- **Revisor:** pendiente (otra sesión).
