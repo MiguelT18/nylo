@@ -148,7 +148,7 @@ nylo/
 
 ## Desarrollo local
 
-Requisitos: Node.js 24 o superior y npm. Desde la raíz:
+Requisitos: Node.js 24.2 o superior y npm. Desde la raíz:
 
 ```sh
 npm install
@@ -192,7 +192,4 @@ python scripts/verify-docs.py
 
 ## Siguientes pasos
 
-1. Revisar las tareas T-000 y T-001 en el [tablero](docs/tablero.md) con `python scripts/verify-docs.py`.
-2. Levantar Supabase local y aplicar `supabase/migrations/0001_init.sql` (T-002).
-3. Implementar `packages/shared` (normalización de precios, reglas de alerta, límites de plan) con sus pruebas (T-003).
-4. Desarrollar la extensión, el motor de revisión y el panel según los sprints del [plan de ejecución](docs/10-plan-de-ejecucion.md).
+Las tareas, su orden y su estado están en el [tablero](docs/tablero.md); la foto actual del proyecto, en [estado](docs/estado.md).

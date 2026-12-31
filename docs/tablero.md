@@ -12,7 +12,6 @@
 
 | ID | Tarea | RF/RNF | Dependencias |
 |---|---|---|---|
-| T-001 | Infraestructura del repositorio: aplicar los cambios de la revisión (abajo) | RNF-01, RNF-04 | — |
 | T-002 | Supabase local: `supabase init`, `supabase start`, aplicar `0001_init.sql`, y `0002_harden_quotas_and_permissions.sql`, repetir las pruebas en Supabase real y comprobar dos altas simultáneas al límite de cuota | RF-01, RF-06 | T-001 |
 | T-003 | Dominio compartido: `packages/shared` con normalización de precios, reglas de alerta, límites de plan, Shopify y pruebas T-PRICE/T-ALERT | RF-02, RF-05, RF-06 | T-001 |
 | T-004 | Extensión base: popup React + TS, cliente Supabase, Google OAuth y Magic Link | RF-01, RNF-01, RNF-03 | T-001, T-002 |
@@ -22,15 +21,6 @@
 | T-008 | Cobros MoR: checkout, webhook idempotente y cambio de `plan_tier` | RF-06 | T-002, T-007 |
 | T-009 | Pruebas con 10 tiendas Shopify + 5 no Shopify, capturas, política de privacidad y envío a Chrome Web Store | RNF-01, RF-02, RF-03 | T-005, T-006, T-007 |
 | T-010 | Contenido y lanzamiento: clip de 15 s, demo de 20 s, videos Días 12–14, página de instalación | Meta de validación | T-006, T-009 |
-
-### Cambios pedidos en T-001
-
-- **Revisión:** 2026-12-30, sesión Claude Code distinta de la que implementó. Primera devolución.
-- **Correcto:** en un clon limpio pasan `npm ci`, lint, tipos, pruebas y build; los tres hooks bloquean lo que deben; panel y popup renderizan sin desbordes a 320 y 1280 px en claro y oscuro; `extension/dist` carga como extensión en Edge.
-
-1. **El título pisa el lema en el panel de escritorio.** A 1280 px, la cola de la «y» de «Nylo» se monta sobre «precios» (`.wordmark` y `.masthead` en `dashboard/src/styles.css`). Separarlos y revisarlo renderizado.
-2. **Los hooks no hacen nada en Node 24.0 y 24.1.** Los scripts dependen de `import.meta.main`, que llega en Node 24.2, y `package.json` admite `>=24`: un commit no válido pasaría sin aviso. Exigir `>=24.2` en `engines` y en el `README.md`.
-3. **«Siguientes pasos» del `README.md`** solo menciona `0001_init.sql`; enlazar al tablero en vez de repetir la lista.
 
 ## En curso
 
@@ -58,8 +48,6 @@ Ninguna tarea actualmente en curso.
 - **Sin probar:** el punto 4 con dos conexiones a la vez (PGlite solo admite una) y las migraciones en Supabase real; quedan en T-002.
 - **Revisor:** pendiente; debe ser otra sesión.
 
-## Historial de entregas devueltas
-
 ### T-001 — Infraestructura del repositorio
 
 - **Fecha de paso a revisión:** 2026-12-30
@@ -71,7 +59,11 @@ Ninguna tarea actualmente en curso.
   - Lint con oxlint (`DEC-015`), que rechaza `any` y textos visibles sin i18n en JSX.
   - Pruebas con Vitest: paridad i18n, versión frente a `CHANGELOG.md` y manifiesto, y lógica de los hooks.
   - CI en GitHub Actions; versión `0.1.0` en `package.json` y `CHANGELOG.md`, sin etiqueta hasta publicarla.
-- **Commits:** en `origin/dev`, desde `build(repo): añadir scaffold Vite y React con workspaces` (ver `git log`).
+- **Corregido tras la primera devolución** (detalle en el commit `e82f42c`):
+  1. El título del panel reserva sitio para la cola de la «y»; visto a 320, 390 y 1280 px, en claro y oscuro.
+  2. `engines` y `README.md` piden Node 24.2 o superior. Con una versión anterior, `npm install` avisa pero no se detiene.
+  3. «Siguientes pasos» del `README.md` enlaza al tablero y al estado.
+- **Commits:** en `origin/dev`, desde `build(repo): añadir scaffold Vite y React con workspaces` hasta `fix(dashboard): separar el título del lema y exigir Node 24.2` (ver `git log`).
 - **Comandos para comprobarlo:**
 
   ```sh
@@ -81,8 +73,8 @@ Ninguna tarea actualmente en curso.
   git config core.hooksPath   # .githooks
   ```
 
-- **Resultados obtenidos (2026-12-30):** todo pasa en local (35 pruebas). Cada hook se probó con un caso válido y otro que debe bloquear.
-- **Revisor:** devuelta el 2026-12-30 (primera vez).
+- **Resultados obtenidos (2026-12-30):** todo pasa en local (136 pruebas). Cada hook se probó con un caso válido y otro que debe bloquear.
+- **Revisor:** pendiente; debe ser otra sesión.
 
 ## Bloqueado
 
