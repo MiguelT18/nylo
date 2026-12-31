@@ -17,8 +17,9 @@ Aplicación web React + TypeScript + Vite desplegada en **Vercel**. Ofrece la ge
 ```text
 dashboard/
 ├── README.md
-├── public/
+├── public/                       # favicon, iconos de app e imagen para compartir
 ├── src/
+│   ├── assets/logos/             # logos e iconos de marca en SVG
 │   ├── pages/                    # Login, Monitores, Historial, Configuración
 │   ├── components/
 │   ├── i18n/                     # es.json / en.json

@@ -25,7 +25,7 @@
 | Repositorio Git (`.git`, `main`, `dev`) | Publicado en `origin`; hooks en `.githooks/`, hook Stop en `.claude/settings.json` y CI en `.github/workflows/ci.yml` |
 | `package.json` raíz, workspaces y scaffold Vite/TypeScript | Creado: scripts `dev`, `dev:extension`, `build`, `typecheck`, `test` (Vitest) y `lint` (oxlint); panel en `:5180` y popup en `:5181` |
 | Dominio compartido (`packages/shared`) | Precios, alertas, planes y Shopify con pruebas (T-003, en revisión); la aplicación aún no lo usa |
-| Código de aplicación (extensión, panel, funciones) | Placeholder visual mínimo; funcionalidades pendientes (Semanas 1–2) |
+| Código de aplicación (extensión, panel, funciones) | Placeholder visual mínimo con el logo, el favicon y los iconos de la extensión ([marca](13-identidad-y-go-to-market.md#logo)); funcionalidades pendientes (Semanas 1–2) |
 
 ## Siguiente paso
 

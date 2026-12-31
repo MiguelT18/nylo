@@ -6,6 +6,13 @@
 - **Opciones propuestas en el documento fuente** (nombres cortos, fáciles de recordar en inglés y español, estilo marca tecnológica): **Zeko, Lumo, Kiro, Vexi, Zapi, Rivo, PinPrice, RivalPing**.
 - Antes de lanzar: comprobar disponibilidad de dominio, usuario de redes y posible conflicto de marca en el país objetivo. El nombre definitivo debe reflejar «monitor de precios/stock para vendedores», no una herramienta de cupones para consumidor.
 
+## Logo
+
+- **Archivos:** SVG en `extension/src/assets/logos/` y `dashboard/src/assets/logos/` (las dos carpetas son iguales); iconos de la extensión en `extension/public/icons/`; favicon, iconos de app e imagen para compartir en `dashboard/public/`.
+- **Variantes:** `auto` sigue el tema del sistema; `claro` y `oscuro` son para un fondo de ese tono; `blanco` y `negro`, a una tinta.
+- **Colores:** coral `#FF8A5C`, crema `#FFF8F0` y tinta `#1B1620`.
+- **Pendiente:** `og:image` del panel, que necesita el dominio definitivo.
+
 ## Público objetivo
 
 - **Vendedores Shopify** que invierten en publicidad y necesitan reaccionar a cambios de la competencia.

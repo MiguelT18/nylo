@@ -65,12 +65,15 @@ body {
 
 .wordmark {
   margin: 0;
-  font-size: clamp(3.5rem, 12vw, 8rem);
-  font-weight: 700;
-  letter-spacing: -0.07em;
-  line-height: 0.88;
-  /* La interlínea ajustada deja fuera la cola de la «y»; este espacio crece con el título. */
-  padding-block-end: 0.2em;
+}
+
+.logo {
+  --logo-width: clamp(12rem, 32vw, 24rem);
+  display: block;
+  width: var(--logo-width);
+  height: auto;
+  /* El SVG lleva un margen de 24 de sus 1319 unidades; así queda alineado con el texto. */
+  margin-inline-start: calc(var(--logo-width) * -24 / 1319);
 }
 
 .tagline {
