@@ -35,10 +35,10 @@ Ninguna tarea actualmente en curso.
   - CLI de Supabase como dependencia de desarrollo y `supabase/config.jsonc`. Solo se arranca la base de datos (`DEC-022`).
   - La suite de migraciones corre sin cambios en PGlite (`npm test`) y en Supabase real (`npm run test:db`). La segunda usa una dirección local fija y se niega a empezar si la base no es la de Nylo.
   - Dos pruebas solo para Supabase real: dos altas simultáneas al límite de cuota, y alta y cambio de correo con el rol de Auth.
-- **Commits:** `test(supabase): probar las migraciones en Supabase local`.
+- **Commits:** `test(supabase): probar las migraciones en Supabase local` y `perf(supabase): agilizar las políticas y fijar search_path`.
 - **Comandos para comprobarlo:** los de [`supabase/README.md`](../supabase/README.md#puesta-en-marcha-local).
-- **Resultados obtenidos (2026-12-30):** Postgres 17.12 de Supabase aplica las dos migraciones, también tras `db reset`; 29 pruebas pasan 7 de 7 veces. Sin el bloqueo de fila, la prueba de altas simultáneas falla, como debe.
-- **Avisos de `supabase db advisors` (no bloquean):** seis políticas RLS recalculan `auth.uid()` en cada fila y tres funciones no fijan `search_path`. Se corrigen con una migración nueva; pendiente de decidir cuándo.
+- **Resultados obtenidos (2026-12-30):** Postgres 17.12 de Supabase aplica `0001` y `0002`, también tras `db reset`; 29 pruebas pasan 7 de 7 veces. Sin el bloqueo de fila, la prueba de altas simultáneas falla, como debe.
+- **Ampliada a petición de Miguel:** `0003_tune_policies_and_functions.sql` corrige los nueve avisos de `supabase db advisors` (seis políticas RLS recalculaban `auth.uid()` en cada fila y tres funciones no fijaban `search_path`). El acceso permitido no cambia. Aplicada sobre la base existente y desde cero: sin avisos, y 31 pruebas pasan 4 de 4 veces. Las dos pruebas nuevas fallan sin la migración.
 - **Sin probar:** el registro real con Google o Magic Link y el acceso por la API, que necesitan los servicios de Auth y API (T-004).
 - **Revisor:** pendiente (otra sesión).
 

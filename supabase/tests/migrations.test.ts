@@ -234,6 +234,24 @@ describe('permisos', () => {
     expect(await rows('delete from monitors returning id')).toHaveLength(1);
   });
 
+  it('las políticas resuelven el usuario una vez por consulta', async () => {
+    const policies = await rows<{ name: string; rule: string }>(
+      `select policyname as name, concat(qual, ' ', with_check) as rule from pg_policies where schemaname = 'public'`,
+    );
+    expect(policies).toHaveLength(6);
+    const perRow = policies.filter(({ rule }) => /auth\.uid\(\)/.test(rule.replace(/\( ?select auth\.uid\(\)/gi, '')));
+    expect(perRow).toEqual([]);
+  });
+
+  it('todas las funciones fijan su ruta de búsqueda', async () => {
+    const mutable = await rows(
+      `select proname from pg_proc where pronamespace = 'public'::regnamespace
+         and not exists (select 1 from unnest(proconfig) setting where setting like 'search_path=%')
+         and not exists (select 1 from pg_depend where objid = pg_proc.oid and deptype = 'e')`,
+    );
+    expect(mutable).toEqual([]);
+  });
+
   it('el correo se sincroniza desde Auth', async () => {
     await db.exec(`update auth.users set email = 'nuevo@example.com' where id = '${A}'`);
     expect(await rows('select email from users where id = $1', [A])).toEqual([{ email: 'nuevo@example.com' }]);

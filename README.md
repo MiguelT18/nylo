@@ -128,7 +128,8 @@ nylo/
 │   ├── config.jsonc                # Entorno local
 │   ├── migrations/
 │   │   ├── 0001_init.sql           # Esquema, enums, índices, trigger y RLS
-│   │   └── 0002_harden_quotas_and_permissions.sql
+│   │   ├── 0002_harden_quotas_and_permissions.sql
+│   │   └── 0003_tune_policies_and_functions.sql
 │   ├── functions/
 │   │   ├── README.md
 │   │   ├── check-monitors/         # Motor de revisión P2 (cron horario)

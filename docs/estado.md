@@ -19,7 +19,7 @@
 |---|---|
 | Documentación (`docs/01`–`13`, ADRs, trazabilidad, proceso) | Completa para el MVP |
 | Árbol de directorios (`extension/`, `dashboard/`, `packages/shared/`, `supabase/`, `scripts/`, `.github/`) | Creado con READMEs de módulo y `.gitkeep` |
-| Esquema SQL y RLS (`supabase/migrations/0001` y `0002`) | Probado con PGlite (`npm test`) y en Supabase local (`npm run test:db`) |
+| Esquema SQL y RLS (`supabase/migrations/0001` a `0003`) | Probado con PGlite (`npm test`) y en Supabase local (`npm run test:db`) |
 | Diccionarios i18n `es`/`en` en extensión y panel | Creados (65 claves, paridad verificada) |
 | Script de verificación documental (`scripts/verify-docs.py`) | Creado y ejecutado |
 | Repositorio Git (`.git`, `main`, `dev`) | Publicado en `origin`; hooks en `.githooks/`, hook Stop en `.claude/settings.json` y CI en `.github/workflows/ci.yml` |
@@ -74,7 +74,7 @@ Los puertos `5180` y `5181` se eligieron para no chocar con otros proyectos Vite
 
 Para probar la extensión como extensión: `npm run build` y cargar `extension/dist` en Chrome, Brave u Opera. `npm run dev:extension` solo sirve el popup como vista previa web.
 
-Resultado de la última ejecución (2026-12-30): `npm install`, `npm test` (167 pruebas), `npm run lint`, `npm run typecheck` y `npm run build` pasan; ambos servidores de desarrollo responden `200` y renderizan el placeholder en Edge headless (360 px y 1280 px, claro y oscuro); `python scripts/verify-docs.py` pasa.
+Resultado de la última ejecución (2026-12-30): `npm install`, `npm test` (169 pruebas), `npm run lint`, `npm run typecheck` y `npm run build` pasan; ambos servidores de desarrollo responden `200` y renderizan el placeholder en Edge headless (360 px y 1280 px, claro y oscuro); `python scripts/verify-docs.py` pasa.
 
 ## Lo que no se pudo probar
 
