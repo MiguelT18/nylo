@@ -4,7 +4,7 @@
 
 ## Fase actual
 
-**Fundaciones documentales completadas; T-000 y T-001 aprobadas; T-002 y T-003 en revisión.** El repositorio contiene la documentación técnica derivada del PDF fuente, el árbol de directorios del MVP, la migración inicial de Supabase, los diccionarios i18n base y la ficha de verificación documental. `main` y `dev` están publicadas en `origin` (`git@github.com:MiguelT18/nylo.git`), con hooks y CI. Existe `package.json` raíz con workspaces y un scaffold Vite + React + TypeScript del panel y del popup de la extensión; hay lint, pruebas y versión `0.1.0` (sin publicar ni etiquetar). Aún no hay funcionalidades de producto.
+**Fundaciones documentales completadas; T-000, T-001 y T-003 aprobadas; T-002 bloqueada porque falta un motor de Docker sin Docker Desktop.** El repositorio contiene la documentación técnica derivada del PDF fuente, el árbol de directorios del MVP, la migración inicial de Supabase, los diccionarios i18n base y la ficha de verificación documental. `main` y `dev` están publicadas en `origin` (`git@github.com:MiguelT18/nylo.git`), con hooks y CI. Existe `package.json` raíz con workspaces y un scaffold Vite + React + TypeScript del panel y del popup de la extensión; hay lint, pruebas y versión `0.1.0` (sin publicar ni etiquetar). Aún no hay funcionalidades de producto.
 
 ## Fuente de verdad
 
@@ -24,12 +24,12 @@
 | Script de verificación documental (`scripts/verify-docs.py`) | Creado y ejecutado |
 | Repositorio Git (`.git`, `main`, `dev`) | Publicado en `origin`; hooks en `.githooks/`, hook Stop en `.claude/settings.json` y CI en `.github/workflows/ci.yml` |
 | `package.json` raíz, workspaces y scaffold Vite/TypeScript | Creado: scripts `dev`, `dev:extension`, `build`, `typecheck`, `test` (Vitest) y `lint` (oxlint); panel en `:5180` y popup en `:5181` |
-| Dominio compartido (`packages/shared`) | Precios, alertas, planes y Shopify con pruebas (T-003, en revisión); la aplicación aún no lo usa |
+| Dominio compartido (`packages/shared`) | Precios, alertas, planes y Shopify con pruebas (T-003); la aplicación aún no lo usa |
 | Código de aplicación (extensión, panel, funciones) | Placeholder visual mínimo con el logo, el favicon y los iconos de la extensión ([marca](13-identidad-y-go-to-market.md#logo)); funcionalidades pendientes (Semanas 1–2) |
 
 ## Siguiente paso
 
-1. Otra sesión revisa **T-002** y **T-003** ([`docs/tablero.md`](tablero.md)).
+1. Miguel decide si se instala Docker Engine en Ubuntu (WSL) para terminar la revisión de **T-002** ([`docs/tablero.md`](tablero.md)).
 2. Después T-004 (extensión base con inicio de sesión).
 
 ## Pendientes
@@ -78,6 +78,7 @@ Resultado de la última ejecución (2026-12-30): `npm install`, `npm test` (169 
 
 ## Lo que no se pudo probar
 
+- La revisión de T-002 en Supabase local, incluida la migración `0003`.
 - Registro real con Google o Magic Link y acceso por la API: en local solo se arranca la base de datos (T-004).
 - Carga de `extension/dist` en Chrome, Brave u Opera (en la revisión cargó en Edge headless).
 - Flujos reales de producto (auth, monitores, alertas, panel y cobros).

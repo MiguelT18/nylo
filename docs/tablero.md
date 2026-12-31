@@ -26,6 +26,10 @@ Ninguna tarea actualmente en curso.
 
 ## En revisión
 
+Ninguna tarea en revisión.
+
+## Bloqueado
+
 ### T-002 — Supabase local
 
 - **Fecha de paso a revisión:** 2026-12-30
@@ -40,7 +44,11 @@ Ninguna tarea actualmente en curso.
 - **Resultados obtenidos (2026-12-30):** Postgres 17.12 de Supabase aplica `0001` y `0002`, también tras `db reset`; 29 pruebas pasan 7 de 7 veces. Sin el bloqueo de fila, la prueba de altas simultáneas falla, como debe.
 - **Ampliada a petición de Miguel:** `0003_tune_policies_and_functions.sql` corrige los nueve avisos de `supabase db advisors` (seis políticas RLS recalculaban `auth.uid()` en cada fila y tres funciones no fijaban `search_path`). El acceso permitido no cambia. Aplicada sobre la base existente y desde cero: sin avisos, y 31 pruebas pasan 4 de 4 veces. Las dos pruebas nuevas fallan sin la migración.
 - **Sin probar:** el registro real con Google o Magic Link y el acceso por la API, que necesitan los servicios de Auth y API (T-004).
-- **Revisor:** pendiente (otra sesión).
+- **Motivo del bloqueo (2026-12-30):** la revisión no puede ejecutar `npm run test:db`. Miguel no quiere Docker Desktop (`DEC-022`) y no hay otro motor de Docker en el equipo.
+- **Qué falta:** instalar Docker Engine en Ubuntu (WSL), con permiso de Miguel; comprobar cómo se conecta a él la CLI de Supabase y anotar los comandos en `AGENTS.md`. Después vuelve a «En revisión».
+- **Revisado hasta ahora:** en un clon de `6339bf1` pasan lint, tipos, 169 pruebas (2 solo de Supabase real se omiten), build y `verify-docs.py`; la CI está en verde. No se ha verificado nada en Supabase real.
+
+## Hecho
 
 ### T-003 — Dominio compartido
 
@@ -57,13 +65,8 @@ Ninguna tarea actualmente en curso.
 - **Comandos para comprobarlo:** `npm test`, `npm run lint` y `npm run typecheck`.
 - **Resultados obtenidos (2026-12-30):** 167 pruebas pasan, incluidas todas las `T-PRICE` y `T-ALERT`.
 - **Sin probar:** respuestas de tiendas Shopify reales. Si no publican `available`, la función devuelve `null` y la regla `STOCK` necesitará otra fuente (T-005).
-- **Revisor:** pendiente (otra sesión).
-
-## Bloqueado
-
-Ninguna tarea bloqueada.
-
-## Hecho
+- **Revisor:** aprobada el 2026-12-30 por una sesión Claude Code que no implementó la tarea.
+- **Comprobado en la aprobación:** en un clon de `6339bf1` pasan lint, tipos, 169 pruebas, build y `verify-docs.py`; los textos con números en varias líneas, columnas o repetidos dan `INVALID_PRICE` (`DEC-021`).
 
 ### T-000 — Documentación técnica, árbol y migración inicial
 
