@@ -89,7 +89,7 @@ nylo/
 │   ├── vite.config.ts              # Dev en :5181; build MV3 a dist/
 │   ├── public/
 │   │   ├── manifest.json           # Manifest V3 mínimo (popup)
-│   │   └── icons/                  # Iconos de la extensión (pendiente)
+│   │   └── icons/                  # Iconos de la extensión
 │   ├── src/
 │   │   ├── popup/                  # UI React del popup
 │   │   │   └── components/
