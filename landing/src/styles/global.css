@@ -29,6 +29,14 @@
   --gutter: clamp(1.25rem, 0.5rem + 3.5vw, 3rem);
 
   /* Cabecera flotante: separación de los bordes, alto y sitio que ocupa. */
+  /* Movimiento propio: --spring es un resorte que se pasa un poco y vuelve, para
+     abrir; --fold arranca con calma y frena sin rebotar, para recoger. */
+  --spring: linear(
+    0, 0.064, 0.218, 0.412, 0.61, 0.785, 0.926, 1.027, 1.09, 1.12, 1.126, 1.114, 1.093, 1.068, 1.044, 1.022, 1.006,
+    0.994, 0.987, 0.984, 0.984, 0.986, 0.989, 0.992, 0.995, 1
+  );
+  --fold: cubic-bezier(0.55, 0, 0.1, 1);
+
   --header-gap: clamp(0.6rem, 0.3rem + 1.2vw, 1.25rem);
   --header-height: 3.75rem;
   --header-space: calc(var(--header-height) + 2 * var(--header-gap));

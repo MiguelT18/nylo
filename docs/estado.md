@@ -80,11 +80,11 @@ Los puertos `5180` a `5182` se eligieron para no chocar con otros proyectos Vite
 
 Para probar la extensión como extensión: `pnpm build` y cargar `extension/dist` en Chrome, Brave u Opera. `pnpm dev:extension` solo sirve el popup como vista previa web.
 
-Resultado de la última ejecución (2026-12-31): `pnpm test`, `pnpm lint`, `pnpm typecheck` y `pnpm build` pasan. La landing se vio en Edge headless de 320 a 1920 px, con las respuestas de la base simuladas; Lighthouse móvil: rendimiento 96 (`es`) y 99 (`en`), y accesibilidad, buenas prácticas y SEO 100.
+Resultado de la última ejecución (2026-12-31): `pnpm test`, `pnpm lint`, `pnpm typecheck` y `pnpm build` pasan. La landing se probó en Edge y Firefox 162 sin ventana, de 320 a 1280 px, con las respuestas de la base simuladas.
 
 ## Lo que no se pudo probar
 
 - Registro real con Google o Magic Link y acceso por la API: en local solo se arranca la base de datos (T-004).
 - Carga de `extension/dist` en Chrome, Brave u Opera (en la revisión cargó en Edge headless).
-- Landing: envío contra la API real de Supabase (solo se arranca la base), lector de pantalla, teléfono real, navegador interno de TikTok, ampliación al 200 % y navegadores distintos de Edge.
+- Landing: envío contra la API real de Supabase (solo se arranca la base), lector de pantalla, teléfono real, navegador interno de TikTok, ampliación al 200 % y Chrome, Brave, Opera o Safari.
 - Flujos reales de producto (auth, monitores, alertas, panel y cobros).

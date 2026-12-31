@@ -1,8 +1,7 @@
 import { useAnimate } from 'motion/react-mini';
-import { useEffect, useRef, useState, type SyntheticEvent } from 'react';
-import { dialOf, guessCountry, type CountryCode } from '../lib/countries.ts';
-import { addWaitlistPhone, joinWaitlist, normalizeEmail, toE164 } from '../lib/waitlist.ts';
-import PrefixSelect from './PrefixSelect.tsx';
+import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties, type SyntheticEvent } from 'react';
+import type { CountryCode } from '../lib/phone.ts';
+import { addWaitlistPhone, joinWaitlist, normalizeEmail } from '../lib/waitlist.ts';
 import styles from './WaitlistForm.module.css';
 
 export interface FormTexts {
@@ -18,17 +17,15 @@ export interface FormTexts {
   unavailable: string;
   successTitle: string;
   successBody: string;
-  phoneTitle: string;
-  phoneOptional: string;
-  prefix: string;
+  whatsapp: string;
+  whatsappNote: string;
+  country: string;
+  search: string;
+  noMatch: string;
   number: string;
-  consent: string;
-  phoneSubmit: string;
-  skip: string;
   phoneInvalid: string;
-  consentRequired: string;
-  saved: string;
-  skipped: string;
+  alsoPhone: string;
+  loading: string;
 }
 
 interface Props {
@@ -48,6 +45,24 @@ function checkEmail(value: string): Problem {
   return value.trim() ? 'emailInvalid' : 'emailRequired';
 }
 
+// La librería de teléfonos solo se descarga si se pide el aviso por WhatsApp.
+const PhoneFields = lazy(() => import('./PhoneFields.tsx'));
+const phoneLibrary = () => import('../lib/phone.ts');
+
+// Se adelanta la descarga al acercarse a la casilla: al marcarla, ya está.
+function warmUp() {
+  void import('./PhoneFields.tsx');
+}
+
+function Loading({ text }: { text: string }) {
+  return (
+    <output className={styles['loading']}>
+      <span aria-hidden="true" />
+      {text}
+    </output>
+  );
+}
+
 function ErrorMessage({ id, text }: { id: string; text: string }) {
   return (
     <p className={styles['error']} id={id}>
@@ -60,41 +75,70 @@ function ErrorMessage({ id, text }: { id: string; text: string }) {
 }
 
 export default function WaitlistForm({ lang, texts, privacyHref }: Props) {
-  const [step, setStep] = useState<'email' | 'phone' | 'saved' | 'skipped'>('email');
+  const [done, setDone] = useState<'' | 'email' | 'both'>('');
   const [sending, setSending] = useState(false);
   const [email, setEmail] = useState('');
   const [emailError, setEmailError] = useState<Problem>('');
-  const [country, setCountry] = useState<CountryCode>(() =>
-    // La lista solo se muestra en el navegador, así que no hay desajuste al hidratar.
-    guessCountry(globalThis.navigator?.languages ?? [], lang === 'es' ? 'ES' : 'US'),
-  );
+  const [whatsapp, setWhatsapp] = useState(false);
+  // Se queda montado al desmarcar para que se recoja con su animación.
+  const [asked, setAsked] = useState(false);
+  const [country, setCountry] = useState<CountryCode>();
+  const [height, setHeight] = useState(0);
+  const fields = useRef<HTMLDivElement>(null);
   const [phone, setPhone] = useState('');
-  const [consent, setConsent] = useState(false);
   const [phoneError, setPhoneError] = useState(false);
-  const [consentError, setConsentError] = useState(false);
   const [formError, setFormError] = useState<Problem>('');
-  const token = useRef('');
   const emailInput = useRef<HTMLInputElement>(null);
   const phoneInput = useRef<HTMLInputElement>(null);
-  const consentInput = useRef<HTMLInputElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const [scope, animate] = useAnimate<HTMLDivElement>();
 
-  // Al cambiar de paso, el foco va al nuevo título y el bloque entra.
+  // Al terminar, el foco va al nuevo título y el bloque entra.
   useEffect(() => {
-    if (step === 'email') return;
+    if (!done) return;
     title.current?.focus();
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
       animate(scope.current, { transform: ['translateY(1rem)', 'none'], opacity: [0, 1] }, { duration: 0.45 });
     }
-  }, [step, animate, scope]);
+  }, [done, animate, scope]);
 
-  const send = async (request: () => Promise<void>, next: typeof step) => {
-    setSending(true);
+  // El alto del bloque del teléfono, que llega después de cargar la librería.
+  useEffect(() => {
+    if (!fields.current) return;
+    const watcher = new ResizeObserver(([entry]) => setHeight(entry?.borderBoxSize[0]?.blockSize ?? 0));
+    watcher.observe(fields.current);
+    return () => watcher.disconnect();
+  }, []);
+
+  const toggleWhatsapp = async (checked: boolean) => {
+    setWhatsapp(checked);
+    setPhoneError(false);
+    if (!checked) return;
+    setAsked(true);
+    const { guessCountry } = await phoneLibrary();
+    setCountry((current) => current ?? guessCountry(navigator.languages, lang === 'es' ? 'ES' : 'US'));
+  };
+
+  const submit = async (event: SyntheticEvent) => {
+    event.preventDefault();
+    if (sending) return;
+    setEmailError(checkEmail(email));
     setFormError('');
+    const address = normalizeEmail(email);
+    let number: string | null = null;
+    if (whatsapp && country) number = (await phoneLibrary()).toE164(country, phone);
+    setPhoneError(whatsapp && !number);
+    if (!address) return emailInput.current?.focus();
+    if (whatsapp && !number) return phoneInput.current?.focus();
+    if (!backend) return setFormError('unavailable');
+
+    setSending(true);
     try {
-      await request();
-      setStep(next);
+      const token = crypto.randomUUID();
+      await joinWaitlist(backend, address, lang, token);
+      // La casilla marcada es el permiso para escribirle por WhatsApp.
+      if (number) await addWaitlistPhone(backend, token, number);
+      setDone(number ? 'both' : 'email');
     } catch {
       setFormError('failed');
     } finally {
@@ -102,146 +146,105 @@ export default function WaitlistForm({ lang, texts, privacyHref }: Props) {
     }
   };
 
-  const submitEmail = (event: SyntheticEvent) => {
-    event.preventDefault();
-    if (sending) return;
-    const error = checkEmail(email);
-    setEmailError(error);
-    const address = normalizeEmail(email);
-    if (!address) return emailInput.current?.focus();
-    if (!backend) return setFormError('unavailable');
-    token.current = crypto.randomUUID();
-    return void send(() => joinWaitlist(backend, address, lang, token.current), 'phone');
-  };
-
-  const submitPhone = (event: SyntheticEvent) => {
-    event.preventDefault();
-    if (sending || !backend) return;
-    const number = toE164(dialOf(country), phone);
-    setPhoneError(!number);
-    setConsentError(!consent);
-    if (!number) return phoneInput.current?.focus();
-    if (!consent) return consentInput.current?.focus();
-    return void send(() => addWaitlistPhone(backend, token.current, number), 'saved');
-  };
-
-  const status = formError && <ErrorMessage id="form-error" text={texts[formError]} />;
-
-  if (step === 'email') {
+  if (done) {
     return (
-      <form className={styles['form']} method="post" noValidate onSubmit={submitEmail} aria-busy={sending}>
-        <label className={styles['hidden']} htmlFor="email">
-          {texts.email}
-        </label>
-        <div className={styles['row']}>
-          <input
-            ref={emailInput}
-            className={styles['input']}
-            id="email"
-            name="email"
-            type="email"
-            autoComplete="email"
-            autoCapitalize="none"
-            spellCheck={false}
-            enterKeyHint="send"
-            required
-            placeholder={texts.emailPlaceholder}
-            value={email}
-            aria-invalid={emailError !== ''}
-            aria-describedby={emailError ? 'email-error' : undefined}
-            onChange={(event) => {
-              setEmail(event.target.value);
-              if (emailError && !checkEmail(event.target.value)) setEmailError('');
-            }}
-            onBlur={() => email && setEmailError(checkEmail(email))}
-          />
-          <button className={styles['button']} type="submit" aria-disabled={sending}>
-            {sending ? texts.sending : texts.submit}
-          </button>
-        </div>
-        <div aria-live="polite">
-          {emailError && <ErrorMessage id="email-error" text={texts[emailError]} />}
-          {status}
-        </div>
-        <p className={styles['note']}>
-          {`${texts.noSpam} `}
-          <a href={privacyHref}>{texts.privacy}</a>
-        </p>
-      </form>
+      <div className={styles['done']} ref={scope}>
+        <h2 className={styles['title']} ref={title} tabIndex={-1}>
+          <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
+            <path d="m4 12.500 5 5L20 6.500" />
+          </svg>
+          {texts.successTitle}
+        </h2>
+        <p>{texts.successBody}</p>
+        {done === 'both' && <p>{texts.alsoPhone}</p>}
+      </div>
     );
   }
 
   return (
-    <div className={styles['done']} ref={scope}>
-      <h2 className={styles['title']} ref={title} tabIndex={-1}>
-        <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
-          <path d="m4 12.500 5 5L20 6.500" />
-        </svg>
-        {texts.successTitle}
-      </h2>
-      <p>{texts.successBody}</p>
-      {step === 'phone' ? (
-        <form className={styles['form']} method="post" noValidate onSubmit={submitPhone} aria-busy={sending}>
-          <fieldset>
-            <legend>{texts.phoneTitle}</legend>
-            <p className={styles['note']}>{texts.phoneOptional}</p>
-            <div className={styles['phone']}>
-              <PrefixSelect lang={lang} label={texts.prefix} value={country} onChange={setCountry} />
-              <div>
-                <label className={styles['label']} htmlFor="phone">
-                  {texts.number}
-                </label>
-                <input
-                  ref={phoneInput}
-                  className={styles['input']}
-                  id="phone"
-                  name="phone"
-                  type="tel"
-                  autoComplete="tel-national"
-                  enterKeyHint="send"
+    <form className={styles['form']} method="post" noValidate onSubmit={submit} aria-busy={sending}>
+      <label className={styles['hidden']} htmlFor="email">
+        {texts.email}
+      </label>
+      <div className={styles['row']}>
+        <input
+          ref={emailInput}
+          className={styles['input']}
+          id="email"
+          name="email"
+          type="email"
+          autoComplete="email"
+          autoCapitalize="none"
+          spellCheck={false}
+          enterKeyHint="send"
+          required
+          placeholder={texts.emailPlaceholder}
+          value={email}
+          aria-invalid={emailError !== ''}
+          aria-describedby={emailError ? 'email-error' : undefined}
+          onChange={(event) => {
+            setEmail(event.target.value);
+            if (emailError && !checkEmail(event.target.value)) setEmailError('');
+          }}
+          onBlur={() => email && setEmailError(checkEmail(email))}
+        />
+        <button className={styles['button']} type="submit" aria-disabled={sending}>
+          {sending ? texts.sending : texts.submit}
+        </button>
+      </div>
+
+      <div className={styles['whatsapp']}>
+        <label className={styles['check']} onPointerEnter={warmUp}>
+          <input
+            type="checkbox"
+            name="whatsapp"
+            checked={whatsapp}
+            aria-controls="whatsapp-fields"
+            onFocus={warmUp}
+            onChange={(event) => void toggleWhatsapp(event.target.checked)}
+          />
+          <span>{texts.whatsapp}</span>
+        </label>
+        <div
+          className={styles['reveal']}
+          id="whatsapp-fields"
+          data-open={whatsapp && height > 0 ? true : undefined}
+          inert={!whatsapp}
+          style={{ '--h': `${height}px` } as CSSProperties}
+        >
+          <div ref={fields}>
+            {asked && !country && <Loading text={texts.loading} />}
+            {asked && country && (
+              <Suspense fallback={<Loading text={texts.loading} />}>
+                <PhoneFields
+                  lang={lang}
+                  texts={texts}
+                  country={country}
                   value={phone}
-                  aria-invalid={phoneError}
-                  aria-describedby={phoneError ? 'phone-error' : undefined}
-                  onChange={(event) => {
-                    setPhone(event.target.value);
+                  invalid={phoneError}
+                  inputRef={phoneInput}
+                  onCountry={setCountry}
+                  onValue={(value) => {
+                    setPhone(value);
                     setPhoneError(false);
                   }}
                 />
-              </div>
-            </div>
-            <label className={styles['consent']}>
-              <input
-                ref={consentInput}
-                type="checkbox"
-                name="consent"
-                checked={consent}
-                aria-invalid={consentError}
-                aria-describedby={consentError ? 'consent-error' : undefined}
-                onChange={(event) => {
-                  setConsent(event.target.checked);
-                  setConsentError(false);
-                }}
-              />
-              <span>{texts.consent}</span>
-            </label>
-          </fieldset>
-          <div aria-live="polite">
-            {phoneError && <ErrorMessage id="phone-error" text={texts.phoneInvalid} />}
-            {consentError && <ErrorMessage id="consent-error" text={texts.consentRequired} />}
-            {status}
+                <p className={styles['note']}>{texts.whatsappNote}</p>
+              </Suspense>
+            )}
           </div>
-          <div className={styles['actions']}>
-            <button className={styles['button']} type="submit" aria-disabled={sending}>
-              {sending ? texts.sending : texts.phoneSubmit}
-            </button>
-            <button className={styles['secondary']} type="button" onClick={() => setStep('skipped')}>
-              {texts.skip}
-            </button>
-          </div>
-        </form>
-      ) : (
-        <output>{step === 'saved' ? texts.saved : texts.skipped}</output>
-      )}
-    </div>
+        </div>
+      </div>
+
+      <div aria-live="polite">
+        {emailError && <ErrorMessage id="email-error" text={texts[emailError]} />}
+        {phoneError && <ErrorMessage id="phone-error" text={texts.phoneInvalid} />}
+        {formError && <ErrorMessage id="form-error" text={texts[formError]} />}
+      </div>
+      <p className={styles['note']}>
+        {`${texts.noSpam} `}
+        <a href={privacyHref}>{texts.privacy}</a>
+      </p>
+    </form>
   );
 }

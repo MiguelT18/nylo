@@ -24,7 +24,7 @@ const questions = (
   <div class="list">
     {
       questions.map(({ icon, question, answer }) => (
-        <details>
+        <details name="faq">
           <summary>
             <svg class="icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
               <path d={icon} />
@@ -34,12 +34,35 @@ const questions = (
               <path d="m6 9 6 6 6-6" />
             </svg>
           </summary>
-          <p>{answer}</p>
+          <div class="answer">
+            <p>{answer}</p>
+          </div>
         </details>
       ))
     }
   </div>
 </section>
+
+<script>
+  // El alto de cada respuesta, para que la transición tenga a dónde llegar.
+  const measure = (answer: Element) => {
+    const height = answer.getBoundingClientRect().height;
+    if (height) answer.closest('details')?.style.setProperty('--h', `${height}px`);
+  };
+
+  // Antes de abrir: el clic también llega al usar el teclado.
+  document.addEventListener('click', (event) => {
+    const answer = (event.target as Element).closest('.faq summary')?.nextElementSibling;
+    if (answer) measure(answer);
+  });
+
+  // Si el texto cambia de líneas (al girar el móvil o ampliar), se vuelve a medir.
+  const watcher = new ResizeObserver((entries) => entries.forEach(({ target }) => measure(target)));
+  document.addEventListener('astro:page-load', () => {
+    watcher.disconnect();
+    document.querySelectorAll('.faq .answer').forEach((answer) => watcher.observe(answer));
+  });
+</script>
 
 <style>
   .faq {
@@ -133,10 +156,6 @@ const questions = (
     color: var(--ink);
   }
 
-  .chevron {
-    transition: transform 0.35s var(--ease);
-  }
-
   details[open] .chevron {
     transform: rotate(180deg);
   }
@@ -147,23 +166,55 @@ const questions = (
     color: var(--muted);
   }
 
-  /* La respuesta crece y se recoge. Sin soporte, se abre al momento. */
+  /* La respuesta crece hasta su alto medido (--h) para poder pasarse y volver,
+     como un muelle (curva --spring). */
   details::details-content {
-    interpolate-size: allow-keywords;
-    overflow: clip;
-    contain: layout;
-  }
-
-  details:not([open])::details-content {
     block-size: 0;
+    overflow: clip;
   }
 
+  details[open]::details-content {
+    block-size: var(--h, auto);
+  }
+
+  /* La transición que manda es la del estado al que se llega: sin [open], la
+     de cerrar; con [open], la de abrir. */
   @media (prefers-reduced-motion: no-preference) {
     details::details-content {
-      transition: block-size, content-visibility, display;
-      transition-duration: 0.35s;
-      transition-timing-function: ease-in-out;
-      transition-behavior: allow-discrete;
+      transition:
+        block-size 0.28s var(--fold),
+        content-visibility 0.28s allow-discrete;
+    }
+
+    details[open]::details-content {
+      transition:
+        block-size 0.5s var(--spring),
+        content-visibility 0.5s allow-discrete;
+    }
+
+    .answer p {
+      transition:
+        transform 0.28s var(--fold),
+        opacity 0.14s linear;
+    }
+
+    details[open] .answer p {
+      transition:
+        transform 0.5s var(--spring),
+        opacity 0.2s linear;
+    }
+
+    details:not([open]) .answer p {
+      transform: translateY(-0.75rem);
+      opacity: 0;
+    }
+
+    .chevron {
+      transition: transform 0.28s var(--fold);
+    }
+
+    details[open] .chevron {
+      transition: transform 0.5s var(--spring);
     }
   }
 

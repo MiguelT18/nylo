@@ -11,6 +11,7 @@ El producto no está terminado: la página no lo presenta como disponible, no en
 ## Dónde vive y con qué se hace
 
 - Workspace propio `landing/`, con **Astro** ([ADR 0006](adr/0006-landing-en-astro.md)). `dashboard/` queda para el panel privado.
+- Teléfonos con `libphonenumber-js` y banderas de `country-flag-icons`; solo se descargan al pedir el aviso por WhatsApp.
 - Textos en `landing/src/i18n/{es,en}.json`, con las mismas reglas que los otros dos. `T-011` amplía a `landing/` la prueba de paridad y `scripts/verify-docs.py`.
 - Correos y teléfonos en una tabla nueva de Supabase: migración propia, RLS y sin lectura pública.
 - Una dirección por idioma (`/` en español y `/en/` en inglés), para que cada una se renderice y se comparta en el suyo. Al cambiar no se recarga la página y el formulario conserva lo escrito (`DEC-029`).
@@ -25,7 +26,7 @@ En este orden y sin secciones extra:
 4. **Preguntas frecuentes:** qué tipo de app será, compatibilidad, si será gratis, tiendas, fecha y datos (`DEC-030`).
 5. **Pie:** correo, TikTok, Instagram, Facebook y YouTube (estos dos, «Próximamente») y privacidad.
 
-**Tras enviar el correo**, en el mismo lugar y sin cambiar de página, se confirma el registro y aparece un paso opcional para dejar el teléfono y recibir el aviso por WhatsApp. El correo ya queda guardado aunque la persona no siga.
+**WhatsApp:** una casilla sin marcar bajo el correo despliega el país (bandera, prefijo y buscador) y el teléfono, que se formatea al escribir. Se envía junto con el correo y, en el mismo lugar, se confirma el registro (`DEC-031`).
 
 ## Estética: aquí va el esfuerzo
 
@@ -35,7 +36,7 @@ La página dice poco, así que lo que la hace memorable son los estilos, el arte
 
 - El fondo del Hero es una pieza de arte **llamativa**, lo primero que se recuerda de la página.
 - Cumple la regla de diseño original de [`AGENTS.md`](../AGENTS.md#interfaz-y-diseño-obligatorio): nace de una idea del mundo de Nylo (precios que cambian, stock que se agota, algo que vigila, un aviso que llega). Los degradados pueden formar parte de la pieza, pero no ser la pieza: un fondo de manchas de color o partículas que serviría para cualquier marca no vale.
-- La pieza son **etiquetas de precio colgando**, que se balancean en bucle como péndulos (`DEC-028`, `DEC-029`).
+- La pieza son **etiquetas de precio colgando**, que se balancean en bucle como péndulos (`DEC-028`, `DEC-029`). Con ratón, los hilos se simulan como cuerdas que se doblan al rozarlos; en el móvil el balanceo es solo CSS (`DEC-031`).
 - **Recomendación:** que se vea completa como imagen fija y que el movimiento se sume después; que el título y el campo mantengan contraste AA sobre ella en claro y oscuro.
 
 ### Animaciones con Motion
@@ -57,7 +58,7 @@ La página dice poco, así que lo que la hace memorable son los estilos, el arte
 ### CSS puro y componentes propios
 
 - **CSS puro** (`DEC-025`): sin Tailwind, preprocesadores, CSS-in-JS ni librerías de componentes o de estilos. Colores, tipografía, espacios, sombras y curvas de movimiento salen de variables CSS en un solo archivo; lo demás, en el `<style>` de cada componente de Astro o, en la isla de React, en un CSS Module.
-- **Componentes propios:** ningún control se ve con el aspecto del navegador. Esta página necesita campo de correo, botón, selector de idioma, preguntas desplegables, selector de prefijo, campo de teléfono, casilla de permiso y mensajes de error y de éxito.
+- **Componentes propios:** ningún control se ve con el aspecto del navegador. Esta página necesita campo de correo, botón, selector de idioma, preguntas desplegables, selector de país, campo de teléfono, casilla de permiso y mensajes de error y de éxito.
 - Cada uno se diseña con todos sus estados: reposo, cursor encima, foco, pulsado, error, enviando y desactivado, en claro y oscuro. También los avisos de validación: no se usan los globos del navegador.
 - **Recomendación:** lo propio es el aspecto y el comportamiento visible; por debajo se conserva el elemento HTML que corresponde (`<input type="email">`, `<button>`, `<input type="checkbox">`). Así siguen funcionando el autocompletado, el teclado de correo del móvil y los lectores de pantalla, que un `<div>` pierde. Donde el navegador no deja dar estilo suficiente, como la lista de prefijos, se construye entero, con teclado y `aria-*`.
 

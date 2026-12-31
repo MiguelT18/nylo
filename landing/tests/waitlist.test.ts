@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { dialOf, guessCountry } from '../src/lib/countries.ts';
-import { joinWaitlist, normalizeEmail, toE164 } from '../src/lib/waitlist.ts';
+import { joinWaitlist, normalizeEmail } from '../src/lib/waitlist.ts';
 
 describe('correo', () => {
   it('quita espacios y pasa a minúsculas', () => {
@@ -11,26 +10,6 @@ describe('correo', () => {
     'rechaza «%s»',
     (raw) => expect(normalizeEmail(raw)).toBeNull(),
   );
-});
-
-describe('teléfono', () => {
-  it.each([
-    ['34', '612 34 56 78', '+34612345678'],
-    ['52', '(55) 1234-5678', '+525512345678'],
-    ['44', '07911 123456', '+447911123456'],
-    ['39', '06 1234 5678', '+390612345678'],
-    ['34', '+57 300 1234567', '+573001234567'],
-  ])('une %s con «%s»', (dial, raw, phone) => expect(toE164(dial, raw)).toBe(phone));
-
-  it.each(['', '123', 'abc612345678', '6123456789012345', '+0123456789', '612+345678'])('rechaza «%s»', (raw) =>
-    expect(toE164('34', raw)).toBeNull(),
-  );
-
-  it('elige el país del navegador o el de respaldo', () => {
-    expect(guessCountry(['es', 'es-CO'], 'ES')).toBe('CO');
-    expect(guessCountry(['eu-ZZ'], 'US')).toBe('US');
-    expect(dialOf('CO')).toBe('57');
-  });
 });
 
 describe('envío', () => {

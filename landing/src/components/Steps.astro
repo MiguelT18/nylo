@@ -132,6 +132,22 @@ const ticks = Array.from({ length: 12 }, (_, hour) => hour * 30);
 
   let stop: (() => void) | undefined;
 
+  const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Fuera de la pantalla, cada escena espera en su primer fotograma: así no se
+  // ve un instante la posición final antes de empezar.
+  const arm = (scene: HTMLElement) => {
+    scene.getAnimations({ subtree: true }).forEach((animation) => animation.cancel());
+    scene.querySelectorAll('.pointer, .pointer path, .ripple, .frame, .hand, .price, .badge, .notice, .app img, .drop')
+      .forEach((element) => element.removeAttribute('style'));
+    scene.toggleAttribute('data-armed', true);
+  };
+  const armAll = () => {
+    if (!still()) document.querySelectorAll<HTMLElement>('.scene').forEach(arm);
+  };
+  armAll();
+  // Al cambiar de idioma, antes de que se pinte la página nueva.
+  document.addEventListener('astro:after-swap', armAll);
+
   document.addEventListener('astro:page-load', () => {
     stop?.();
     stop = undefined;
@@ -162,8 +178,15 @@ const ticks = Array.from({ length: 12 }, (_, hour) => hour * 30);
         pending = requestAnimationFrame(restart);
         return () => visible.delete(scene as HTMLElement);
       },
-      { amount: 0.6 },
+      { amount: 0.3 },
     );
+    // Solo cuando ya no se ve nada de ella vuelve al principio.
+    const outside = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) arm(entry.target as HTMLElement);
+      });
+    });
+    scenes.forEach((scene) => outside.observe(scene));
 
     // Al volver a la ventana o a la pestaña, se cuenta otra vez.
     const controller = new AbortController();
@@ -181,6 +204,7 @@ const ticks = Array.from({ length: 12 }, (_, hour) => hour * 30);
 
     stop = () => {
       unwatch();
+      outside.disconnect();
       controller.abort();
       clearInterval(timer);
     };
@@ -189,6 +213,8 @@ const ticks = Array.from({ length: 12 }, (_, hour) => hour * 30);
 
 <style>
   .steps {
+    /* El resplandor de las escenas sobresale: sin esto, a 320 px hay desplazamiento. */
+    overflow-x: clip;
     padding-block: var(--space-xl);
     text-align: center;
   }
@@ -243,6 +269,26 @@ const ticks = Array.from({ length: 12 }, (_, hour) => hour * 30);
     z-index: -1;
     inset: -20% -10%;
     background: radial-gradient(closest-side, light-dark(#ff8a5c66, #ff8a5c40), transparent);
+  }
+
+  /* Primer fotograma de cada escena, mientras espera a verse. */
+  .scene[data-armed] .pointer {
+    transform: translate(4rem, 3.5rem);
+  }
+
+  .scene[data-armed] .frame,
+  .scene[data-armed] .badge,
+  .scene[data-armed] .notice {
+    opacity: 0;
+  }
+
+  .scene[data-armed] .notice {
+    transform: translateY(-3rem) scale(0.9);
+  }
+
+  .scene[data-armed] .badge,
+  .scene[data-armed] .drop {
+    transform: scale(0);
   }
 
   /* 1. Una tienda cualquiera y el precio señalado. */

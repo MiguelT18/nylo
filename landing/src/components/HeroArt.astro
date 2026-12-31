@@ -64,99 +64,195 @@ const layers = [
 </div>
 
 <script>
-  import { animate, inView } from 'motion';
+  import { brush, createRope, resize, step, type Rope } from '../lib/rope';
 
-  // Curva de un péndulo: lento en los extremos y rápido al pasar por el centro.
-  const SINE: [number, number, number, number] = [0.37, 0, 0.63, 1];
-  // El reloj no se reinicia al cambiar de idioma, así el balanceo continúa.
-  let start: number | undefined;
+  const DT = 1 / 90;
+  const SVG = 'http://www.w3.org/2000/svg';
+  // El estado sobrevive al cambiar de idioma: nada vuelve a empezar de golpe.
+  const saved = new Map<string, Rope>();
+  let clock = 0;
   let stop: (() => void) | undefined;
 
-  const sway = (element: Element, degrees: number, seconds: number, at: number) => {
-    const controls = animate(
-      element,
-      { transform: [`rotate(${-degrees}deg)`, `rotate(${degrees}deg)`] },
-      { duration: seconds, ease: SINE, repeat: Infinity, repeatType: 'mirror' },
-    );
-    controls.time = at;
-    return controls;
+  interface Hanging {
+    name: string;
+    tag: HTMLElement;
+    hang: HTMLElement;
+    rope: Rope;
+    path: SVGPathElement;
+    /** Ojal respecto a la caja de la etiqueta y largo desde el clavo. */
+    eye: number;
+    length: number;
+    nail: number;
+    tilt: number;
+    radius: number;
+    phase: number;
+  }
+
+  // Sin JS, las etiquetas cuelgan quietas de un hilo recto.
+  const hangUp = (art: HTMLElement): Hanging[] =>
+    [...art.querySelectorAll<HTMLElement>('.tag')].flatMap((tag, index) => {
+      tag.querySelector('.rope')?.remove();
+      const string = tag.querySelector<HTMLElement>('.string');
+      const hang = tag.querySelector<HTMLElement>('.hang');
+      if (!string || !hang || !hang.offsetWidth) return [];
+
+      const width = hang.offsetWidth;
+      // El ojal está a 30 de las 136 unidades de ancho del dibujo.
+      const eye = (30 * width) / 136;
+      const nail = string.offsetTop;
+      const length = hang.offsetTop + eye - nail;
+      const name = tag.className.split(' ')[1] ?? String(index);
+
+      const svg = document.createElementNS(SVG, 'svg');
+      svg.setAttribute('class', 'rope');
+      const path = document.createElementNS(SVG, 'path');
+      svg.append(path);
+      // Los hilos cortos del móvil se desvanecen hacia arriba.
+      if (getComputedStyle(string).backgroundImage !== 'none') {
+        const id = `fade-${name}`;
+        svg.insertAdjacentHTML(
+          'afterbegin',
+          `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="${nail}" x2="0" y2="${nail + length}">` +
+            '<stop stop-color="currentColor" stop-opacity="0"/><stop offset="1" stop-color="currentColor"/></linearGradient>',
+        );
+        path.style.stroke = `url(#${id})`;
+      }
+      tag.prepend(svg);
+      hang.style.transformOrigin = `50% ${eye}px`;
+
+      const before = saved.get(name);
+      const fresh = createRope(length, width * 0.55, nail);
+      const rope = before && before.nodes.length === fresh.nodes.length ? before : fresh;
+      saved.set(name, rope);
+      const tilt = Number.parseFloat(getComputedStyle(tag).getPropertyValue('--angle')) || 0;
+      return [{ name, tag, hang, rope, path, eye, length, nail, tilt, radius: width * 0.55, phase: index * 1.7 }];
+    });
+
+  const draw = ({ rope, path, hang, length, nail, tilt }: Hanging) => {
+    const { nodes } = rope;
+    const thread = nodes.slice(0, -1);
+    const end = thread[thread.length - 1];
+    const weight = nodes[nodes.length - 1];
+    if (!end || !weight) return;
+    // Curva suave por los puntos medios: un hilo no tiene esquinas.
+    let d = `M0 ${nail}`;
+    for (let i = 1; i < thread.length - 1; i += 1) {
+      const a = thread[i]!;
+      const b = thread[i + 1]!;
+      d += `Q${a.x.toFixed(1)} ${a.y.toFixed(1)} ${((a.x + b.x) / 2).toFixed(1)} ${((a.y + b.y) / 2).toFixed(1)}`;
+    }
+    path.setAttribute('d', `${d}L${end.x.toFixed(1)} ${end.y.toFixed(1)}`);
+    const turn = (Math.atan2(end.x - weight.x, weight.y - end.y) * 180) / Math.PI;
+    const dy = end.y - nail - length;
+    hang.style.transform = `translate(${end.x.toFixed(2)}px, ${dy.toFixed(2)}px) rotate(${(turn + tilt * 0.5).toFixed(2)}deg)`;
   };
 
-  // Las etiquetas ya están en su sitio sin JS y el movimiento arranca desde el
-  // centro, que es la posición de reposo.
   document.addEventListener('astro:page-load', () => {
     stop?.();
     stop = undefined;
-    const art = document.querySelector('.art');
-    if (!art || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const art = document.querySelector<HTMLElement>('.art');
+    // La física solo con ratón o panel táctil: en el móvil gastaría batería y
+    // no hay cursor que mueva los hilos, así que basta el balanceo en CSS.
+    const desktop = matchMedia('(hover: hover) and (pointer: fine)').matches;
+    if (!art || !desktop || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    const first = start === undefined;
-    start ??= performance.now();
-    const elapsed = (performance.now() - start) / 1000;
-    const narrow = matchMedia('(width < 44rem)').matches;
-
-    const running = [...art.querySelectorAll<HTMLElement>('.swing')].flatMap((swing, index) => {
-      const hang = swing.querySelector<HTMLElement>('.hang');
-      const length = hang?.offsetTop;
-      if (!hang || !length) return [];
-      // Como en un péndulo real, un hilo largo oscila más despacio. El recorrido
-      // se mide en píxeles para que las de hilo largo no barran la pantalla.
-      const half = 0.11 * Math.sqrt(length) + 0.6 + (index % 3) * 0.12;
-      const travel = narrow ? 4 : Math.min(7 + length * 0.015, 14);
-      const side = index % 2 ? -1 : 1;
-      const at = half / 2 + elapsed;
-      return [
-        sway(swing, side * ((Math.atan(travel / length) * 180) / Math.PI), half, at),
-        // La etiqueta gira desde su enganche un poco por detrás del hilo.
-        sway(hang.firstElementChild ?? hang, side * (narrow ? 1.5 : 2.5), half, at + half * 0.8),
-      ];
-    });
-
-    // Fuera de la pantalla no se gasta batería.
-    const unwatch = inView(art, () => {
-      running.forEach((controls) => controls.play());
-      return () => running.forEach((controls) => controls.pause());
-    });
-    // Solo con ratón o panel táctil: al tocar una etiqueta, recibe un empujón.
+    let hanging = hangUp(art);
+    hanging.forEach(draw);
+    art.classList.add('is-live');
     const controller = new AbortController();
-    const hero = art.parentElement;
-    if (hero && matchMedia('(hover: hover) and (pointer: fine)').matches) {
-      const tags = [...art.querySelectorAll<HTMLElement>('.tag')];
-      let hovered: HTMLElement | undefined;
-      // El dibujo queda detrás del texto y no recibe el cursor: se calcula aquí.
-      const touch = (event?: PointerEvent) => {
-        const found = event && tags.find((tag) => {
-          const box = tag.querySelector('.hang > *')?.getBoundingClientRect();
-          return box && event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom;
+    const { signal } = controller;
+
+    let frame = 0;
+    let previous = 0;
+    let pending = 0;
+    const tick = (now: number) => {
+      pending += Math.min((now - (previous || now)) / 1000, 1 / 20);
+      previous = now;
+      for (; pending >= DT; pending -= DT) {
+        clock += DT;
+        hanging.forEach(({ rope, phase }) => {
+          // Brisa irregular: dos ondas que no coinciden.
+          const gust = Math.sin(clock * 0.9 + phase) + 0.6 * Math.sin(clock * 2.3 + phase * 2.1);
+          step(rope, DT, gust * 70);
         });
-        if (found === hovered) return;
-        hovered?.classList.remove('is-hover');
-        hovered = found;
-        if (!event || !found) return;
-        found.classList.add('is-hover');
-        const length = found.querySelector<HTMLElement>('.hang')?.offsetTop ?? 100;
-        const push = ((event.movementX < 0 ? 1 : -1) * Math.atan(34 / Math.max(length, 60)) * 180) / Math.PI;
-        // Oscila cada vez menos hasta quedarse quieta, colgada de su clavo.
-        animate(
-          found,
-          { transform: [0, 1, -0.7, 0.45, -0.25, 0.1, 0].map((part) => `rotate(${part * push}deg)`) },
-          { duration: 2.4, ease: 'easeInOut' },
-        );
-      };
-      const { signal } = controller;
-      hero.addEventListener('pointermove', touch, { signal });
-      hero.addEventListener('pointerleave', () => touch(), { signal });
+      }
+      hanging.forEach(draw);
+      frame = requestAnimationFrame(tick);
+    };
+    const halt = () => {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      previous = 0;
+    };
+    // Fuera de la pantalla no se gasta batería.
+    let visible = false;
+    const toggle = () => {
+      if (visible && !document.hidden) frame ||= requestAnimationFrame(tick);
+      else halt();
+    };
+    const watcher = new IntersectionObserver(([entry]) => {
+      visible = entry?.isIntersecting ?? false;
+      toggle();
+    });
+    // Primero se carga la página; el balanceo llega cuando el navegador queda libre.
+    let ready = 0;
+    const begin = () => {
+      ready = window.setTimeout(() => watcher.observe(art), 600);
+    };
+    if (document.readyState === 'complete') begin();
+    else addEventListener('load', begin, { once: true, signal });
+    document.addEventListener('visibilitychange', toggle, { signal });
+
+    // Con otro ancho las etiquetas cambian de sitio y se cuelgan de nuevo. Si
+    // solo cambia el alto (al desplegar el teléfono), los hilos se alargan.
+    let width = art.offsetWidth;
+    const resizer = new ResizeObserver(() => {
+      if (art.offsetWidth === width) {
+        hanging.forEach((item) => {
+          const length = item.hang.offsetTop + item.eye - item.nail;
+          if (Math.abs(length - item.length) < 0.5) return;
+          resize(item.rope, length);
+          item.length = length;
+        });
+      } else {
+        width = art.offsetWidth;
+        saved.clear();
+        hanging = hangUp(art);
+      }
+      hanging.forEach(draw);
+    });
+    resizer.observe(art);
+
+    // El dibujo queda detrás del texto y no recibe el cursor, así que se sigue
+    // desde el Hero entero.
+    const hero = art.parentElement;
+    if (hero) {
+      let last: { x: number; y: number; at: number } | undefined;
+      hero.addEventListener(
+        'pointermove',
+        (event) => {
+          const from = last;
+          last = { x: event.clientX, y: event.clientY, at: event.timeStamp };
+          if (!from) return;
+          const seconds = Math.max((event.timeStamp - from.at) / 1000, 1 / 120);
+          hanging.forEach(({ tag, rope, radius }) => {
+            const box = tag.getBoundingClientRect();
+            const local = (p: { x: number; y: number }) => ({ x: p.x - box.left, y: p.y - box.top });
+            brush(rope, local(from), local(last!), seconds, radius, DT);
+          });
+        },
+        { signal },
+      );
+      hero.addEventListener('pointerleave', () => (last = undefined), { signal });
     }
 
     stop = () => {
+      halt();
+      clearTimeout(ready);
+      watcher.disconnect();
+      resizer.disconnect();
       controller.abort();
-      unwatch();
-      running.forEach((controls) => controls.stop());
     };
-
-    // La historia en un gesto, solo la primera vez: el precio nuevo destaca.
-    const changed = first && art.querySelector('.tag-g .price');
-    if (changed) animate(changed, { transform: ['scale(1)', 'scale(1.18)', 'scale(1)'] }, { duration: 0.6, delay: 1.1 });
   });
 </script>
 
@@ -184,7 +280,60 @@ const layers = [
   .art .swing {
     position: absolute;
     inset: 0;
-    transform-origin: top;
+  }
+
+  /* Sin la simulación, cada hilo se mece desde su clavo a su propio ritmo. */
+  @media (prefers-reduced-motion: no-preference) {
+    .art:not(.is-live) .swing {
+      transform-origin: 0 -3rem;
+      animation: sway 3.2s ease-in-out infinite alternate;
+    }
+
+    .art:not(.is-live) .tag:nth-child(2n) .swing {
+      animation-duration: 3.9s;
+      animation-delay: -1.7s;
+    }
+
+    .art:not(.is-live) .near .swing {
+      animation-duration: 4.4s;
+      animation-delay: -0.8s;
+    }
+
+    @keyframes sway {
+      from {
+        transform: rotate(-0.8deg);
+      }
+      to {
+        transform: rotate(0.8deg);
+      }
+    }
+  }
+
+  .art .rope {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    overflow: visible;
+    color: var(--text);
+  }
+
+  .art .rope path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    opacity: 0.35;
+  }
+
+  /* Con la simulación en marcha, el hilo recto y el giro fijo sobran. */
+  .art.is-live .string {
+    visibility: hidden;
+  }
+
+  .art.is-live .hang {
+    rotate: none;
   }
 
   .art .string {
@@ -205,27 +354,6 @@ const layers = [
     /* Solo se inclina la etiqueta: con el hilo largo, inclinar todo la sacaba de la pantalla. */
     rotate: var(--angle);
     transform-origin: top center;
-  }
-
-  .art .hang > * {
-    transform-origin: 50% 2%;
-  }
-
-  .art .tag {
-    transform-origin: 0 0;
-  }
-
-  .art .hang > * {
-    transition: scale 0.25s;
-  }
-
-  .art .tag.is-hover .hang > * {
-    scale: 1.12;
-  }
-
-  .art .price {
-    transform-box: fill-box;
-    transform-origin: center;
   }
 
   .art .far {

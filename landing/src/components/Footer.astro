@@ -46,7 +46,7 @@ const icons = {
                     {content}
                   </a>
                 ) : (
-                  <button class="network" type="button" data-soon={t('footer.soon').replace('{network}', name)}>
+                  <button class="network" type="button" disabled>
                     {content}
                   </button>
                 )}
@@ -55,26 +55,10 @@ const icons = {
           })
         }
       </ul>
-      <output class="toast" aria-live="polite"></output>
     </div>
     <p class="legal"><a href={routes[lang].privacy}>{t('footer.privacy')}</a></p>
   </div>
 </footer>
-
-<script>
-  // Perfiles que aún no existen: un aviso que se va solo.
-  const SECONDS = 4;
-  let timer: number | undefined;
-
-  document.addEventListener('click', (event) => {
-    const button = (event.target as Element).closest<HTMLElement>('[data-soon]');
-    const toast = button?.closest('.social')?.querySelector('.toast');
-    if (!button || !toast) return;
-    clearTimeout(timer);
-    toast.textContent = button.dataset['soon'] ?? '';
-    timer = window.setTimeout(() => (toast.textContent = ''), SECONDS * 1000);
-  });
-</script>
 
 <style>
   footer {
@@ -124,10 +108,6 @@ const icons = {
     font-weight: 750;
   }
 
-  .social {
-    position: relative;
-  }
-
   ul {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
@@ -157,7 +137,7 @@ const icons = {
       border-color 0.2s;
   }
 
-  .network:hover {
+  a.network:hover {
     border-color: var(--coral);
     transform: translateY(-3px);
   }
@@ -177,6 +157,7 @@ const icons = {
     border-style: dashed;
     border-color: var(--muted);
     background: transparent;
+    cursor: not-allowed;
   }
 
   svg {
@@ -186,31 +167,6 @@ const icons = {
     stroke-width: 1.8;
     stroke-linecap: round;
     stroke-linejoin: round;
-  }
-
-  /* Flota sobre las redes: no mueve nada al aparecer. */
-  .toast {
-    position: absolute;
-    bottom: calc(100% - 1rem);
-    left: 50%;
-    width: max-content;
-    max-width: min(19rem, 90vw);
-    padding: 0.6rem 1rem;
-    border-radius: var(--radius);
-    background: var(--text);
-    color: var(--bg);
-    font-size: var(--step-small);
-    text-align: center;
-    translate: -50% 0;
-    transition:
-      opacity 0.25s,
-      transform 0.25s;
-  }
-
-  .toast:empty {
-    opacity: 0;
-    transform: translateY(0.5rem);
-    pointer-events: none;
   }
 
   .legal {
@@ -227,8 +183,7 @@ const icons = {
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .network,
-    .toast {
+    .network {
       transition: none;
     }
   }
