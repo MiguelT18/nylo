@@ -32,8 +32,8 @@
 
 ## Siguiente paso
 
-1. Revisar T-004 (inicio de sesión), T-011 (landing) y T-013 (lectura de stock) en otra sesión.
-2. Terminar la prueba con 20 tiendas (T-014) y, con su resultado, empezar el selector visual.
+1. Revisar T-004 (inicio de sesión), T-011 (landing), T-013 (lectura de stock) y T-014 (20 tiendas) en otra sesión.
+2. Decisión de Miguel sobre el selector visual, con el [resultado de T-014](11-pruebas-y-validacion.md#prueba-con-20-tiendas-que-no-son-shopify-t-014): precio en 18 de 20 tiendas y stock en 15.
 3. Panel web (T-007), por porciones: sin Shopify, cobros ni credenciales nuevas.
 4. **Respuesta de Shopify**, que bloquea T-005: la autorización se pidió el 2026-12-31 y no hay plazo ([riesgo](03-arquitectura.md#lectura-automática-de-tiendas-shopify)). Mientras tanto, **ninguna petición a tiendas Shopify, tampoco de prueba**. T-012 (botón de Google) espera las credenciales de Miguel.
 

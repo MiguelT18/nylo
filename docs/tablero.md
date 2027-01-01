@@ -37,15 +37,19 @@
 - **Espera:** el visto bueno de Miguel a la lista y el detalle antes de seguir, y su autorización para aplicar `0007` en producción.
 - **Falta después:** pantallas de acceso y de sesión caducada, cambio de idioma y cierre de sesión.
 
+## En revisión
+
 ### T-014 — Prueba con 20 tiendas que no son Shopify
 
-- **Fecha de inicio:** 2026-12-31
+- **Fecha de paso a revisión:** 2027-01-01
 - **Agente:** sesión Claude Code.
 - **Requisitos:** RF-03. Pedida por Miguel antes de construir el selector visual.
-- **Alcance:** leer precio y stock de dos productos por tienda, cinco veces en 24 horas, a ritmo bajo, con la identidad de Nylo y sin insistir ante un bloqueo. Antes se miraron la portada y el `robots.txt` de 145 tiendas, y las condiciones de las candidatas.
-- **Falta:** terminar las lecturas (2027-01-01) y el informe, con precio y stock por separado y la compatibilidad de las 145 contando también las descartadas por sus condiciones.
-
-## En revisión
+- **Qué se hizo:** dos productos por tienda, cinco rondas en unas 25 horas, a ritmo bajo y sin insistir ante un bloqueo.
+- **Resultado:** precio en 18 de 20, stock en 15 y los dos en 14. Informe, límites y reparto de las 145 tiendas en [`11`](11-pruebas-y-validacion.md#prueba-con-20-tiendas-que-no-son-shopify-t-014).
+- **Commits:** `docs(tablero): registrar el resultado de las 20 tiendas`.
+- **Comprobar:** las lecturas y los scripts están en el equipo de Miguel, en `Downloads/nylo-t014`, fuera del repositorio; `node final.mjs` recalcula el resultado sin visitar ninguna tienda.
+- **Espera:** la decisión de Miguel sobre el selector visual.
+- **Revisor:** pendiente (otra sesión).
 
 ### T-013 — Lectura de stock en varios idiomas y precio «379€95»
 

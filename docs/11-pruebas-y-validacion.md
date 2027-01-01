@@ -142,6 +142,34 @@ Ver la matriz completa en [Planes y cuotas](08-planes-y-cuotas.md#pruebas-de-cuo
 | Entero sin decimales | `1,299` / `1.299` | 1+ |
 | Stock | `In stock` / `Agotado` / `Out of stock` | 3+ |
 
+## Prueba con 20 tiendas que no son Shopify (T-014)
+
+Del 2026-12-31 al 2027-01-01 se leyeron dos productos por tienda en cinco rondas, a ritmo bajo y con la identidad de Nylo. Son peticiones simples desde una red doméstica, sin ejecutar el JavaScript de la página. Una tienda cuenta si sus dos productos se leen bien.
+
+| Dato | Tiendas | Por qué fallan las demás |
+|---|---|---|
+| Precio visible | 18 de 20 | Una bloquea la página de producto (403); en otra, el precio lo escribe JavaScript |
+| Stock visible | 15 de 20 | En tres no se encontró escrito en los dos productos; otra solo indica el plazo de entrega; la quinta es la que bloquea |
+| Los dos | 14 de 20 | |
+
+- **Acierto:** de 190 lecturas, 159 recibieron la página. Las 150 de precio coinciden con el dato interno de la tienda, y ninguna de las 128 de stock lo contradice (dos tiendas no lo dan).
+- **Lecturas perdidas:** 31, por no resolver el dominio (24) o por tiempo agotado (7). Apuntan a la red del equipo de prueba. Cada una de las 19 tiendas legibles respondió en al menos cuatro rondas y ninguna empezó a rechazar a Nylo.
+- **Dato interno (`schema.org`):** las cuatro tiendas que abren pero no muestran un stock claro sí lo dan ahí. Para el precio no basta: en una tienda no coincidía con el precio normal.
+- **Límites:** las rondas no salieron cada seis horas exactas. Solo cambió un precio y ningún stock, así que la detección de cambios de stock no queda probada.
+
+**Las 145 tiendas miradas antes de elegir:**
+
+| Resultado | Tiendas |
+|---|---|
+| No entregan la portada a Nylo | 51 |
+| No responden | 22 |
+| Son Shopify (sin leer) | 6 |
+| Abren y se probaron | 20 |
+| Abren, pero se descartaron por sus condiciones o su `robots.txt` | 27 |
+| Abren, sin probar: condiciones no concluyentes o no localizadas | 19 |
+
+Contando también las descartadas, el máximo técnico es de 66 de 145. Si las 46 sin probar se comportaran como las 20 probadas, se leería el precio en unas 59, el stock en unas 50 y los dos en unas 46. Es una **estimación (supuesto)**: la muestra no es aleatoria y en las descartadas no se leyó ningún producto. La revisión de condiciones no es un dictamen legal.
+
 ## Compatibilidad de navegadores (RNF-01)
 
 - Cargar la extensión desempaquetada en **Chrome**, **Brave** y **Opera** (versiones estables de escritorio).
