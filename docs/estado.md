@@ -27,7 +27,7 @@
 | Dominio compartido (`packages/shared`) | Precios, alertas, planes y Shopify con pruebas (T-003); stock en ocho idiomas y «no lo sé» ante la duda (T-013, en revisión); la extensión usa los límites de plan |
 | Landing (`landing/`, Astro) | Página `es`/`en`, formulario y lista de espera en la base; con arte, animaciones, página de gracias, política de privacidad fechada sola y pie de contacto; publicada en Vercel desde `main` |
 | Extensión | Inicio de sesión con enlace mágico, sesión, idioma y pantalla de cuenta (T-004, en revisión); el popup muestra esqueletos mientras carga (`DEC-041`) |
-| Panel | Lista y detalle programados, a la espera del visto bueno de Miguel (`DEC-043`). Sesión y CSV probados; falta la pantalla de acceso (T-007) |
+| Panel | Lista y detalle programados, a la espera del visto bueno de Miguel (`DEC-043`, `DEC-044`). Sesión y CSV probados; falta la pantalla de acceso (T-007) |
 | Edge Functions | Pendientes (T-006, T-008) |
 
 ## Siguiente paso

@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { describe, expect, it, vi } from 'vitest';
-import { formatMoney, timeAgo, timeUntil } from '../src/lib/format.ts';
+import { formatMoney, formatMove, timeAgo, timeUntil } from '../src/lib/format.ts';
 import { loadHistory, loadMonitor } from '../src/lib/monitors.ts';
 import { problemOf } from '../src/lib/problem.ts';
 import { parseRoute } from '../src/lib/route.ts';
@@ -14,12 +14,21 @@ it.each([
   expect(formatMoney(amount, currency, 'en')).toBe(en);
 });
 
+describe('formatMove', () => {
+  it('dice el cambio sin signo y calla si no llega al 1 %', () => {
+    expect(formatMove('114.00', '89.90', 'es')).toBe('21\u00A0%');
+    expect(formatMove('1299.00', '1349.00', 'en')).toBe('4%');
+    expect(formatMove('100.00', '100.50', 'es')).toBeNull();
+    expect(formatMove('0.00', '5.00', 'es')).toBeNull();
+  });
+});
+
 describe('timeAgo', () => {
   const now = Date.parse('2026-12-31T12:00:00Z');
   it.each([
     ['2026-12-31T11:55:30Z', 'hace 4 min', '4m ago'],
     ['2026-12-31T09:30:00Z', 'hace 2 h', '2h ago'],
-    ['2026-12-28T11:00:00Z', 'hace 3 d', '3d ago'],
+    ['2026-12-28T11:00:00Z', 'hace 3 días', '3 days ago'],
     ['2026-12-30T11:00:00Z', 'ayer', 'yesterday'],
   ])('%s', (iso, es, en) => {
     expect(timeAgo(iso, now, 'es')).toBe(es);

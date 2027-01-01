@@ -7,6 +7,7 @@ const PATHS = {
   up: 'M12 19V5M6 11l6-6 6 6',
   change: 'M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4',
   list: 'M4 6h16M4 12h16M4 18h16',
+  next: 'M9 5l7 7-7 7',
   back: 'M19 12H5M11 6l-6 6 6 6',
   out: 'M9 5H5v14h14v-4M13 5h6v6M19 5l-9 9',
   download: 'M12 4v11M7 11l5 5 5-5M4 20h16',

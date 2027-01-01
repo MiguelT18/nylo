@@ -1,30 +1,38 @@
 /* La forma de lo que está por llegar (DEC-041), con las mismas cajas que el contenido. */
 
-const GROUPS = [2, 3, 3];
+const times = (count: number) => Array.from({ length: count }, (_, index) => index);
 
 export function ListSkeleton() {
   return (
-    <div className="ticket" aria-hidden="true">
-      <span className="bone bone-title" />
-      <span className="bone bone-text" />
-      {GROUPS.map((rows, group) => (
-        <div key={group} className="group">
-          <div className="bone-heading">
-            <span className="bone bone-text" />
-          </div>
-          <ul>
-            {Array.from({ length: rows }, (_, row) => (
-              <li key={row} className="row">
-                <span className="bone bone-name" />
-                <span className="bone bone-value" />
-                <span className="bone bone-status" />
-                <span className="bone bone-spark" />
-                <span className="bone bone-before" />
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
+    <div className="overview" aria-hidden="true">
+      <div className="intro">
+        <span className="bone bone-title" />
+        <span className="bone bone-lead" />
+      </div>
+      <div className="changed">
+        <span className="bone bone-text bone-h2" />
+        <ul>
+          {times(3).map((card) => (
+            <li key={card}>
+              <span className="bone bone-card" />
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="ticket rest">
+        <span className="bone bone-text bone-h2" />
+        <ul>
+          {times(4).map((row) => (
+            <li key={row}>
+              <span className="bone bone-name" />
+              <span className="bone bone-value" />
+              <span className="bone bone-status" />
+              <span className="bone bone-spark" />
+              <span className="bone bone-before" />
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 }

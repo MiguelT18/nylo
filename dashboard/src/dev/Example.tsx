@@ -56,7 +56,8 @@ export default function Example() {
   const [language, setLanguage] = useState<Locale>('es');
   const [loading, setLoading] = useState(false);
   const t = translator(language);
-  const monitors = monitorsFor(plan);
+  const [empty, setEmpty] = useState(false);
+  const monitors = empty ? [] : monitorsFor(plan);
   const history = historyFor(plan);
   const shared = { t, language, plan, now };
   const id = route.page === 'monitor' ? route.id : null;
@@ -68,18 +69,20 @@ export default function Example() {
       (value) => [value, null, () => document.documentElement.style.setProperty('color-scheme', value)] as const,
     ),
     ['carga', loading, () => setLoading(!loading)] as const,
+    ['sin productos', empty, () => setEmpty(!empty)] as const,
   ];
 
   return (
     <>
-      <nav className="example" aria-label="Ejemplo">
-        <strong>{'Datos de ejemplo'}</strong>
+      <details className="example">
+        <summary aria-label="Opciones de desarrollo">{'dev'}</summary>
+<div><strong>{'Datos de ejemplo'}</strong>
         {choices.map(([label, pressed, choose]) => (
           <button key={label} type="button" aria-pressed={pressed ?? undefined} onClick={choose}>
             {label}
           </button>
         ))}
-      </nav>
+      </div></details>
       <Frame
         t={t}
         language={language}

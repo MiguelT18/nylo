@@ -16,8 +16,9 @@ const UNITS = [
 
 function relative(ms: number, sign: 1 | -1, language: Locale): string {
   const elapsed = Math.max(0, ms);
-  const format = new Intl.RelativeTimeFormat(language, { numeric: 'auto', style: 'narrow' });
   const [unit, size] = UNITS.find(([, unitMs]) => elapsed >= unitMs) ?? ['second', 60_000];
+  // «5 d» no se entiende a la primera; «5 h» y «5 min», sí.
+  const format = new Intl.RelativeTimeFormat(language, { numeric: 'auto', style: unit === 'day' ? 'long' : 'narrow' });
   return format.format(sign * Math.floor(elapsed / size), unit);
 }
 
@@ -26,6 +27,12 @@ export const timeAgo = (iso: string, now: number, language: Locale) => relative(
 
 /** «dentro de 5 min»; si ya tocaba, «ahora». */
 export const timeUntil = (iso: string, now: number, language: Locale) => relative(Date.parse(iso) - now, 1, language);
+
+/** Cuánto se movió un precio, sin signo: `21 %`. `null` si no llega al 1 % o no hay con qué comparar. */
+export function formatMove(before: string, after: string, language: Locale): string | null {
+  const ratio = Math.abs(Number(after) - Number(before)) / Number(before);
+  return Number.isFinite(ratio) && ratio >= 0.01 ? ratio.toLocaleString(language, { style: 'percent' }) : null;
+}
 
 /** `30 dic`; con el año cuando ya podría confundirse con el mismo día de este. */
 export const formatDay = (at: number, now: number, language: Locale) =>

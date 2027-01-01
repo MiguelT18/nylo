@@ -10,7 +10,6 @@
   --text: light-dark(#1b1620, #fff8f0);
   --muted: light-dark(#5b5263, #c9c0cf);
   --rule: light-dark(#1b162026, #fff8f029);
-  --dash: light-dark(#1b162080, #fff8f080);
   --deep: light-dark(#a83c12, #ff8a5c);
   --danger: light-dark(#b3261e, #ffb4ab);
   --quiet: light-dark(#f0e3d6, #3a3142);
@@ -136,72 +135,413 @@ h1:focus {
   font-size: 0.9rem;
 }
 
-.group h2 {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  margin-block-start: 0.9rem;
-  padding-block: 0.75rem 0.15rem;
-  border-block-start: 2px dashed var(--dash);
-}
-
-.group-failing h2 {
-  color: var(--danger);
-}
-
-.row {
-  position: relative;
+/* Lista: el tamaño, el color y el relieve dicen qué mirar primero. */
+.overview {
   display: grid;
-  grid-template:
-    'name name value' auto
-    'status spark before' auto
-    'next next next' auto / minmax(0, 1fr) clamp(3rem, 18cqi, 6rem) auto;
-  align-items: center;
-  column-gap: 0.6rem;
-  padding-block: 0.4rem;
+  gap: clamp(1.25rem, 3vw, 2.25rem);
 }
 
-.row + .row {
-  border-block-start: 1px solid var(--rule);
+.intro {
+  display: grid;
+  gap: 0.5rem;
+  padding: clamp(0.5rem, 2.5vw, 1.75rem) 0.5rem 0;
 }
 
-.row h3 {
-  overflow: hidden;
-  grid-area: name;
+.intro h1 {
+  font-size: clamp(1.7rem, 1.1rem + 2.9vw, 3.25rem);
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+
+.intro p {
+  max-width: 46rem;
+  color: var(--muted);
+  font-size: clamp(1rem, 0.95rem + 0.3vw, 1.15rem);
+  text-wrap: pretty;
+}
+
+.overview h2 {
+  margin-block-end: 0.6rem;
+  padding-inline: 0.5rem;
+  font-size: 1.2rem;
+}
+
+.overview h3 {
   font-size: 1rem;
   font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.25;
 }
 
-.row a {
+/* Todo el bloque abre el detalle, pero el enlace es solo el nombre. */
+.opens {
+  position: relative;
+}
+
+.opens a {
   color: inherit;
   text-decoration: none;
 }
 
-/* Toda la fila abre el detalle, pero el enlace es solo el nombre. */
-.row a::after {
+.opens a::after {
   position: absolute;
   inset: 0;
   content: '';
 }
 
-.row a:focus-visible {
+.opens a:focus-visible {
   outline: none;
 }
 
-.row:has(a:focus-visible) {
+.opens:has(a:focus-visible) {
+  border-radius: 0.5rem;
   outline: 3px solid var(--text);
-  outline-offset: 2px;
+  outline-offset: 3px;
 }
 
-.row:hover a {
+.opens:hover a,
+.opens:hover .more {
   text-decoration: underline 2px;
   text-underline-offset: 0.2em;
 }
 
-.row .status {
+/* 1. Lo que no se pudo leer: un aviso breve. */
+.failing {
+  padding: 0.9rem clamp(0.5rem, 2vw, 1.25rem) 0.4rem;
+  border: 2px solid var(--danger);
+  border-radius: 1rem;
+  background: color-mix(in oklab, var(--danger) 7%, var(--card));
+}
+
+.failing h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  color: var(--danger);
+  font-size: 1.05rem;
+}
+
+.failing ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  column-gap: 2.5rem;
+  padding-inline: 0.5rem;
+}
+
+.failing li {
+  display: grid;
+  grid-template:
+    'name latest go' auto
+    'status status go' auto
+    'next next go' auto / minmax(0, 1fr) auto auto;
+  align-items: center;
+  column-gap: 0.75rem;
+  padding-block: 0.45rem;
+}
+
+.failing h3,
+.rest h3 {
+  overflow: hidden;
+  grid-area: name;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.failing .status {
   grid-area: status;
+  color: var(--text);
+  font-weight: 400;
+}
+
+.failing .status .icon {
+  display: none;
+}
+
+.failing .next {
+  grid-area: next;
+  font-weight: 700;
+}
+
+.latest {
+  display: grid;
+  grid-area: latest;
+  justify-items: end;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.latest span {
+  display: none;
+}
+
+.latest strong {
+  color: var(--text);
+  font-size: 1.05rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.opens > .icon {
+  grid-area: go;
+  color: var(--muted);
+}
+
+/* 2. La noticia: etiquetas de precio en coral, lo más grande de la página. */
+.changed ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem 1.25rem;
+}
+
+.changed li {
+  display: grid;
+  flex: 1 1 100%;
+  filter: drop-shadow(0 0.15rem 0.15rem #1b162026) drop-shadow(0 0.7rem 0.9rem #1b162024);
+}
+
+.tag {
+  --cut: 1.1rem;
+  --text: var(--ink);
+  --muted: #4b2413;
+  --deep: var(--ink);
+  --card: var(--coral);
+  display: grid;
+  grid-template:
+    'name name' auto
+    'value figure' auto
+    'move move' auto
+    'status status' auto / auto minmax(5rem, 1fr);
+  align-content: start;
+  column-gap: 1rem;
+  padding: 0.7rem 1rem 0.7rem 2.2rem;
+  background: radial-gradient(circle at 1.2rem 50%, var(--bg) 0.32rem, #0000 0.36rem) var(--coral);
+  clip-path: polygon(
+    var(--cut) 0,
+    100% 0,
+    100% 100%,
+    var(--cut) 100%,
+    0 calc(100% - var(--cut)),
+    0 var(--cut)
+  );
+  color: var(--ink);
+}
+
+.tag h3 {
+  display: -webkit-box;
+  overflow: hidden;
+  grid-area: name;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+}
+
+.tag .value {
+  grid-area: value;
+  justify-self: start;
+  font-size: clamp(1.75rem, 1.5rem + 1.2vw, 2.5rem);
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+}
+
+.move {
+  display: flex;
+  grid-area: move;
+  flex-wrap: wrap;
+  gap: 0 0.6rem;
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.tag figure {
+  grid-area: figure;
+  align-self: end;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.tag figcaption {
+  display: none;
+}
+
+/* La base marca todo el periodo, también los días sin datos. */
+.spark::after {
+  position: absolute;
+  inset: auto 0 -0.3rem;
+  border-block-end: 1px solid color-mix(in oklab, var(--text) 35%, #0000);
+  content: '';
+}
+
+.tag .spark {
+  height: 1.6rem;
+  margin-block-end: 0.6rem;
+}
+
+.when {
+  display: none;
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+.tag .status {
+  grid-area: status;
+}
+
+.more {
+  display: none;
+}
+
+/* 3. Lo demás: el tique, en voz baja. */
+.rest h2 {
+  padding: 0;
+}
+
+.rest .hint {
+  margin-block: -0.5rem 0.5rem;
+}
+
+.columns {
+  display: none;
+}
+
+.rest li {
+  display: grid;
+  grid-template:
+    'name value go' auto
+    'spark before go' auto
+    'status status go' auto / minmax(0, 1fr) auto auto;
+  align-items: center;
+  column-gap: 1rem;
+  row-gap: 0.15rem;
+  padding-block: 0.55rem;
+  border-block-start: 1px solid var(--rule);
+}
+
+.rest .value {
+  grid-area: value;
+  justify-self: end;
+  font-size: 1.1rem;
+}
+
+.rest .status {
+  grid-area: status;
+}
+
+.rest .spark {
+  grid-area: spark;
+  height: 1rem;
+  margin-block-end: 0.3rem;
+}
+
+@media (width >= 44rem) {
+  .failing li {
+    grid-template:
+      'name latest go' auto
+      'status latest go' auto
+      'next latest go' auto / minmax(0, 1fr) auto auto;
+  }
+
+  .latest span {
+    display: block;
+  }
+
+  .rest .hint {
+    display: none;
+  }
+
+  .columns,
+  .rest li {
+    display: grid;
+    grid-template:
+      'name spark value go' auto
+      'status spark before go' auto / minmax(15rem, 1fr) minmax(8rem, 17rem) 9rem 1.1rem;
+    column-gap: 1.5rem;
+  }
+
+  .columns {
+    grid-template-rows: auto;
+    grid-template-areas: none;
+    padding-block-end: 0.4rem;
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+
+  .columns span:nth-child(3) {
+    text-align: end;
+  }
+
+  .rest .spark {
+    height: 2.2rem;
+    margin: 0;
+  }
+}
+
+/* Con sitio para tres, las etiquetas se ponen de pie. */
+@media (width >= 58rem) {
+  .changed li {
+    flex-basis: 17rem;
+  }
+
+  .tag {
+    column-gap: 0.5rem;
+    grid-template:
+      'name name' auto
+      'value value' auto
+      'move move' auto
+      'figure figure' auto
+      'when more' 1fr
+      'status status' auto / 1fr auto;
+    align-content: stretch;
+    align-items: end;
+    padding-block: 1.25rem 1.1rem;
+  }
+
+  .tag h3 {
+    align-self: start;
+    min-height: 2.5em;
+    -webkit-line-clamp: 2;
+  }
+
+  .tag figcaption {
+    display: flex;
+    gap: 0.75rem;
+  }
+
+  .tag figcaption span {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+
+  .tag figcaption span:last-child {
+    margin-inline-start: auto;
+  }
+
+  .tag .spark {
+    height: 3.5rem;
+    margin-block: 1rem 0.55rem;
+  }
+
+  .when {
+    display: block;
+    grid-area: when;
+    margin-block-start: 0.9rem;
+  }
+
+  .more {
+    display: inline-flex;
+    grid-area: more;
+    align-items: center;
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .changed li {
+    transition: translate 0.18s ease-out;
+  }
+
+  .changed li:hover {
+    translate: 0 -0.25rem;
+  }
 }
 
 .status {
@@ -221,32 +561,14 @@ h1:focus {
 }
 
 .next {
-  grid-area: next;
   font-size: 0.875rem;
 }
 
-.product .next {
-  grid-area: auto;
-}
-
 .value {
-  grid-area: value;
-  justify-self: end;
-  font-size: 1.15rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   line-height: 1.2;
   white-space: nowrap;
-}
-
-/* Lo que ha cambiado lleva el precio en su etiqueta. */
-.value-hot,
-.price-tag {
-  --hole: 0.85rem;
-  padding: 0.15rem 0.55rem 0.15rem 1.35rem;
-  background: radial-gradient(circle at var(--hole) 50%, var(--card) 0.17rem, #0000 0.2rem) var(--face);
-  clip-path: polygon(0 50%, 0.7rem 0, 100% 0, 100% 100%, 0.7rem 100%);
-  border-radius: 0 0.4rem 0.4rem 0;
 }
 
 .before {
@@ -260,23 +582,6 @@ h1:focus {
 
 .spark {
   position: relative;
-  grid-area: spark;
-  align-self: center;
-  height: 1.35rem;
-}
-
-@container (width >= 40rem) {
-  .row {
-    grid-template:
-      'name spark value' auto
-      'status spark before' auto
-      'next spark before' auto / minmax(0, 1fr) minmax(10rem, 17rem) 9rem;
-    column-gap: 1.5rem;
-  }
-
-  .spark {
-    height: 2.4rem;
-  }
 }
 
 .plot {
@@ -349,6 +654,8 @@ h1:focus {
 .price-tag {
   --hole: 1.3rem;
   --face: var(--quiet);
+  background: radial-gradient(circle at var(--hole) 50%, var(--card) 0.17rem, #0000 0.2rem) var(--face);
+  border-radius: 0 0.4rem 0.4rem 0;
   display: grid;
   align-content: center;
   justify-self: start;
@@ -363,7 +670,6 @@ h1:focus {
 }
 
 /* El precio que acaba de cambiar. */
-.value-hot,
 .price-tag-hot {
   --face: var(--coral);
   color: var(--ink);
@@ -631,14 +937,34 @@ td small {
   margin-block: 0.5rem;
 }
 
-.ticket > .bone-title + .bone-text {
-  margin-block-start: 0.5rem;
+.bone-lead {
+  width: min(36rem, 100%);
+  height: 1.4rem;
 }
 
-.bone-heading {
-  margin-block-start: 0.9rem;
-  padding-block: 0.9rem 0.3rem;
-  border-block-start: 2px dashed var(--dash);
+.bone-h2 {
+  height: 1.2rem;
+  margin-block-end: 0.95rem;
+}
+
+.changed .bone-h2 {
+  margin-inline-start: 0.5rem;
+}
+
+.intro .bone-title {
+  width: min(40rem, 90%);
+  height: clamp(1.7rem, 1.1rem + 2.9vw, 3.25rem);
+}
+
+.bone-card {
+  height: 7.3rem;
+  border-radius: 0.6rem;
+}
+
+@media (width >= 58rem) {
+  .bone-card {
+    height: 18.4rem;
+  }
 }
 
 .bone-name {
@@ -710,7 +1036,7 @@ td small {
     border: 1px solid GrayText;
   }
 
-  .value-hot,
+  .tag,
   .price-tag {
     border: 2px solid CanvasText;
     clip-path: none;

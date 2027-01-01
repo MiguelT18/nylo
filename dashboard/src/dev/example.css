@@ -1,18 +1,43 @@
+/* Un botón en la esquina: los controles de desarrollo no forman parte del diseño. */
 .example {
-  display: flex;
-  overflow-x: auto;
-  scrollbar-width: none;
-  white-space: nowrap;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.35rem 1rem;
-  background: #1b1620;
+  position: fixed;
+  z-index: 1;
+  inset: auto 0.75rem 0.75rem auto;
   color: #fff8f0;
   font-size: 0.8rem;
 }
 
+.example summary {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-inline-start: auto;
+  border: 2px solid #fff8f0;
+  border-radius: 50%;
+  background: #1b1620;
+  cursor: pointer;
+  list-style: none;
+}
+
+.example > div {
+  position: absolute;
+  inset: auto 0 3.25rem auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  width: 15rem;
+  padding: 0.75rem;
+  border-radius: 0.75rem;
+  background: #1b1620;
+}
+
+.example strong {
+  width: 100%;
+}
+
 .example button {
-  padding: 0.2rem 0.6rem;
+  padding: 0.3rem 0.7rem;
   border: 1px solid #fff8f066;
   border-radius: 9rem;
   background: none;

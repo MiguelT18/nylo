@@ -1,6 +1,6 @@
 import type { Locale } from '@nylo/shared';
 import type { Translate } from '../i18n/index.ts';
-import { formatReading } from '../lib/format.ts';
+import { formatMove, formatReading } from '../lib/format.ts';
 import { direction, type Summary } from '../lib/series.ts';
 import { Icon } from './Icon.tsx';
 
@@ -9,17 +9,41 @@ interface Props extends Pick<Summary, 'before' | 'current'> {
   language: Locale;
 }
 
-/** El precio anterior, tachado y con la flecha de hacia dónde fue; sin flecha, «antes En stock». */
+/** «antes 114,00 €», con la flecha de hacia dónde fue si es un precio. */
 export function Before({ t, language, before, current }: Props) {
   if (!before) return null;
   const way = direction(before, current);
   const value = formatReading(t, language, before);
-  if (!way) return <span className="before">{t('reading.before', { value })}</span>;
   return (
     <span className="before">
-      <Icon name={way} />
-      <span className="visually-hidden">{`${t(`reading.${way}`)}, ${t('reading.before', { value })}`}</span>
-      <s aria-hidden="true">{value}</s>
+      {way && (
+        <>
+          <Icon name={way} />
+          <span className="visually-hidden">{`${t(`reading.${way}`)}, `}</span>
+        </>
+      )}
+      {t('reading.before', { value })}
     </span>
+  );
+}
+
+/** El cambio en palabras: «Bajó un 21 %» y lo que valía antes. */
+export function Move({ t, language, before, current }: Props) {
+  if (!before) return null;
+  const way = direction(before, current);
+  const percent =
+    way && before.kind === 'price' && current.kind === 'price'
+      ? formatMove(before.amount, current.amount, language)
+      : null;
+  return (
+    <p className="move">
+      {way && (
+        <strong>
+          <Icon name={way} />
+          {percent ? t(`reading.${way}By`, { percent }) : t(`reading.${way}`)}
+        </strong>
+      )}
+      <span>{t('reading.before', { value: formatReading(t, language, before) })}</span>
+    </p>
   );
 }
