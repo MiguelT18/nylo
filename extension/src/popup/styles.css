@@ -304,14 +304,58 @@ p {
   padding-block: 1.25rem 0;
 }
 
-/* Lo normal es que cargue antes: así el aviso no parpadea. */
-.waiting {
-  animation: appear 0.2s 0.4s both;
+/* Esqueletos de carga: la forma de lo que viene, para que el popup no salte. */
+.bone {
+  display: block;
+  border-radius: 0.4rem;
+  background: color-mix(in oklab, currentColor 14%, transparent);
 }
 
-@keyframes appear {
-  from {
-    opacity: 0;
+.bone-switch {
+  width: 5.8rem;
+  height: 2.4rem;
+  border-radius: 99rem;
+}
+
+.bone-title {
+  width: 75%;
+  height: 1.65rem;
+}
+
+.bone-line {
+  width: 90%;
+  height: 1rem;
+}
+
+.bone-short {
+  width: 45%;
+}
+
+.bone-field,
+.bone-button {
+  height: 3rem;
+  border-radius: 0.7rem;
+}
+
+.bone-field {
+  margin-block-start: 2.2rem;
+}
+
+/* La etiqueta del esqueleto no se balancea: lo hace la de verdad al llegar. */
+.tag-still {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bone,
+  .slots[aria-hidden] .slot {
+    animation: pulse 1.4s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes pulse {
+  to {
+    opacity: 0.45;
   }
 }
 
@@ -455,5 +499,9 @@ p {
   .slot::before {
     border: 2px solid CanvasText;
     clip-path: none;
+  }
+
+  .bone {
+    border: 1px solid GrayText;
   }
 }

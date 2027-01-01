@@ -26,7 +26,7 @@
 | `package.json` raíz, workspaces y scaffold Vite/TypeScript | Creado: scripts `dev`, `dev:extension`, `build`, `typecheck`, `test` (Vitest) y `lint` (oxlint); panel en `:5180` y popup en `:5181` |
 | Dominio compartido (`packages/shared`) | Precios, alertas, planes y Shopify con pruebas (T-003); stock en ocho idiomas y «no lo sé» ante la duda (T-013, en revisión); la extensión usa los límites de plan |
 | Landing (`landing/`, Astro) | Página `es`/`en`, formulario y lista de espera en la base; con arte, animaciones, página de gracias, política de privacidad fechada sola y pie de contacto; publicada en Vercel desde `main` |
-| Extensión | Inicio de sesión con enlace mágico, sesión, idioma y pantalla de cuenta (T-004, en revisión) |
+| Extensión | Inicio de sesión con enlace mágico, sesión, idioma y pantalla de cuenta (T-004, en revisión); el popup muestra esqueletos mientras carga (`DEC-041`) |
 | Panel | Sesión, lectura de datos, gráfica y CSV programados y probados, sin pantallas: la interfaz espera la dirección visual (T-007) |
 | Edge Functions | Pendientes (T-006, T-008) |
 

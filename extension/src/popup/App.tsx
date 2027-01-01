@@ -10,11 +10,14 @@ import { ErrorMessage } from './components/ErrorMessage.tsx';
 import { Frame } from './components/Frame.tsx';
 import { Home } from './components/Home.tsx';
 import { SignIn } from './components/SignIn.tsx';
+import { FormSkeleton, HomeSkeleton } from './components/Skeleton.tsx';
 
 /** Lo que se lee antes de pintar. La sesión puede tardar y se pide después. */
 export interface Start {
   language: Locale;
   pending: PendingLink | null;
+  /** Hay una sesión guardada: decide la forma del esqueleto. */
+  returning: boolean;
 }
 
 export function App({ client, start }: { client: SupabaseClient | null; start: Start }) {
@@ -42,6 +45,7 @@ export function App({ client, start }: { client: SupabaseClient | null; start: S
           client={client}
           session={session}
           firstPending={start.pending}
+          returning={start.returning}
           onSession={setSession}
           onLanguage={showLanguage}
         />
@@ -60,11 +64,12 @@ interface AccessProps {
   client: SupabaseClient;
   session: Session | null;
   firstPending: PendingLink | null;
+  returning: boolean;
   onSession: (session: Session | null) => void;
   onLanguage: (language: Locale) => void;
 }
 
-function Access({ t, language, client, session, firstPending, onSession, onLanguage }: AccessProps) {
+function Access({ t, language, client, session, firstPending, returning, onSession, onLanguage }: AccessProps) {
   const [pending, setPending] = useState(firstPending);
   const [email, setEmail] = useState('');
   const [problem, setProblem] = useState<Restored['problem'] | 'loading'>('loading');
@@ -99,7 +104,7 @@ function Access({ t, language, client, session, firstPending, onSession, onLangu
   };
 
   if (session) return <Home t={t} client={client} onLanguage={onLanguage} onSignOut={signOut} />;
-  if (problem === 'loading') return <output className="notice waiting">{t('common.loading')}</output>;
+  if (problem === 'loading') return returning ? <HomeSkeleton t={t} /> : <FormSkeleton t={t} />;
   if (problem === 'offline') {
     return (
       <section className="notice">

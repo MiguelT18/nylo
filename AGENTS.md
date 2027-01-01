@@ -208,6 +208,7 @@ Antes de escribir UI o CSS:
 - **Jerarquía clara:** en cada panel una sola cosa manda (el estado del monitor, el cambio de precio o la acción que toca) y se nota por tamaño, color, borde o sitio. Si todo destaca, nada destaca.
 - **La información se capta mirando, no leyendo:** frases cortas; iconos, cifras y formas antes que párrafos; la explicación larga va en una ayuda que se abre al pedirla.
 - **Lo que hay que hacer, junto a dónde se hace:** el paso resaltado lleva dentro sus campos o su botón.
+- **Carga con esqueletos (skeleton loading):** si lo que está cargando tiene varios elementos (pantalla, lista, tarjetas, tabla o gráfica), muestra desde el primer momento un esqueleto con la forma de lo que viene; nunca una pantalla en blanco ni solo «Cargando…». Ocupa el mismo espacio que el contenido, se oculta al lector de pantalla (que oye «Cargando…») y su animación se apaga con `prefers-reduced-motion`. Una acción suelta, como enviar un formulario, se indica en su botón.
 - **Sin huecos ni saltos:** nada de tarjetas medio vacías; abrir o cerrar algo no mueve ni ensancha lo de al lado.
 - **Color nunca como única señal:** estados y alertas llevan icono y texto además de color. Contraste WCAG AA en claro y oscuro; foco visible; `aria-*` correctos en controles personalizados.
 - **Antes de darlo por hecho:** míralo renderizado a 320–390 px y en escritorio, en tema claro y oscuro, en Chrome/Brave/Opera; usa capturas y revisa la página en el servidor de desarrollo o el build de staging. Reporta lo que no pudiste probar (p. ej. teléfono real).

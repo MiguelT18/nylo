@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { Translate } from '../../i18n/index.ts';
 import { loadAccount, type Account } from '@nylo/session';
 import { ErrorMessage } from './ErrorMessage.tsx';
+import { SlotsSkeleton, WhoSkeleton } from './Skeleton.tsx';
 
 const SHOWN_TAGS = 3;
 
@@ -44,10 +45,11 @@ export function Home({ t, client, onLanguage, onSignOut }: Props) {
           </button>
         </section>
       )}
-      {!account && !failed && <output className="notice waiting">{t('common.loading')}</output>}
+      {!account && !failed && <SlotsSkeleton t={t} />}
       {account && <Slots t={t} account={account} />}
       <footer className="account">
         <div className="who">
+          {!account && !failed && <WhoSkeleton />}
           {account && (
             <>
               <strong title={account.email}>{account.email}</strong>
