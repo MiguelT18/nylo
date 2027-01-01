@@ -28,16 +28,16 @@ export function Frame({ t, language, account, children }: Props) {
         {account && (
           <>
             <nav aria-label={t('app.name')}>
-              <Link to="/" current={page === 'monitors'}>
+              <Link to="/" current={page === 'monitors' ? 'page' : undefined}>
                 <Icon name="bell" />
                 {t('nav.news')}
               </Link>
-              <Link to={PRODUCTS_PATH} current={page === 'products'}>
+              <Link to={PRODUCTS_PATH} current={page === 'products' ? 'page' : page === 'monitor' ? 'true' : undefined}>
                 <Icon name="tag" />
                 {t('nav.monitors')}
               </Link>
             </nav>
-            <p>{t('list.plan', { plan: t(`plans.name.${account.plan}`) })}</p>
+            <p className="plan">{t('list.plan', { plan: t(`plans.name.${account.plan}`) })}</p>
           </>
         )}
       </header>

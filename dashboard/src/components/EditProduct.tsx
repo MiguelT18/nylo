@@ -133,6 +133,7 @@ function EditDialog({ t, plan, monitor, actions, onClosed }: Props & { onClosed:
           </label>
           <fieldset>
             <legend>{t('monitors.interval')}</legend>
+            <div className="options">
             {INTERVALS.map((hours) => {
               const needs = allowed.includes(hours) ? null : planWith(hours);
               return (
@@ -149,6 +150,7 @@ function EditDialog({ t, plan, monitor, actions, onClosed }: Props & { onClosed:
                 </label>
               );
             })}
+            </div>
           </fieldset>
           {alert}
           <div className="choices">

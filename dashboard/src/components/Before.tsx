@@ -47,7 +47,8 @@ export function Move({ t, language, before, current, when }: Props & { when: str
           t('list.changedAt', { when })
         )}
       </strong>
-      <span>{t('reading.before', { value: formatReading(t, language, before) })}</span>
+      {/* En un precio, el de antes ya va tachado en la etiqueta. */}
+      {before.kind !== 'price' && <span>{t('reading.before', { value: formatReading(t, language, before) })}</span>}
     </p>
   );
 }

@@ -35,7 +35,7 @@ export function Chart({ t, language, segments, since, now, days, hot }: Props) {
               {label(amount)}
             </span>
           ))}
-        <ValueLine segments={segments} since={since} now={now} hot={hot} />
+        <ValueLine segments={segments} since={since} now={now} hot={hot} area />
         {segments
           .filter(({ reading }) => reading.kind === 'unknown')
           .map(({ from, to }) => (

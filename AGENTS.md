@@ -204,7 +204,7 @@ Hazlo en la misma tarea que el cambio, antes de darla por terminada.
 Antes de escribir UI o CSS:
 
 - **Diseño original, no genérico.** Nylo habla de precios, stock, alertas y competencia. Elige una idea concreta de ese mundo y deja que mande en la composición, no como adorno. Comprueba el plan: si la misma pantalla serviría para un banco o una tienda cambiando el título, es genérica y hay que rehacerla.
-- **Evita:** la tarjeta centrada con logo, título y formulario sin más; el panel de marca decorativo a un lado; relojes, contadores o cifras de relleno; degradados decorativos (salvo en la landing, `DEC-026`); rótulos en mayúsculas sobre cada título; textos unidos con puntos medios.
+- **Evita:** la tarjeta centrada con logo, título y formulario sin más; el panel de marca decorativo a un lado; relojes, contadores o cifras de relleno; degradados decorativos (salvo en la landing, `DEC-026`, y la luz coral del panel, `DEC-047`); rótulos en mayúsculas sobre cada título; textos unidos con puntos medios.
 - **Jerarquía clara:** en cada panel una sola cosa manda (el estado del monitor, el cambio de precio o la acción que toca) y se nota por tamaño, color, borde o sitio. Si todo destaca, nada destaca.
 - **La información se capta mirando, no leyendo:** frases cortas; iconos, cifras y formas antes que párrafos; la explicación larga va en una ayuda que se abre al pedirla.
 - **Lo que hay que hacer, junto a dónde se hace:** el paso resaltado lleva dentro sus campos o su botón.

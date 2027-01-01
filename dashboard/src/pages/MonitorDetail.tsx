@@ -1,11 +1,11 @@
 import { getPlanLimits, type Locale, readValue } from '@nylo/shared';
 import { useState } from 'react';
-import { Before } from '../components/Before.tsx';
 import { Chart } from '../components/Chart.tsx';
 import { EditProduct } from '../components/EditProduct.tsx';
 import { Icon } from '../components/Icon.tsx';
 import { Link } from '../components/Link.tsx';
 import { PageTitle } from '../components/PageTitle.tsx';
+import { PriceTag } from '../components/PriceTag.tsx';
 import { QuickAction } from '../components/QuickAction.tsx';
 import { NextStep, Status } from '../components/Status.tsx';
 import type { Translate } from '../i18n/index.ts';
@@ -47,9 +47,11 @@ export function MonitorDetail({ t, language, plan, monitor, history, now, action
   );
   if (!monitor) {
     return (
-      <div className="ticket">
-        {back}
-        <PageTitle app={t('app.name')} text={t('detail.notFound')} />
+      <div className="overview">
+        <header className="intro">
+          {back}
+          <PageTitle app={t('app.name')} text={t('detail.notFound')} />
+        </header>
       </div>
     );
   }
@@ -60,17 +62,13 @@ export function MonitorDetail({ t, language, plan, monitor, history, now, action
   const since = lineStart(plan, now);
 
   return (
-    <div className="ticket">
-      {back}
+    <div className="overview detail">
       <header className="product">
         <div>
+          {back}
           <PageTitle app={t('app.name')} text={monitor.title} />
           <Status t={t} language={language} monitor={monitor} now={now} />
           <NextStep t={t} language={language} monitor={monitor} now={now} />
-          <a className="link" href={monitor.url} target="_blank" rel="noreferrer">
-            <Icon name="out" />
-            {t('detail.store')}
-          </a>
           <div className="actions">
             <QuickAction t={t} monitor={monitor} actions={actions} />
             <EditProduct
@@ -81,14 +79,15 @@ export function MonitorDetail({ t, language, plan, monitor, history, now, action
               actions={actions}
               onRemoved={() => navigate(PRODUCTS_PATH)}
             />
+            <a className="button button-quiet" href={monitor.url} target="_blank" rel="noreferrer">
+              <Icon name="out" />
+              {t('detail.store')}
+            </a>
           </div>
         </div>
-        <div className={group === 'changed' ? 'price-tag price-tag-hot' : 'price-tag'}>
-          <strong>{formatReading(t, language, current)}</strong>
-          <Before t={t} language={language} before={before} current={current} />
-        </div>
+        <PriceTag t={t} language={language} current={current} before={before} hot={group === 'changed'} />
       </header>
-      <section>
+      <section className="panel">
         <h2>
           <Icon name="chart" />
           {t('detail.chart', { days })}
@@ -103,7 +102,7 @@ export function MonitorDetail({ t, language, plan, monitor, history, now, action
           hot={group === 'changed'}
         />
       </section>
-      <section>
+      <section className="ticket">
         <div className="heading">
           <h2>
             <Icon name="list" />
@@ -111,7 +110,7 @@ export function MonitorDetail({ t, language, plan, monitor, history, now, action
           </h2>
           {csvExport && (
             <button
-              className="button"
+              className="button button-quiet"
               type="button"
               onClick={() => download(csvName(monitor.title, new Date()), historyCsv(t, language, monitor, history))}
             >

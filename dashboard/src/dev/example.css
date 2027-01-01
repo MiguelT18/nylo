@@ -7,6 +7,12 @@
   font-size: 0.8rem;
 }
 
+@media (width < 44rem) {
+  .example {
+    inset-block-end: 5rem;
+  }
+}
+
 .example summary {
   display: grid;
   place-items: center;

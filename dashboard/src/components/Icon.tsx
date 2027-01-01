@@ -7,6 +7,7 @@ const PATHS = {
   up: 'M12 19V5M6 11l6-6 6 6',
   change: 'M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4',
   bell: 'M6 9a6 6 0 0 1 12 0c0 6 2 7 2 8H4c0-1 2-2 2-8M10 20.5h4',
+  box: 'M3 8l9-5 9 5v9l-9 5-9-5zM3 8l9 5 9-5M12 13v9',
   tag: 'M3 3h8l10 10-8 8L3 11zM7.5 7.5v.1',
   refresh: 'M20 12a8 8 0 1 1-2.5-5.8M20 3v5h-5',
   play: 'M7 4l13 8-13 8z',
@@ -33,3 +34,10 @@ export function Icon({ name, spin = false }: { name: IconName; spin?: boolean })
     </svg>
   );
 }
+
+/** De qué se vigila el producto: su precio o su stock. */
+export const Kind = ({ stock }: { stock: boolean }) => (
+  <span className="tile kind">
+    <Icon name={stock ? 'box' : 'tag'} />
+  </span>
+);

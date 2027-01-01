@@ -14,7 +14,17 @@ export function ListSkeleton() {
         <ul>
           {times(3).map((card) => (
             <li key={card}>
-              <span className="bone bone-card" />
+              <div className="news">
+                <div className="hang">
+                  <span className="bone bone-tag" />
+                </div>
+                <div>
+                  <span className="bone bone-name" />
+                  <span className="bone bone-text" />
+                  <span className="bone spark bone-chart" />
+                  <span className="bone bone-status" />
+                </div>
+              </div>
             </li>
           ))}
         </ul>
@@ -24,6 +34,7 @@ export function ListSkeleton() {
         <ul>
           {times(4).map((row) => (
             <li key={row}>
+              <span className="bone tile kind" />
               <span className="bone bone-name" />
               <span className="bone bone-value" />
               <span className="bone bone-status" />
@@ -39,48 +50,61 @@ export function ListSkeleton() {
 
 export function ProductsSkeleton() {
   return (
-    <div className="ticket products" aria-hidden="true">
-      <span className="bone bone-title" />
-      <span className="bone bone-text" />
-      <ul>
-        {times(6).map((row) => (
-          <li key={row}>
-            <span className="bone bone-name" />
-            <span className="bone bone-value" />
-            <span className="bone bone-status" />
-            <span className="bone bone-edit actions" />
-          </li>
-        ))}
-      </ul>
+    <div className="overview products" aria-hidden="true">
+      <div className="intro intro-split">
+        <div>
+          <span className="bone bone-title" />
+          <span className="bone bone-lead" />
+        </div>
+        <span className="bone bone-usage" />
+      </div>
+      <div className="ticket group">
+        <span className="bone bone-text bone-h2" />
+        <ul>
+          {times(6).map((row) => (
+            <li key={row}>
+              <span className="bone tile kind" />
+              <span className="bone bone-name" />
+              <span className="bone bone-value" />
+              <span className="bone bone-status" />
+              <span className="bone bone-edit actions" />
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 }
 
 export function DetailSkeleton() {
   return (
-    <div className="ticket" aria-hidden="true">
-      <span className="bone bone-text bone-link" />
+    <div className="overview detail" aria-hidden="true">
       <div className="product">
         <div>
+          <span className="bone bone-text bone-link" />
           <span className="bone bone-title" />
           <span className="bone bone-text" />
-          <span className="bone bone-text bone-link" />
+          <span className="bone bone-edit actions" />
         </div>
-        <div className="price-tag">
-          <span className="bone bone-price" />
+        <div className="hang">
+          <span className="bone bone-tag" />
         </div>
       </div>
-      <span className="bone bone-text" />
-      <span className="bone stage" />
-      <div className="heading">
+      <div className="panel">
         <span className="bone bone-text" />
+        <span className="bone stage" />
       </div>
-      {Array.from({ length: 4 }, (_, row) => (
-        <div key={row} className="bone-row">
-          <span className="bone bone-text" />
+      <div className="ticket">
+        <div className="heading">
           <span className="bone bone-text" />
         </div>
-      ))}
+        {times(4).map((row) => (
+          <div key={row} className="bone-row">
+            <span className="bone bone-text" />
+            <span className="bone bone-text" />
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

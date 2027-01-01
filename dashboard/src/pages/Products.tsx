@@ -1,6 +1,6 @@
 import { getPlanLimits, type Locale, readValue } from '@nylo/shared';
 import { EditProduct } from '../components/EditProduct.tsx';
-import { Icon } from '../components/Icon.tsx';
+import { Icon, Kind } from '../components/Icon.tsx';
 import { Link } from '../components/Link.tsx';
 import { PageTitle } from '../components/PageTitle.tsx';
 import { QuickAction } from '../components/QuickAction.tsx';
@@ -33,18 +33,27 @@ export function Products({ t, language, plan, monitors, now, actions }: Props) {
   const max = getPlanLimits(plan).maxActiveMonitors;
   const planName = t(`plans.name.${plan === 'PRO' || plan === 'AGENCY' ? plan : 'FREE'}`);
   return (
-    <div className="ticket products">
-      <PageTitle app={t('app.name')} text={t(empty ? 'list.empty' : 'nav.monitors')} />
-      <p className="hint">{t(empty ? 'list.emptyHelp' : 'products.lead')}</p>
-      <p className="usage">
-        <Icon name="eye" />
-        {t('list.usage', { count, max })}
-      </p>
+    <div className="overview products">
+      <header className="intro intro-split">
+        <div>
+          <PageTitle app={t('app.name')} text={t(empty ? 'list.empty' : 'nav.monitors')} />
+          <p>{t(empty ? 'list.emptyHelp' : 'products.lead')}</p>
+        </div>
+        <div className="panel usage">
+          <p>
+            <Icon name="eye" />
+            {t('list.usage', { count, max })}
+          </p>
+          <span className="meter" aria-hidden="true">
+            <i style={{ width: `${Math.min(100, (count / max) * 100)}%` }} />
+          </span>
+        </div>
+      </header>
       {GROUPS.map(([status, group, icon]) => {
         const own = monitors.filter((monitor) => monitor.status === status);
         if (own.length === 0) return null;
         return (
-          <section key={status} className={`group group-${group}`}>
+          <section key={status} className={`${status === 'ACTIVE' ? 'ticket' : 'panel'} group group-${group}`}>
             <h2>
               <Icon name={icon} />
               {t(`products.${group}`)}
@@ -56,6 +65,7 @@ export function Products({ t, language, plan, monitors, now, actions }: Props) {
             <ul>
               {own.map((monitor) => (
                 <li key={monitor.id}>
+                  <Kind stock={monitor.alertRule === 'STOCK'} />
                   <h3>
                     <Link to={monitorPath(monitor.id)}>{monitor.title}</Link>
                   </h3>

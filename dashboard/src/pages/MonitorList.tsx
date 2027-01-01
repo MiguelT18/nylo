@@ -1,10 +1,11 @@
 import type { Locale } from '@nylo/shared';
 import type { MouseEvent } from 'react';
 import { Before, Move } from '../components/Before.tsx';
-import { Icon } from '../components/Icon.tsx';
+import { Icon, Kind } from '../components/Icon.tsx';
 import { Link } from '../components/Link.tsx';
 import { PageTitle } from '../components/PageTitle.tsx';
 import { Pointed, usePointed } from '../components/Pointed.tsx';
+import { PriceTag } from '../components/PriceTag.tsx';
 import { QuickAction } from '../components/QuickAction.tsx';
 import { Status } from '../components/Status.tsx';
 import { ValueLine } from '../components/ValueLine.tsx';
@@ -45,23 +46,14 @@ export function MonitorList({ t, language, plan, monitors, history, now, actions
       <header className="intro">
         <PageTitle app={t('app.name')} text={title} />
         <p>{t(monitors.length === 0 ? 'list.emptyHelp' : 'list.lead')}</p>
+        {changed.length > 0 && failing.length > 0 && (
+          <a className="jump" href="#failing">
+            <Icon name="error" />
+            {many('failing', failing.length)}
+            <Icon name="down" />
+          </a>
+        )}
       </header>
-      {failing.length > 0 && (
-        <section className="failing">
-          <header>
-            <span className="badge">
-              <Icon name="error" />
-            </span>
-            <h2>{t(failing.length === 1 ? 'list.group.failingOne' : 'list.group.failing')}</h2>
-            <p>{t('list.failingHelp')}</p>
-          </header>
-          <ul>
-            {failing.map((row) => (
-              <FailingCard key={row.monitor.id} {...shared} row={row} actions={actions} />
-            ))}
-          </ul>
-        </section>
-      )}
       {changed.length > 0 && (
         <section className="changed">
           <h2>
@@ -71,6 +63,22 @@ export function MonitorList({ t, language, plan, monitors, history, now, actions
           <ul>
             {changed.map((row) => (
               <ChangedCard key={row.monitor.id} {...shared} row={row} />
+            ))}
+          </ul>
+        </section>
+      )}
+      {failing.length > 0 && (
+        <section className="panel failing" id="failing">
+          <header>
+            <span className="tile tile-danger">
+              <Icon name="error" />
+            </span>
+            <h2>{t(failing.length === 1 ? 'list.group.failingOne' : 'list.group.failing')}</h2>
+            <p>{t('list.failingHelp')}</p>
+          </header>
+          <ul>
+            {failing.map((row) => (
+              <FailingCard key={row.monitor.id} {...shared} row={row} actions={actions} />
             ))}
           </ul>
         </section>
@@ -154,29 +162,31 @@ function ChangedCard({ t, language, row, since, days, now }: RowProps) {
   return (
     <li className="opens">
       <article className="news">
-        <Name monitor={monitor} />
-        <p className="value">{formatReading(t, language, current)}</p>
-        <Move
-          t={t}
-          language={language}
-          before={before}
-          current={current}
-          when={timeAgo(new Date(changedAt).toISOString(), now, language)}
-        />
-        <figure>
-          <Spark t={t} language={language} row={row} since={since} now={now} />
-          <figcaption>
-            {current.kind === 'stock' &&
-              (['IN_STOCK', 'OUT_OF_STOCK'] as const).map((state) => (
-                <span key={state}>
-                  <i className={`key-stock key-${state}`} />
-                  {t(`stock.${state}`)}
-                </span>
-              ))}
-            <span>{t(current.kind === 'stock' ? 'list.days' : 'detail.chart', { days })}</span>
-          </figcaption>
-        </figure>
-        <Status t={t} language={language} monitor={monitor} now={now} />
+        <PriceTag t={t} language={language} current={current} before={before} hot />
+        <div>
+          <Name monitor={monitor} />
+          <Move
+            t={t}
+            language={language}
+            before={before}
+            current={current}
+            when={timeAgo(new Date(changedAt).toISOString(), now, language)}
+          />
+          <figure>
+            <Spark t={t} language={language} row={row} since={since} now={now} area />
+            <figcaption>
+              {current.kind === 'stock' &&
+                (['IN_STOCK', 'OUT_OF_STOCK'] as const).map((state) => (
+                  <span key={state}>
+                    <i className={`key-stock key-${state}`} />
+                    {t(`stock.${state}`)}
+                  </span>
+                ))}
+              <span>{t(current.kind === 'stock' ? 'list.days' : 'detail.chart', { days })}</span>
+            </figcaption>
+          </figure>
+          <Status t={t} language={language} monitor={monitor} now={now} />
+        </div>
       </article>
     </li>
   );
@@ -186,6 +196,7 @@ function RestRow({ t, language, row, since, now }: RowProps) {
   const { monitor, current, before } = row;
   return (
     <li className="opens">
+      <Kind stock={monitor.alertRule === 'STOCK'} />
       <Name monitor={monitor} />
       <p className="value">{formatReading(t, language, current)}</p>
       <Status t={t} language={language} monitor={monitor} now={now} />
@@ -197,7 +208,7 @@ function RestRow({ t, language, row, since, now }: RowProps) {
 }
 
 /** La línea pequeña. Al señalarla dice el valor de ese día; un clic de ratón abre el detalle, como el resto de la fila. */
-function Spark({ t, language, row: { monitor, history, group }, since, now }: Omit<RowProps, 'days'>) {
+function Spark({ t, language, row: { monitor, history, group }, since, now, area = false }: Omit<RowProps, 'days'> & { area?: boolean }) {
   const { pointed, handlers } = usePointed(since, now);
   const segments = timeline(monitor.alertRule, history, since, knownUntil(monitor, now));
   const open = ({ nativeEvent }: MouseEvent) => {
@@ -207,7 +218,7 @@ function Spark({ t, language, row: { monitor, history, group }, since, now }: Om
     // Con teclado, la fila se abre desde su enlace; este clic es un atajo para el ratón.
     // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
     <div className="spark" {...handlers} onClick={open}>
-      <ValueLine segments={segments} since={since} now={now} hot={group === 'changed'} />
+      <ValueLine segments={segments} since={since} now={now} hot={group === 'changed'} area={area} />
       <Pointed t={t} language={language} segments={segments} since={since} now={now} pointed={pointed} />
     </div>
   );

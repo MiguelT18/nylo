@@ -1,19 +1,35 @@
 @import '@fontsource-variable/bricolage-grotesque/wght.css';
 
-/* Colores de marca (docs/13), los mismos que el popup y la landing. */
+/* Colores, luz y curvas de la landing (docs/13 y docs/14). */
 :root {
   color-scheme: light dark;
   --coral: #ff8a5c;
   --ink: #1b1620;
-  --bg: light-dark(#f7ebe0, #1b1620);
-  --card: light-dark(#fffdfa, #2a2331);
+  --cream: #fff8f0;
+  --bg: light-dark(#fff8f0, #1b1620);
+  --card: light-dark(#fffdfa, #262030);
   --text: light-dark(#1b1620, #fff8f0);
   --muted: light-dark(#5b5263, #c9c0cf);
-  --rule: light-dark(#1b162026, #fff8f029);
-  --deep: light-dark(#a83c12, #ff8a5c);
+  --rule: light-dark(#1b16201f, #fff8f024);
+  --field: light-dark(#7d7385, #8f86a0);
+  --deep: light-dark(#a8431a, #ffa782);
   --danger: light-dark(#b3261e, #ffb4ab);
-  --ok: light-dark(#1b6e46, #8fd9b0);
-  --quiet: light-dark(#f0e3d6, #3a3142);
+  --ok: light-dark(#1f6b45, #8fdcb0);
+  --quiet: light-dark(#f6eade, #322a3c);
+  --glow: light-dark(#ff8a5c3d, #ff8a5c26);
+  --peach: light-dark(#ffe1d4, #4b2f2b);
+
+  --volume: linear-gradient(#ffac8a, var(--coral) 55%, #f4794a);
+  --relief: inset 0 1px 1px #ffffffb3, inset 0 -2px 3px #9c3a1240, 0 2px 5px light-dark(#1b162040, #00000080);
+  --lift: 0 1px 2px light-dark(#1b16200f, #0000004d), 0 1rem 2.5rem -0.75rem light-dark(#1b162026, #00000080);
+  --radius: clamp(1.25rem, 1rem + 1vw, 1.9rem);
+  --pad: clamp(1.1rem, 0.7rem + 1.8vw, 2.1rem);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* Un resorte que se pasa un poco y vuelve. */
+  --spring: linear(
+    0, 0.064, 0.218, 0.412, 0.61, 0.785, 0.926, 1.027, 1.09, 1.12, 1.126, 1.114, 1.093, 1.068, 1.044, 1.022, 1.006,
+    0.994, 0.987, 0.984, 0.984, 0.986, 0.989, 0.992, 0.995, 1
+  );
 }
 
 *,
@@ -25,7 +41,8 @@
 body {
   margin: 0;
   min-width: 320px;
-  background: var(--bg);
+  /* La misma luz coral que entra por arriba en la landing. */
+  background: radial-gradient(60rem 30rem at 50% -6rem, var(--glow), #0000) no-repeat var(--bg);
   color: var(--text);
   font-family: 'Bricolage Grotesque Variable', system-ui, sans-serif;
   line-height: 1.35;
@@ -42,15 +59,28 @@ figure {
   list-style: none;
 }
 
+html {
+  scroll-padding-top: 6rem;
+}
+
+::selection {
+  background: var(--coral);
+  color: var(--ink);
+}
+
 h1 {
-  font-size: clamp(1.35rem, 1rem + 1.7vw, 2.2rem);
-  line-height: 1.1;
-  letter-spacing: -0.02em;
+  font-size: clamp(1.9rem, 1.3rem + 2.7vw, 3.5rem);
+  font-weight: 750;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
   text-wrap: balance;
 }
 
 h2 {
-  font-size: 1.05rem;
+  font-size: clamp(1.2rem, 1.1rem + 0.5vw, 1.45rem);
+  letter-spacing: -0.015em;
+  line-height: 1.15;
 }
 
 :focus-visible {
@@ -84,98 +114,212 @@ h1:focus {
 }
 
 .shell {
-  max-width: 62rem;
+  max-width: 72rem;
   margin-inline: auto;
-  padding: 0.75rem clamp(0.5rem, 3vw, 2rem) 3rem;
+  padding: clamp(0.6rem, 0.3rem + 1.2vw, 1.25rem) clamp(0.75rem, 3vw, 2rem) 5rem;
 }
 
+/* Cabecera flotante de cristal. El cristal va en un pseudoelemento: en la propia
+   cabecera atraparía al menú, que en el móvil se fija abajo. */
 .bar {
+  position: sticky;
+  z-index: 10;
+  inset-block-start: clamp(0.6rem, 0.3rem + 1.2vw, 1.25rem);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  padding: 0.25rem 0.5rem 0.75rem;
-  color: var(--muted);
-  font-size: 0.9rem;
+  height: 3.75rem;
+  padding-inline: 1.1rem 0.5rem;
 }
 
+.bar::before,
 .bar nav {
+  border: 1px solid var(--rule);
+  border-radius: 99rem;
+}
+
+.bar::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--bg);
+  box-shadow: 0 0.6rem 2rem light-dark(#1b162017, #00000059);
+  content: '';
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  .bar::before {
+    background: color-mix(in srgb, var(--bg) 62%, transparent);
+    box-shadow:
+      inset 0 1px light-dark(#ffffffcc, #fff8f01f),
+      0 0.6rem 2rem light-dark(#1b162017, #00000059);
+    backdrop-filter: blur(16px) saturate(1.6);
+  }
+}
+
+/* Interruptor: un carril hundido y una perilla con volumen que se desliza. */
+.bar nav {
+  position: absolute;
+  inset-inline-start: 50%;
   display: flex;
-  gap: 0.25rem;
-  margin-inline-end: auto;
+  height: 2.9rem;
+  padding: 0.2rem;
+  border: 0;
+  background: light-dark(#eee2d7, #0f0c13);
+  box-shadow:
+    inset 0 2px 5px light-dark(#1b16202e, #000000a6),
+    0 1px 0 light-dark(#ffffff, #fff8f01a);
+  translate: -50%;
 }
 
 .bar nav a {
+  position: relative;
+  z-index: 1;
   display: flex;
+  flex: 1;
   align-items: center;
-  gap: 0.4rem;
-  min-height: 2.75rem;
-  padding-inline: 0.85rem;
-  border-radius: 9rem;
-  color: var(--text);
-  font-size: 1rem;
-  font-weight: 600;
+  justify-content: center;
+  gap: 0.45rem;
+  padding-inline: 1.1rem;
+  border-radius: 99rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+  font-weight: 700;
   text-decoration: none;
+  white-space: nowrap;
 }
 
 .bar nav a:hover {
-  background: var(--quiet);
+  color: var(--text);
 }
 
 .bar nav a[aria-current] {
-  background: var(--text);
-  color: var(--bg);
+  background: var(--volume);
+  box-shadow: var(--relief);
+  color: var(--ink);
 }
 
-/* El sitio del menú, que llega con los datos. */
-.shell:has(.bone) .bar {
-  min-height: 3.75rem;
+/* Donde se puede anclar, la perilla es una sola y viaja de una página a otra. */
+@supports (position-anchor: --page) and (inset-inline-start: anchor(self-start)) {
+  .bar nav:has([aria-current])::before {
+    position: absolute;
+    inset-block: 0.2rem;
+    inset-inline: anchor(self-start) anchor(self-end);
+    border-radius: 99rem;
+    background: var(--volume);
+    box-shadow: var(--relief);
+    content: '';
+    position-anchor: --page;
+  }
+
+  .bar nav a[aria-current] {
+    background: none;
+    box-shadow: none;
+    anchor-name: --page;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .bar nav::before {
+      transition: inset 0.55s var(--spring);
+    }
+  }
 }
 
-@media (width < 34rem) {
-  .shell:has(.bone) .bar {
-    min-height: 5.9rem;
+.plan {
+  padding: 0.35rem 0.9rem;
+  border: 1px solid var(--rule);
+  border-radius: 99rem;
+  background: var(--card);
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+/* En el móvil, el menú baja a donde llega el pulgar. */
+@media (width < 44rem) {
+  .shell {
+    padding-block-end: 7.5rem;
   }
 
-  .bar {
-    flex-wrap: wrap;
-    align-content: flex-start;
-    row-gap: 0.25rem;
-  }
-
-  /* En el móvil, debajo del logotipo y a todo lo ancho. */
   .bar nav {
-    flex: 1 0 100%;
-    order: 1;
-    margin-inline: -0.25rem;
+    position: fixed;
+    inset: auto 0.75rem calc(0.75rem + env(safe-area-inset-bottom));
+    height: 3.5rem;
+    box-shadow:
+      inset 0 2px 5px light-dark(#1b16202e, #000000a6),
+      0 0.6rem 2rem light-dark(#1b162040, #000000a6);
+    translate: none;
   }
 
   .bar nav a {
-    flex: auto;
-    justify-content: center;
     padding-inline: 0.5rem;
-    white-space: nowrap;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .bar::before {
+    background: var(--bg);
+    backdrop-filter: none;
   }
 }
 
 .logo {
-  --logo-width: 5.5rem;
-  width: var(--logo-width);
+  width: 5.9rem;
   height: auto;
-  /* El SVG lleva un margen de 24 de sus 1319 unidades; así queda alineado con el texto. */
-  margin-inline-start: calc(var(--logo-width) * -24 / 1319);
 }
 
-/* Un tique: el borde de abajo, cortado a dientes. */
+/* Hoja: la superficie de todo el panel. */
+.panel {
+  padding: var(--pad);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: var(--lift);
+}
+
+/* Un tique: la misma hoja, con el borde de abajo cortado a dientes. */
 .ticket {
   --tooth: 0.6rem;
-  container-type: inline-size;
-  padding: clamp(1rem, 3vw, 2rem) clamp(0.75rem, 3vw, 2.25rem) 2.5rem;
+  position: relative;
+  z-index: 0;
+  padding: var(--pad) var(--pad) calc(var(--pad) + var(--tooth));
+  filter: drop-shadow(0 0 0.5px light-dark(#1b162080, #fff8f080))
+    drop-shadow(0 0.9rem 1.1rem light-dark(#1b162014, #00000066));
+}
+
+.ticket::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: var(--radius) var(--radius) 0 0;
   background: var(--card);
+  content: '';
   mask:
     conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--tooth))
       var(--tooth) repeat-x,
     linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth) + 1px) no-repeat;
+}
+
+/* Ficha con icono, como en las preguntas de la landing. */
+.tile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 0.8rem;
+  background: var(--peach);
+  color: var(--deep);
+  font-size: 1.1rem;
+}
+
+.tile-danger {
+  background: color-mix(in oklab, var(--danger) 16%, var(--card));
+  color: var(--danger);
+}
+
+.kind {
+  display: none;
+  grid-area: kind;
 }
 
 .hint {
@@ -187,37 +331,63 @@ h1:focus {
 /* Lista: el tamaño, el color y el relieve dicen qué mirar primero. */
 .overview {
   display: grid;
-  gap: clamp(1.25rem, 3vw, 2.25rem);
+  gap: clamp(2.25rem, 1.5rem + 3vw, 4rem);
 }
 
 .intro {
   display: grid;
-  gap: 0.5rem;
-  padding: clamp(0.5rem, 2.5vw, 1.75rem) 0.5rem 0;
+  justify-items: start;
+  gap: 1rem;
+  padding: clamp(2.25rem, 1rem + 5vw, 4.75rem) 0.25rem 0;
 }
 
-.intro h1 {
-  font-size: clamp(1.7rem, 1.1rem + 2.9vw, 3.25rem);
-  letter-spacing: -0.035em;
-  line-height: 1;
+.overview:not(.products) .intro h1 {
+  max-width: 20ch;
+  font-size: clamp(2.35rem, 1.5rem + 4vw, 4.75rem);
 }
 
 .intro p {
-  max-width: 46rem;
+  max-width: 44ch;
   color: var(--muted);
-  font-size: clamp(1rem, 0.95rem + 0.3vw, 1.15rem);
+  font-size: clamp(1.05rem, 0.98rem + 0.4vw, 1.3rem);
+  line-height: 1.45;
   text-wrap: pretty;
 }
 
-.overview h2 {
-  margin-block-end: 0.6rem;
-  padding-inline: 0.5rem;
-  font-size: 1.2rem;
+/* Lo que falla va más abajo, pero se sabe desde el principio. */
+.jump {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding-inline: 1rem;
+  border: 1px solid color-mix(in oklab, var(--danger) 35%, #0000);
+  border-radius: 99rem;
+  background: var(--card);
+  color: var(--danger);
+  font-size: 0.95rem;
+  font-weight: 650;
+  text-decoration: none;
 }
 
-.overview h3 {
-  font-size: 1rem;
-  font-weight: 600;
+.jump:hover {
+  border-color: currentColor;
+}
+
+.overview h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.changed h2 {
+  margin-block-end: 1.1rem;
+  padding-inline: 0.25rem;
+}
+
+h3 {
+  font-size: 1.05rem;
+  font-weight: 650;
   line-height: 1.25;
 }
 
@@ -242,7 +412,7 @@ h1:focus {
 }
 
 .opens:has(h3 a:focus-visible) {
-  border-radius: 0.5rem;
+  border-radius: 1rem;
   outline: 3px solid var(--text);
   outline-offset: 3px;
 }
@@ -252,78 +422,57 @@ h1:focus {
   text-underline-offset: 0.2em;
 }
 
-/* 1. Lo que no se pudo leer: qué pasa, qué se sabe y qué hacer, cada cosa con su aire. */
+/* Lo que no se pudo leer: qué pasa, qué se sabe y qué hacer. */
 .failing {
   display: grid;
-  gap: 1rem;
-  padding: clamp(0.9rem, 2.2vw, 1.5rem);
-  border-radius: 1.25rem;
-  background: color-mix(in oklab, var(--danger) 13%, var(--bg));
+  gap: 1.25rem;
 }
 
 .failing header {
   display: grid;
   grid-template-columns: auto 1fr;
   align-items: center;
-  column-gap: 0.85rem;
+  gap: 0.15rem 0.9rem;
 }
 
-.badge {
-  display: grid;
+.failing header .tile {
   grid-row: span 2;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border-radius: 50%;
-  background: var(--danger);
-  color: var(--card);
-  font-size: 1.25rem;
-}
-
-.failing h2 {
-  margin: 0;
-  padding: 0;
-  line-height: 1.2;
+  width: 3rem;
+  height: 3rem;
+  font-size: 1.3rem;
 }
 
 .failing header p {
   color: var(--muted);
-  font-size: 0.95rem;
 }
 
 .failing > ul {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
-  gap: 0.85rem;
+  gap: 1rem;
 }
 
 .failing .opens {
   display: grid;
   align-content: start;
-  gap: 0.75rem;
-  padding: 1rem;
-  border-radius: 1rem;
-  background: var(--card);
-}
-
-.failing h3 {
-  font-size: 1.1rem;
-  font-weight: 700;
+  gap: 0.85rem;
+  padding: 1.25rem;
+  border: 1px solid var(--rule);
+  border-radius: 1.1rem;
+  background: var(--bg);
 }
 
 .facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem 1.25rem;
+  display: grid;
+  gap: 0.35rem;
   color: var(--muted);
-  font-size: 0.95rem;
 }
 
 .facts li,
 .todo {
   display: flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.5rem;
 }
 
 .facts strong {
@@ -331,7 +480,7 @@ h1:focus {
 }
 
 .todo {
-  font-weight: 600;
+  font-weight: 650;
 }
 
 /* Los botones quedan por encima del enlace que cubre la tarjeta. */
@@ -344,13 +493,13 @@ h1:focus {
 }
 
 .actions .button {
-  margin: 0;
   white-space: nowrap;
 }
 
 .failing .actions {
   justify-self: start;
-  margin-block-start: 0.25rem;
+  align-self: end;
+  margin-block-start: 0.35rem;
 }
 
 @media (width < 34rem) {
@@ -369,85 +518,165 @@ h1:focus {
   color: var(--muted);
 }
 
-/* 2. La noticia: tarjetas con relieve. El coral es solo para el valor nuevo; una tarjeta entera parecía seleccionada. */
+/* La noticia: el valor nuevo cuelga en su etiqueta. Con un número impar, la primera abre a todo lo ancho. */
 .changed ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.85rem 1.25rem;
+  display: grid;
+  gap: clamp(0.9rem, 2vw, 1.4rem);
 }
 
 .changed li {
   display: grid;
-  flex: 1 1 100%;
+  border-radius: var(--radius);
 }
 
 .news {
   display: grid;
-  grid-template:
-    'name name' auto
-    'value figure' auto
-    'move move' auto
-    'status status' auto / auto minmax(5rem, 1fr);
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: clamp(1rem, 3vw, 1.75rem);
+  overflow: hidden;
+  padding: var(--pad);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: radial-gradient(24rem 16rem at 0 0, var(--glow), #0000) var(--card);
+  box-shadow: var(--lift);
+}
+
+.news > div:last-child {
+  display: grid;
   align-content: start;
-  column-gap: 1rem;
-  row-gap: 0.25rem;
-  padding: 0.75rem 1rem;
-  border-radius: 1rem;
-  background: var(--card);
-  box-shadow:
-    0 0.1rem 0.2rem #1b162026,
-    0 0.9rem 1.8rem -0.5rem #1b162040;
+  gap: 0.6rem;
 }
 
 .news h3 {
   display: -webkit-box;
   overflow: hidden;
-  grid-area: name;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 1;
+  -webkit-line-clamp: 2;
 }
 
-/* La misma etiqueta de precio que en el detalle. */
-.news .value {
-  --hole: 0.95rem;
-  grid-area: value;
-  justify-self: start;
-  padding: 0.1rem 0.7rem 0.1rem 1.6rem;
-  border-radius: 0 0.5rem 0.5rem 0;
-  background: radial-gradient(circle at var(--hole) 50%, var(--card) 0.2rem, #0000 0.24rem) var(--coral);
-  clip-path: polygon(0 50%, 0.9rem 0, 100% 0, 100% 100%, 0.9rem 100%);
-  color: var(--ink);
-  font-size: clamp(1.5rem, 1.25rem + 1.2vw, 2.25rem);
-  letter-spacing: -0.035em;
+/* La etiqueta y su hilo, que sale del borde de la tarjeta. */
+.hang {
+  --w: clamp(5.75rem, 4.5rem + 4vw, 7.5rem);
+  --drop: 0.9rem;
+  position: relative;
+  align-self: start;
+  width: var(--w);
+  padding-block-start: var(--drop);
+  transform-origin: 50% calc(-1 * var(--pad));
+}
+
+.hang::before {
+  position: absolute;
+  inset: calc(-1 * var(--pad)) auto auto calc(50% - 1px);
+  width: 2px;
+  height: calc(var(--pad) + var(--drop) + 1px);
+  background: var(--text);
+  content: '';
+  opacity: 0.35;
+}
+
+.hang svg {
+  display: block;
+  width: 100%;
+  fill: var(--ink);
+  filter: drop-shadow(0 0.6rem 0.7rem light-dark(#1b162026, #00000073));
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  text-anchor: middle;
+}
+
+.hang :is(path, circle) {
+  fill: var(--cream);
+  stroke: var(--ink);
+  stroke-width: 2.5;
+}
+
+.hang-hot path {
+  fill: var(--coral);
+}
+
+.hang .old {
+  opacity: 0.7;
+  text-decoration: line-through;
 }
 
 .move {
   display: flex;
-  grid-area: move;
   flex-wrap: wrap;
-  gap: 0 0.6rem;
-  font-size: 0.95rem;
+  align-items: center;
+  gap: 0.3rem 0.7rem;
+  color: var(--muted);
+  font-size: clamp(0.84rem, 0.72rem + 0.5vw, 0.95rem);
   font-variant-numeric: tabular-nums;
 }
 
+.move strong {
+  padding: 0.2rem 0.6rem;
+  border-radius: 0.8rem;
+  background: var(--peach);
+  color: var(--deep);
+  font-weight: 700;
+}
+
 .news figure {
-  grid-area: figure;
-  align-self: end;
   color: var(--muted);
-  font-size: 0.8rem;
+  font-size: 0.85rem;
 }
 
 .news figcaption {
-  display: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.5rem;
+  font-size: 0.8rem;
+}
+
+.news figcaption span {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.news figcaption span:last-child {
+  margin-inline-start: auto;
 }
 
 .news .spark {
-  height: 1.6rem;
-  margin-block-end: 0.5rem;
+  height: 3rem;
+  margin-block: 0.5rem 0.55rem;
 }
 
-.news .status {
-  grid-area: status;
+@media (width >= 58rem) {
+  .changed ul {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .changed li:first-child:nth-last-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .changed li:first-child:nth-last-child(odd) .news {
+    gap: 3rem;
+    background: radial-gradient(40rem 26rem at 0 0, var(--glow), #0000) var(--card);
+  }
+
+  .changed li:first-child:nth-last-child(odd) .hang {
+    --w: 11rem;
+    --drop: 1.5rem;
+    margin-inline-start: 1.25rem;
+  }
+
+  .changed li:first-child:nth-last-child(odd) h3 {
+    font-size: 1.6rem;
+    letter-spacing: -0.02em;
+  }
+
+  .changed li:first-child:nth-last-child(odd) .move {
+    font-size: 1.05rem;
+  }
+
+  .changed li:first-child:nth-last-child(odd) .spark {
+    height: 8rem;
+  }
 }
 
 /* La línea pequeña queda por encima del enlace de la fila: al señalarla dice el valor de ese día. */
@@ -473,17 +702,39 @@ h1:focus {
   content: '';
 }
 
-/* 3. Lo demás: el tique, en voz baja. */
-.rest h2 {
-  padding: 0;
-}
-
+/* Lo demás: el tique, en voz baja. */
 .rest .hint {
-  margin-block: -0.5rem 0.5rem;
+  margin-block: 0.25rem 0.75rem;
 }
 
 .columns {
   display: none;
+}
+
+.rest ul,
+.group ul {
+  margin-inline: -0.75rem;
+}
+
+.rest li,
+.products li {
+  position: relative;
+  padding: 0.85rem 0.75rem;
+  border-radius: 1rem;
+}
+
+/* El filo entre filas, que no llega a los bordes redondeados. */
+.rest li + li::before,
+.products li + li::before {
+  position: absolute;
+  inset: 0 0.75rem auto;
+  border-block-start: 1px solid var(--rule);
+  content: '';
+}
+
+.rest li:hover,
+.products li:hover {
+  background: color-mix(in oklab, var(--quiet) 55%, #0000);
 }
 
 .rest li {
@@ -493,16 +744,13 @@ h1:focus {
     'spark before go' auto
     'status status go' auto / minmax(0, 1fr) auto auto;
   align-items: center;
-  column-gap: 1rem;
-  row-gap: 0.15rem;
-  padding-block: 0.55rem;
-  border-block-start: 1px solid var(--rule);
+  gap: 0.25rem 1rem;
 }
 
 .rest .value {
   grid-area: value;
   justify-self: end;
-  font-size: 1.1rem;
+  font-size: 1.15rem;
 }
 
 .rest .status {
@@ -511,11 +759,15 @@ h1:focus {
 
 .rest .spark {
   grid-area: spark;
-  height: 1rem;
+  height: 1.1rem;
   margin-block-end: 0.3rem;
 }
 
 @media (width >= 44rem) {
+  .kind {
+    display: grid;
+  }
+
   .rest .hint {
     display: none;
   }
@@ -524,91 +776,117 @@ h1:focus {
   .rest li {
     display: grid;
     grid-template:
-      'name spark value go' auto
-      'status spark before go' auto / minmax(15rem, 1fr) minmax(8rem, 17rem) 9rem 1.1rem;
-    column-gap: 1.5rem;
+      'kind name spark value go' auto
+      'kind status spark before go' auto / 2.6rem minmax(13rem, 1fr) minmax(8rem, 19rem) 8.5rem 1.1rem;
+    column-gap: 1.25rem;
   }
 
   .columns {
     grid-template-rows: auto;
     grid-template-areas: none;
+    margin-block-start: 1.25rem;
     padding-block-end: 0.4rem;
     color: var(--muted);
-    font-size: 0.875rem;
+    font-size: 0.9rem;
   }
 
-  .columns span:nth-child(3) {
+  .columns span:first-child {
+    grid-column: span 2;
+  }
+
+  .columns span:last-child {
     text-align: end;
   }
 
   .rest .spark {
-    height: 2.2rem;
+    height: 2.4rem;
     margin: 0;
   }
 }
 
-/* Con sitio para tres, las tarjetas se ponen de pie. */
-@media (width >= 58rem) {
+@media (prefers-reduced-motion: no-preference) {
+  .news,
+  .rest li,
+  .products li,
+  .jump {
+    transition: 0.3s var(--ease);
+    transition-property: translate, box-shadow, background-color, border-color;
+  }
+
+  .news:hover {
+    box-shadow:
+      0 1px 2px light-dark(#1b16200f, #0000004d),
+      0 1.75rem 3.25rem -1rem light-dark(#1b162040, #000000b3);
+    translate: 0 -0.25rem;
+  }
+
+  .opens > .icon {
+    transition: translate 0.3s var(--ease);
+  }
+
+  .opens:hover > .icon {
+    translate: 0.25rem;
+  }
+
+  /* Cada bloque sube a su sitio, uno detrás de otro. */
+  .overview:not([aria-hidden]) > *,
   .changed li {
-    flex-basis: 17rem;
+    animation: rise 0.7s var(--ease) backwards;
   }
 
-  .news {
-    grid-template:
-      'name' auto
-      'value' auto
-      'move' auto
-      'figure' auto
-      'status' auto / 1fr;
-    gap: 0.5rem;
-    padding: 1.25rem;
+  /* La etiqueta llega balanceándose y se queda quieta; al señalar la tarjeta, se mece. */
+  .overview:not([aria-hidden]) .hang {
+    animation: settle 2.2s ease-in-out backwards;
   }
 
-  .news h3 {
-    min-height: 2.5em;
-    -webkit-line-clamp: 2;
+  .news:hover .hang {
+    animation: sway 1.8s ease-in-out;
   }
 
-  .move {
-    flex-direction: column;
-  }
-
-  .news figcaption {
-    display: flex;
-    gap: 0.75rem;
-  }
-
-  .news figcaption span {
-    display: flex;
-    align-items: center;
-    gap: 0.3rem;
-  }
-
-  .news figcaption span:last-child {
-    margin-inline-start: auto;
-  }
-
-  .news .spark {
-    height: 3.5rem;
-    margin-block: 0.75rem 0.55rem;
+  @supports (animation-delay: calc(sibling-index() * 0.1s)) {
+    .overview:not([aria-hidden]) > *,
+    .changed li {
+      animation-delay: calc((sibling-index() - 1) * 0.08s);
+    }
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .changed li {
-    transition: translate 0.18s ease-out;
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 1.5rem;
   }
+}
 
-  .changed li:hover {
-    translate: 0 -0.25rem;
+@keyframes settle {
+  0% {
+    rotate: -7deg;
+  }
+  25% {
+    rotate: 4.5deg;
+  }
+  50% {
+    rotate: -2.5deg;
+  }
+  75% {
+    rotate: 1deg;
+  }
+}
+
+@keyframes sway {
+  25% {
+    rotate: 2.5deg;
+  }
+  60% {
+    rotate: -1.5deg;
   }
 }
 
 .status {
   display: flex;
-  gap: 0.3rem;
+  gap: 0.35rem;
   color: var(--muted);
-  font-size: 0.875rem;
+  font-size: 0.9rem;
 }
 
 .status .icon {
@@ -665,6 +943,15 @@ h1:focus {
   stroke-width: 2;
 }
 
+.shade {
+  stop-color: var(--coral);
+  stop-opacity: 0.38;
+}
+
+.shade-end {
+  stop-opacity: 0;
+}
+
 .line-hot {
   stroke: var(--deep);
 }
@@ -696,31 +983,61 @@ h1:focus {
 
 .dot-hot {
   background: var(--deep);
+  box-shadow: 0 0 0 0.45rem color-mix(in oklab, var(--coral) 35%, #0000);
 }
 
 /* Tus productos */
-.usage,
-.ticket h2,
-.changed h2 {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
+.intro-split > div:first-child {
+  display: grid;
+  width: 100%;
+  gap: 1rem;
 }
 
 .usage {
-  margin-block-start: 1rem;
-  font-weight: 700;
+  display: grid;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 1.1rem 1.25rem;
+  border-radius: 1.1rem;
 }
 
-.group {
-  margin-block-start: 1.75rem;
+.usage p {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 650;
 }
 
-.group h2 {
-  font-size: 1.2rem;
+.meter {
+  height: 0.6rem;
+  overflow: hidden;
+  border-radius: 99rem;
+  background: light-dark(#eee2d7, #0f0c13);
+  box-shadow: inset 0 1px 3px light-dark(#1b16202e, #000000a6);
 }
 
-.group-failing h2 {
+.meter i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--volume);
+}
+
+@media (width >= 44rem) {
+  .intro-split {
+    grid-template-columns: minmax(0, 1fr) 19rem;
+    align-items: end;
+    gap: 2rem;
+  }
+}
+
+.products {
+  gap: clamp(1.25rem, 1rem + 1.2vw, 2rem);
+}
+
+.group-failing h2 .icon {
   color: var(--danger);
 }
 
@@ -730,12 +1047,11 @@ h1:focus {
 
 .count {
   color: var(--muted);
-  font-weight: 400;
+  font-weight: 450;
 }
 
-.group ul,
-.products > ul {
-  margin-block-start: 0.5rem;
+.group ul {
+  margin-block-start: 0.75rem;
 }
 
 .products li {
@@ -745,15 +1061,11 @@ h1:focus {
     'status every' auto
     'actions actions' auto / minmax(0, 1fr) auto;
   align-items: center;
-  gap: 0.3rem 1rem;
-  padding-block: 0.9rem;
-  border-block-start: 1px solid var(--rule);
+  gap: 0.35rem 1rem;
 }
 
 .products h3 {
   grid-area: name;
-  font-size: 1rem;
-  line-height: 1.25;
 }
 
 .products h3 a {
@@ -796,18 +1108,16 @@ h1:focus {
   padding-inline: 0.5rem;
 }
 
-/* En pausa: aparte, hundidos en el papel y sin la fuerza de los que están en marcha. */
+/* En pausa: aparte, sin relieve ni color, hundidos en el fondo. */
 .group-paused {
-  padding: 1rem clamp(0.75rem, 2vw, 1.25rem) 0.25rem;
-  border: 2px dashed color-mix(in oklab, var(--muted) 55%, #0000);
-  border-radius: 1rem;
-  background: color-mix(in oklab, var(--quiet) 55%, var(--card));
+  border: 2px dashed color-mix(in oklab, var(--muted) 50%, #0000);
+  background: none;
+  box-shadow: none;
   color: var(--muted);
 }
 
 .group-paused > p {
-  margin-block-start: 0.25rem;
-  font-size: 0.95rem;
+  margin-block-start: 0.35rem;
 }
 
 .group-paused h3,
@@ -815,8 +1125,9 @@ h1:focus {
   font-weight: 500;
 }
 
-.group-paused .button {
-  background: var(--card);
+.group-paused .tile {
+  background: var(--quiet);
+  color: var(--muted);
 }
 
 .bone-edit {
@@ -826,8 +1137,8 @@ h1:focus {
 @media (width >= 44rem) {
   .products li {
     grid-template:
-      'name every value actions' auto
-      'status every value actions' auto / minmax(0, 1fr) auto 7rem auto;
+      'kind name every value actions' auto
+      'kind status every value actions' auto / auto minmax(0, 1fr) auto 7rem auto;
     column-gap: 1.25rem;
   }
 
@@ -855,7 +1166,7 @@ h1:focus {
   max-height: calc(100dvh - 1.5rem);
   padding: 1.5rem;
   border: 0;
-  border-radius: 1.25rem;
+  border-radius: 1.6rem;
   background: var(--card);
   color: var(--text);
   box-shadow: 0 1.5rem 4rem #0006;
@@ -967,6 +1278,12 @@ h1:focus {
   pointer-events: none;
 }
 
+@media (width < 44rem) {
+  .toaster {
+    inset-block-end: calc(5rem + env(safe-area-inset-bottom));
+  }
+}
+
 .toast {
   display: flex;
   align-items: center;
@@ -1000,8 +1317,8 @@ h1:focus {
 .dialog input:not([type='radio']) {
   min-height: 2.75rem;
   padding: 0.4rem 0.8rem;
-  border: 2px solid var(--muted);
-  border-radius: 0.7rem;
+  border: 2px solid var(--field);
+  border-radius: 0.9rem;
   background: none;
   color: inherit;
   font: inherit;
@@ -1019,15 +1336,50 @@ h1:focus {
   font-weight: 600;
 }
 
-.dialog fieldset label {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  min-height: 2.5rem;
+.options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  margin-block-start: 0.4rem;
 }
 
-.dialog fieldset label:has(:disabled) {
+/* Cada frecuencia es una ficha; el botón de opción sigue dentro, para el teclado. */
+.options label {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 0.35rem;
+  padding: 0.85rem 0.4rem;
+  border: 2px solid var(--rule);
+  border-radius: 0.9rem;
+  font-weight: 650;
+  text-align: center;
+  cursor: pointer;
+}
+
+.options label:hover {
+  border-color: var(--field);
+}
+
+.options label:has(:checked) {
+  border-color: var(--deep);
+  background: var(--peach);
+}
+
+.options label:has(:focus-visible) {
+  outline: 3px solid var(--text);
+  outline-offset: 2px;
+}
+
+.options label:has(:disabled) {
+  border-color: var(--rule);
+  border-style: dashed;
   color: var(--muted);
+  cursor: default;
+}
+
+.options small {
+  font-weight: 450;
 }
 
 .dialog [type='radio'] {
@@ -1035,6 +1387,10 @@ h1:focus {
   height: 1.25rem;
   margin: 0;
   accent-color: var(--deep);
+}
+
+.dialog [type='radio']:focus-visible {
+  outline: none;
 }
 
 .dialog [role='alert'] {
@@ -1050,10 +1406,6 @@ h1:focus {
   display: flex;
   justify-content: flex-end;
   gap: 0.6rem;
-}
-
-.choices .button {
-  margin: 0;
 }
 
 .others {
@@ -1084,56 +1436,59 @@ h1:focus {
 }
 
 /* Detalle */
+.detail {
+  gap: clamp(1.25rem, 1rem + 1.2vw, 2rem);
+}
+
 .product {
   display: grid;
-  gap: 1rem;
-  margin-block: 0.5rem 1.5rem;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1rem clamp(1rem, 4vw, 3rem);
+  padding: clamp(1.25rem, 0.5rem + 3vw, 2.75rem) 0.25rem 0;
 }
 
 .product > div:first-child {
   display: grid;
-  gap: 0.5rem;
+  align-content: start;
   justify-items: start;
+  gap: 0.75rem;
 }
 
-.price-tag {
-  --hole: 1.3rem;
-  --face: var(--quiet);
-  background: radial-gradient(circle at var(--hole) 50%, var(--card) 0.17rem, #0000 0.2rem) var(--face);
-  border-radius: 0 0.4rem 0.4rem 0;
-  display: grid;
-  align-content: center;
-  justify-self: start;
-  padding: 0.75rem 1.25rem 0.75rem 2.4rem;
-  clip-path: polygon(0 50%, 1.4rem 0, 100% 0, 100% 100%, 1.4rem 100%);
+/* El hilo baja desde la cabecera. */
+.product .hang {
+  --w: clamp(6rem, 3.5rem + 9vw, 11rem);
+  --pad: clamp(1.25rem, 0.5rem + 3vw, 2.75rem);
+  --drop: clamp(0.5rem, 2vw, 1.5rem);
+  margin-inline-end: clamp(0rem, 2vw, 1.5rem);
 }
 
-.price-tag strong {
-  font-size: clamp(1.8rem, 1.4rem + 2vw, 2.6rem);
-  letter-spacing: -0.03em;
-  line-height: 1.1;
+.detail .actions {
+  margin-block-start: 0.5rem;
 }
 
-/* El precio que acaba de cambiar. */
-.price-tag-hot {
-  --face: var(--coral);
-  color: var(--ink);
-}
+@media (width < 44rem) {
+  /* Los botones, a todo lo ancho bajo la etiqueta. */
+  .product > div:first-child {
+    display: contents;
+  }
 
-.price-tag .before {
-  grid-area: auto;
-  justify-self: start;
-}
+  .product > div:first-child > * {
+    grid-column: 1;
+    justify-self: start;
+  }
 
-.price-tag-hot .before {
-  color: inherit;
-}
+  .product .hang {
+    grid-area: 1 / 2 / span 4;
+  }
 
-@container (width >= 40rem) {
-  .product {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: start;
-    gap: 2rem;
+  .product > div:first-child > .actions {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+  }
+
+  .product .actions .button {
+    flex: auto;
+    justify-content: center;
   }
 }
 
@@ -1150,8 +1505,8 @@ h1:focus {
 
 .stage {
   position: relative;
-  height: clamp(9rem, 30cqi, 15rem);
-  margin-block-start: 1.5rem;
+  height: clamp(10rem, 7rem + 12vw, 17rem);
+  margin-block-start: 2rem;
   border-block-end: 1px solid var(--rule);
   touch-action: pan-y;
 }
@@ -1270,13 +1625,17 @@ h1:focus {
   border-block-start: 2px dotted var(--muted);
 }
 
+.heading .button {
+  white-space: nowrap;
+}
+
 .heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
   min-height: 2.75rem;
-  margin-block-start: 1.75rem;
+  margin-block-end: 0.5rem;
 }
 
 table {
@@ -1316,12 +1675,13 @@ td small {
 .button {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.45rem;
   min-height: 2.75rem;
   padding: 0.4rem 1.1rem;
   border: 0;
-  border-radius: 0.7rem;
-  background: var(--coral);
+  border-radius: 0.9rem;
+  background: var(--volume);
+  box-shadow: var(--relief);
   color: var(--ink);
   font: inherit;
   font-weight: 700;
@@ -1330,13 +1690,19 @@ td small {
 }
 
 .button:hover {
-  background: #ff9d76;
+  filter: brightness(1.06);
 }
 
 .button-quiet {
-  margin-block-start: 1rem;
-  background: var(--quiet);
+  border: 1px solid var(--rule);
+  background: var(--card);
+  box-shadow: 0 1px 2px light-dark(#1b162014, #00000059);
   color: var(--text);
+}
+
+.button-quiet:hover {
+  border-color: var(--field);
+  filter: none;
 }
 
 .button-danger {
@@ -1344,18 +1710,24 @@ td small {
   color: var(--card);
 }
 
-.button-danger:hover {
-  background: color-mix(in oklab, var(--danger) 85%, var(--text));
-}
-
 .button:disabled,
 .button[aria-disabled='true'] {
+  filter: none;
   opacity: 0.6;
   cursor: default;
 }
 
-.button-quiet:hover {
-  background: var(--rule);
+@media (prefers-reduced-motion: no-preference) {
+  .button,
+  .bar nav a,
+  .tile {
+    transition: 0.2s var(--ease);
+    transition-property: scale, border-color, color, filter;
+  }
+
+  .button:active:not(:disabled, [aria-disabled='true']) {
+    scale: 0.96;
+  }
 }
 
 .notice {
@@ -1379,7 +1751,7 @@ td small {
 
 .bone-title {
   width: min(22rem, 80%);
-  height: clamp(1.5rem, 1.1rem + 1.85vw, 2.4rem);
+  height: calc(1.02 * clamp(1.9rem, 1.3rem + 2.7vw, 3.5rem));
 }
 
 .bone-text {
@@ -1400,7 +1772,8 @@ td small {
 
 .bone-lead {
   width: min(36rem, 100%);
-  height: 1.4rem;
+  /* Dos líneas de texto. */
+  height: calc(2.9 * clamp(1.05rem, 0.98rem + 0.4vw, 1.3rem));
 }
 
 .bone-h2 {
@@ -1408,24 +1781,67 @@ td small {
   margin-block-end: 0.95rem;
 }
 
-.changed .bone-h2 {
-  margin-inline-start: 0.5rem;
+.overview:not(.products) .intro .bone-title {
+  width: min(34rem, 90%);
+  height: calc(2.04 * clamp(2.35rem, 1.5rem + 4vw, 4.75rem));
 }
 
-.intro .bone-title {
-  width: min(40rem, 90%);
-  height: clamp(1.7rem, 1.1rem + 2.9vw, 3.25rem);
-}
-
-.bone-card {
-  height: 8.1rem;
-  border-radius: 1rem;
-}
-
-@media (width >= 58rem) {
-  .bone-card {
-    height: 19.5rem;
+@media (width < 44rem) {
+  .overview:not(.products) .intro .bone-title {
+    --lines: 3;
+    height: calc(3.06 * clamp(2.35rem, 1.5rem + 4vw, 4.75rem));
   }
+
+  .product .bone-title {
+    height: 6rem;
+  }
+
+  .product .bone-edit {
+    height: 6rem;
+  }
+}
+
+.news .bone {
+  grid-area: auto;
+}
+
+@media (width < 58rem) {
+  .news .bone-name {
+    width: 100%;
+    height: 2.6rem;
+  }
+
+  .news .bone-chart {
+    margin-block-end: 1.75rem;
+  }
+}
+
+.bone-chart::before,
+.bone-chart::after {
+  content: none;
+}
+
+.bone-usage {
+  width: 100%;
+  height: 4.9rem;
+  border-radius: 1.1rem;
+}
+
+.bone-tag {
+  aspect-ratio: 136 / 194;
+  border-radius: 0.6rem;
+  clip-path: polygon(50% 0, 100% 16%, 100% 100%, 0 100%, 0 16%);
+}
+
+/* Un texto de varias líneas, no un bloque macizo. */
+.intro .bone-title,
+.bone-lead {
+  --lines: 2;
+  mask: linear-gradient(#000 78%, #0000 0) 0 0 / 100% calc(100% / var(--lines));
+}
+
+.products .bone-title {
+  --lines: 1;
 }
 
 .bone-name {
@@ -1463,11 +1879,6 @@ td small {
   height: 0.9rem;
 }
 
-.bone-price {
-  width: 9rem;
-  height: 3.4rem;
-}
-
 .bone-row {
   display: flex;
   justify-content: space-between;
@@ -1497,10 +1908,13 @@ td small {
     border: 1px solid GrayText;
   }
 
-  .news .value,
-  .price-tag {
-    border: 2px solid CanvasText;
-    clip-path: none;
+  .bar nav a[aria-current],
+  .options label:has(:checked) {
+    border: 2px solid Highlight;
+  }
+
+  .meter i {
+    background: Highlight;
   }
 
   .news,
@@ -1508,7 +1922,8 @@ td small {
     border: 1px solid;
   }
 
-  .ticket {
+  .ticket::before {
+    border: 1px solid;
     mask: none;
   }
 }
