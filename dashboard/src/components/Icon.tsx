@@ -6,6 +6,15 @@ const PATHS = {
   down: 'M12 5v14M6 13l6 6 6-6',
   up: 'M12 19V5M6 11l6-6 6 6',
   change: 'M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4',
+  bell: 'M6 9a6 6 0 0 1 12 0c0 6 2 7 2 8H4c0-1 2-2 2-8M10 20.5h4',
+  tag: 'M3 3h8l10 10-8 8L3 11zM7.5 7.5v.1',
+  refresh: 'M20 12a8 8 0 1 1-2.5-5.8M20 3v5h-5',
+  play: 'M7 4l13 8-13 8z',
+  trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5',
+  eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
+  chart: 'M4 4v16h16M8 15l4-5 3 3 5-7',
+  target: 'M12 2v4M12 18v4M2 12h4M18 12h4M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10z',
+  close: 'M6 6l12 12M18 6L6 18',
   list: 'M4 6h16M4 12h16M4 18h16',
   next: 'M9 5l7 7-7 7',
   back: 'M19 12H5M11 6l-6 6 6 6',
@@ -17,9 +26,9 @@ const PATHS = {
 export type IconName = keyof typeof PATHS;
 
 /** Siempre acompaña a un texto: por eso no se anuncia. */
-export function Icon({ name }: { name: IconName }) {
+export function Icon({ name, spin = false }: { name: IconName; spin?: boolean }) {
   return (
-    <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">
+    <svg className={spin ? 'icon spin' : 'icon'} viewBox="0 0 24 24" aria-hidden="true">
       <path d={PATHS[name]} />
     </svg>
   );

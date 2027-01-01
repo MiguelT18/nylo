@@ -6,6 +6,7 @@ import { EditProduct } from '../components/EditProduct.tsx';
 import { Icon } from '../components/Icon.tsx';
 import { Link } from '../components/Link.tsx';
 import { PageTitle } from '../components/PageTitle.tsx';
+import { QuickAction } from '../components/QuickAction.tsx';
 import { NextStep, Status } from '../components/Status.tsx';
 import type { Translate } from '../i18n/index.ts';
 import { csvName, historyCsv } from '../lib/csv.ts';
@@ -70,14 +71,17 @@ export function MonitorDetail({ t, language, plan, monitor, history, now, action
             <Icon name="out" />
             {t('detail.store')}
           </a>
-          <EditProduct
-            t={t}
-            language={language}
-            plan={plan}
-            monitor={monitor}
-            actions={actions}
-            onRemoved={() => navigate(PRODUCTS_PATH)}
-          />
+          <div className="actions">
+            <QuickAction t={t} monitor={monitor} actions={actions} />
+            <EditProduct
+              t={t}
+              language={language}
+              plan={plan}
+              monitor={monitor}
+              actions={actions}
+              onRemoved={() => navigate(PRODUCTS_PATH)}
+            />
+          </div>
         </div>
         <div className={group === 'changed' ? 'price-tag price-tag-hot' : 'price-tag'}>
           <strong>{formatReading(t, language, current)}</strong>
@@ -85,7 +89,10 @@ export function MonitorDetail({ t, language, plan, monitor, history, now, action
         </div>
       </header>
       <section>
-        <h2>{t('detail.chart', { days })}</h2>
+        <h2>
+          <Icon name="chart" />
+          {t('detail.chart', { days })}
+        </h2>
         <Chart
           t={t}
           language={language}
@@ -98,7 +105,10 @@ export function MonitorDetail({ t, language, plan, monitor, history, now, action
       </section>
       <section>
         <div className="heading">
-          <h2>{t('detail.history')}</h2>
+          <h2>
+            <Icon name="list" />
+            {t('detail.history')}
+          </h2>
           {csvExport && (
             <button
               className="button"

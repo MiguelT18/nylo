@@ -1,9 +1,9 @@
 import { getPlanLimits, type Locale, type PlanTier } from '@nylo/shared';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Frame } from '../components/Frame.tsx';
 import { DetailSkeleton, ListSkeleton, ProductsSkeleton } from '../components/Skeleton.tsx';
 import { translator } from '../i18n/index.ts';
-import type { Actions, Patch } from '../lib/manage.ts';
+import type { Actions } from '../lib/manage.ts';
 import type { HistoryEntry, Monitor } from '../lib/monitors.ts';
 import { parseRoute, usePath } from '../lib/route.ts';
 import { MonitorDetail } from '../pages/MonitorDetail.tsx';
@@ -48,6 +48,8 @@ function historyFor(plan: PlanTier): HistoryEntry[] {
   });
 }
 
+type Patches = Record<string, Partial<Monitor> | null>;
+
 const PLANS: PlanTier[] = ['FREE', 'PRO', 'AGENCY'];
 const LANGUAGES: Locale[] = ['es', 'en'];
 const THEMES = ['light', 'dark'];
@@ -59,23 +61,41 @@ export default function Example() {
   const [loading, setLoading] = useState(false);
   const t = translator(language);
   const [empty, setEmpty] = useState(false);
-  const [patches, setPatches] = useState<Record<string, Patch | null>>({});
+  const [patches, setPatches] = useState<Patches>({});
+  // Como en la base: el cambio se guarda ya y se ve al volver a leer.
+  const saved = useRef<Patches>({});
+  const checked = useRef<Record<string, number>>({});
   const monitors = empty
     ? []
     : monitorsFor(plan).flatMap((monitor) => {
         const patch = patches[monitor.id];
         return patch === null ? [] : [{ ...monitor, ...patch }];
       });
+  const full = monitors.filter(({ status }) => status === 'ACTIVE').length >= getPlanLimits(plan).maxActiveMonitors;
+  const save = (monitorId: string, patch: Partial<Monitor>) => {
+    saved.current = { ...saved.current, [monitorId]: { ...saved.current[monitorId], ...patch } };
+  };
   const actions: Actions = {
     async update(monitorId, patch) {
-      const active = monitors.filter(({ status }) => status === 'ACTIVE').length;
-      if (patch.status === 'ACTIVE' && active >= getPlanLimits(plan).maxActiveMonitors) {
-        throw new Error('PLAN_LIMIT_REACHED');
-      }
-      setPatches({ ...patches, [monitorId]: { ...patches[monitorId], ...patch } });
+      if (patch.status === 'ACTIVE' && full) throw new Error('PLAN_LIMIT_REACHED');
+      save(monitorId, patch);
     },
     async remove(monitorId) {
-      setPatches({ ...patches, [monitorId]: null });
+      saved.current = { ...saved.current, [monitorId]: null };
+    },
+    // Imita al motor de revisión (T-006): no visita ninguna tienda.
+    async check(monitorId) {
+      if (Date.now() - (checked.current[monitorId] ?? 0) < 60_000) return 'wait';
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+      checked.current[monitorId] = Date.now();
+      const monitor = monitors.find((one) => one.id === monitorId);
+      if (monitor?.status === 'ERROR' && !monitor.retryAt) return 'failed';
+      const fits = monitor?.status === 'ACTIVE' || !full;
+      save(monitorId, { status: fits ? 'ACTIVE' : 'PAUSED', lastCheckedAt: new Date().toISOString(), retryAt: null });
+      return fits ? 'ok' : 'paused';
+    },
+    async refresh() {
+      setPatches(saved.current);
     },
   };
   const history = historyFor(plan);
@@ -111,7 +131,7 @@ export default function Example() {
         ) : route.page === 'products' ? (
           <Products key="products" {...shared} monitors={monitors} actions={actions} />
         ) : id === null ? (
-          <MonitorList key="list" {...shared} monitors={monitors} history={history} />
+          <MonitorList key="list" {...shared} monitors={monitors} history={history} actions={actions} />
         ) : (
           <MonitorDetail
             key={id}

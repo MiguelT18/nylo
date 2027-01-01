@@ -1,7 +1,9 @@
 import { getPlanLimits, type Locale, readValue } from '@nylo/shared';
 import { EditProduct } from '../components/EditProduct.tsx';
+import { Icon } from '../components/Icon.tsx';
 import { Link } from '../components/Link.tsx';
 import { PageTitle } from '../components/PageTitle.tsx';
+import { QuickAction } from '../components/QuickAction.tsx';
 import { Status } from '../components/Status.tsx';
 import type { Translate } from '../i18n/index.ts';
 import { formatReading } from '../lib/format.ts';
@@ -18,28 +20,63 @@ interface Props {
   actions: Actions;
 }
 
-/** Todos los productos que la persona eligió vigilar, para cambiarlos. */
+const GROUPS = [
+  ['ERROR', 'failing', 'error'],
+  ['ACTIVE', 'active', 'ok'],
+  ['PAUSED', 'paused', 'paused'],
+] as const;
+
+/** Todos los productos que la persona eligió vigilar, separados por lo que Nylo está haciendo con ellos. */
 export function Products({ t, language, plan, monitors, now, actions }: Props) {
   const empty = monitors.length === 0;
   const count = monitors.filter(({ status }) => status === 'ACTIVE').length;
+  const max = getPlanLimits(plan).maxActiveMonitors;
+  const planName = t(`plans.name.${plan === 'PRO' || plan === 'AGENCY' ? plan : 'FREE'}`);
   return (
     <div className="ticket products">
       <PageTitle app={t('app.name')} text={t(empty ? 'list.empty' : 'nav.monitors')} />
       <p className="hint">{t(empty ? 'list.emptyHelp' : 'products.lead')}</p>
-      <p className="usage">{t('list.usage', { count, max: getPlanLimits(plan).maxActiveMonitors })}</p>
-      <ul>
-        {monitors.map((monitor) => (
-          <li key={monitor.id}>
+      <p className="usage">
+        <Icon name="eye" />
+        {t('list.usage', { count, max })}
+      </p>
+      {GROUPS.map(([status, group, icon]) => {
+        const own = monitors.filter((monitor) => monitor.status === status);
+        if (own.length === 0) return null;
+        return (
+          <section key={status} className={`group group-${group}`}>
             <h2>
-              <Link to={monitorPath(monitor.id)}>{monitor.title}</Link>
+              <Icon name={icon} />
+              {t(`products.${group}`)}
+              <span className="count">{own.length}</span>
             </h2>
-            <p className="value">{formatReading(t, language, readValue(monitor.alertRule, monitor.lastValue))}</p>
-            <Status t={t} language={language} monitor={monitor} now={now} />
-            <p className="every">{t('monitors.interval.everyHours', { hours: monitor.intervalHours })}</p>
-            <EditProduct t={t} language={language} plan={plan} monitor={monitor} actions={actions} />
-          </li>
-        ))}
-      </ul>
+            {status === 'PAUSED' && (
+              <p>{t(count >= max ? 'products.pausedFull' : 'products.pausedHelp', { plan: planName })}</p>
+            )}
+            <ul>
+              {own.map((monitor) => (
+                <li key={monitor.id}>
+                  <h3>
+                    <Link to={monitorPath(monitor.id)}>{monitor.title}</Link>
+                  </h3>
+                  <p className="value">{formatReading(t, language, readValue(monitor.alertRule, monitor.lastValue))}</p>
+                  <Status t={t} language={language} monitor={monitor} now={now} />
+                  {status !== 'PAUSED' && (
+                    <p className="every">
+                      <Icon name="pending" />
+                      {t('monitors.interval.everyHours', { hours: monitor.intervalHours })}
+                    </p>
+                  )}
+                  <div className="actions">
+                    <QuickAction t={t} monitor={monitor} actions={actions} />
+                    <EditProduct t={t} language={language} plan={plan} monitor={monitor} actions={actions} />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })}
     </div>
   );
 }

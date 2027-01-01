@@ -86,7 +86,7 @@ function Page({ client, id, products }: { client: SupabaseClient; id: string | n
       <output className="visually-hidden">{loading && t('common.loading')}</output>
       {loading && (id !== null ? <DetailSkeleton /> : products ? <ProductsSkeleton /> : <ListSkeleton />)}
       {loaded && id === null && !products && (
-        <MonitorList t={t} language={language} plan={loaded.account.plan} {...loaded} />
+        <MonitorList t={t} language={language} plan={loaded.account.plan} {...loaded} actions={actions} />
       )}
       {loaded && products && (
         <Products

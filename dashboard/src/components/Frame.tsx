@@ -3,7 +3,9 @@ import { type ReactNode, useEffect } from 'react';
 import logo from '../assets/logos/nylo-logo-auto.svg';
 import type { Translate } from '../i18n/index.ts';
 import { parseRoute, PRODUCTS_PATH, usePath } from '../lib/route.ts';
+import { Icon } from './Icon.tsx';
 import { Link } from './Link.tsx';
+import { Toaster } from './Toast.tsx';
 
 interface Props {
   t: Translate;
@@ -27,9 +29,11 @@ export function Frame({ t, language, account, children }: Props) {
           <>
             <nav aria-label={t('app.name')}>
               <Link to="/" current={page === 'monitors'}>
+                <Icon name="bell" />
                 {t('nav.news')}
               </Link>
               <Link to={PRODUCTS_PATH} current={page === 'products'}>
+                <Icon name="tag" />
                 {t('nav.monitors')}
               </Link>
             </nav>
@@ -38,6 +42,7 @@ export function Frame({ t, language, account, children }: Props) {
         )}
       </header>
       <main>{children}</main>
+      <Toaster t={t} />
     </div>
   );
 }

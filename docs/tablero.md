@@ -14,7 +14,7 @@
 |---|---|---|---|
 | T-012 | Botón «Continuar con Google» en la extensión con `chrome.identity`. **Necesita de Miguel** las credenciales de Google OAuth en Supabase | RF-01 | T-004 |
 | T-006 | Motor de revisión (`check-monitors`) + alertas Telegram/Resend + «Última revisión» y «Revisar ahora». Al recuperar un monitor en `ERROR` con el cupo lleno, guardar la lectura con `status = 'PAUSED'` ([`05`](05-procesos-de-negocio.md#p2--evaluación-periódica-y-disparo-de-alertas-cron)) y probarlo | RF-04, RF-05, RNF-02, RNF-04 | T-002, T-003, T-004 |
-| T-007.4 | Panel: «Revisar ahora», que depende de T-006. Lo demás (nombre, frecuencia, pausar, reanudar y eliminar) ya está en T-007 | RF-04, RF-06 | T-007.2 |
+| T-007.4 | Panel: conectar «Revisar ahora» al motor de T-006, con la función `check` de `dashboard/src/lib/manage.ts`. El botón y sus avisos ya están hechos y probados con productos de ejemplo; sin `check` no se muestran. Lo demás (nombre, frecuencia, pausar, reanudar y eliminar) ya está en T-007 | RF-04, RF-06 | T-007.2 |
 | T-007.5 | Panel: enlace a la facturación y despliegue en Vercel, con autorización de Miguel | RF-06 | T-007.3, T-008 |
 | T-008 | Cobros MoR: checkout, webhook idempotente y cambio de `plan_tier` | RF-06 | T-002, T-007.3 |
 | T-009 | Pruebas con 10 tiendas Shopify + 5 no Shopify, capturas, política de privacidad y envío a Chrome Web Store | RNF-01, RF-02, RF-03 | T-005, T-006, T-007.5 |
