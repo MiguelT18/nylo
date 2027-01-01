@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { describe, expect, it, vi } from 'vitest';
-import { formatMoney, timeAgo } from '../src/lib/format.ts';
+import { formatMoney, timeAgo, timeUntil } from '../src/lib/format.ts';
 import { loadHistory, loadMonitor } from '../src/lib/monitors.ts';
 import { problemOf } from '../src/lib/problem.ts';
 import { parseRoute } from '../src/lib/route.ts';
@@ -17,9 +17,9 @@ it.each([
 describe('timeAgo', () => {
   const now = Date.parse('2026-12-31T12:00:00Z');
   it.each([
-    ['2026-12-31T11:55:30Z', 'hace 4 min', '4 min. ago'],
-    ['2026-12-31T09:30:00Z', 'hace 2 h', '2 hr. ago'],
-    ['2026-12-28T11:00:00Z', 'hace 3 d', '3 days ago'],
+    ['2026-12-31T11:55:30Z', 'hace 4 min', '4m ago'],
+    ['2026-12-31T09:30:00Z', 'hace 2 h', '2h ago'],
+    ['2026-12-28T11:00:00Z', 'hace 3 d', '3d ago'],
     ['2026-12-30T11:00:00Z', 'ayer', 'yesterday'],
   ])('%s', (iso, es, en) => {
     expect(timeAgo(iso, now, 'es')).toBe(es);
@@ -52,17 +52,25 @@ it.each([
   expect(parseRoute(path)).toEqual(route);
 });
 
+it('timeUntil dice cuándo y, si ya tocaba, «ahora»', () => {
+  const now = Date.parse('2026-12-31T12:00:00Z');
+  expect(timeUntil('2026-12-31T12:42:30Z', now, 'es')).toBe('dentro de 42 min');
+  expect(timeUntil('2026-12-31T11:00:00Z', now, 'es')).toBe('ahora');
+});
+
 describe('lectura por páginas', () => {
   const rows = Array.from({ length: 2300 }, (_, index) => ({ id: String(index) }));
   const range = vi.fn<(from: number, to: number) => object>((from, to) => ({
-    overrideTypes: () => ({ throwOnError: async () => ({ data: rows.slice(from, to + 1) }) }),
+    throwOnError: async () => ({ data: rows.slice(from, to + 1) }),
   }));
   const query = { select: () => query, eq: () => query, order: () => query, range };
   const from = vi.fn<() => typeof query>(() => query);
-  const client = { from } as unknown as SupabaseClient;
+  const rpc = vi.fn<(name: string, args: object) => typeof query>(() => query);
+  const client = { from, rpc } as unknown as SupabaseClient;
 
   it('trae el historial entero aunque pase de lo que da la API de una vez', async () => {
-    expect(await loadHistory(client, '1')).toHaveLength(2300);
+    expect(await loadHistory(client, { monitorId: '1' })).toHaveLength(2300);
+    expect(rpc).toHaveBeenLastCalledWith('monitor_history', { p_monitor_id: '1', p_days: null });
     expect(range.mock.calls).toEqual([
       [0, 999],
       [1000, 1999],

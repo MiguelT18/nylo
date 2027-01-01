@@ -209,6 +209,9 @@ importers:
 
   dashboard:
     dependencies:
+      '@fontsource-variable/bricolage-grotesque':
+        specifier: ~6.0.2
+        version: 6.0.2
       '@nylo/session':
         specifier: workspace:*
         version: link:../packages/session

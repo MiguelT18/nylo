@@ -15,12 +15,22 @@ export const monitorPath = (id: string) => `/monitors/${id}`;
 
 const CHANGED = 'nylo-route';
 
+let moved = false;
+
+/** Al cambiar de página dentro del panel, el foco pasa al título nuevo; al abrirlo, no. */
+export const hasMoved = () => moved;
+
 export function navigate(path: string) {
   history.pushState(null, '', path);
+  scrollTo(0, 0);
   dispatchEvent(new Event(CHANGED));
 }
 
-function subscribe(notify: () => void) {
+function subscribe(onChange: () => void) {
+  const notify = () => {
+    moved = true;
+    onChange();
+  };
   addEventListener('popstate', notify);
   addEventListener(CHANGED, notify);
   return () => {

@@ -33,8 +33,9 @@
   - **T-007.3:** detalle con historial, gráfica simple y exportación CSV.
 - **En las tres:** estados vacío, de carga, de error y de sesión caducada; «no lo sé» ante un dato dudoso (`DEC-039`); español e inglés.
 - **Hecho hasta ahora:** sesión compartida con la extensión en `packages/session` (`DEC-040`), lectura de monitores e historial, puntos de la gráfica, CSV y datos de ejemplo. Con Supabase local se comprobó el acceso completo, que cada cuenta solo ve lo suyo, el cupo de `FREE` y la sesión no válida.
-- **Espera:** que Miguel elija la dirección visual entre las tres maquetas del 2026-12-31 (líneas de precio, perchero o tique). Sin eso no se programa la interfaz.
-- **Por decidir:** qué es el historial «básico» de `FREE` (`IDEA-004`). Hoy la base deja leer todo el historial propio; el límite de CSV solo se podrá aplicar en la pantalla.
+- **Lista y detalle (2027-01-01):** con la mezcla que eligió Miguel (`DEC-043`) y los 30 días de `FREE` en la base (`DEC-042`, migración `0007`). Vistos a 320, 390 y 1280 px, en claro y oscuro, y probados compilados contra Supabase local con `FREE` y `PRO`.
+- **Espera:** el visto bueno de Miguel a la lista y el detalle antes de seguir, y su autorización para aplicar `0007` en producción.
+- **Falta después:** pantallas de acceso y de sesión caducada, cambio de idioma y cierre de sesión.
 
 ### T-014 — Prueba con 20 tiendas que no son Shopify
 

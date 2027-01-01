@@ -1,0 +1,147 @@
+import { getPlanLimits, type Locale, readValue } from '@nylo/shared';
+import { useState } from 'react';
+import { Before } from '../components/Before.tsx';
+import { Chart } from '../components/Chart.tsx';
+import { Icon } from '../components/Icon.tsx';
+import { Link } from '../components/Link.tsx';
+import { PageTitle } from '../components/PageTitle.tsx';
+import { NextStep, Status } from '../components/Status.tsx';
+import type { Translate } from '../i18n/index.ts';
+import { csvName, historyCsv } from '../lib/csv.ts';
+import { formatDay, formatReading, formatTime } from '../lib/format.ts';
+import type { HistoryEntry, Monitor } from '../lib/monitors.ts';
+import { lineDays, lineStart, summarize, timeline } from '../lib/series.ts';
+import { knownUntil } from './MonitorList.tsx';
+
+interface Props {
+  t: Translate;
+  language: Locale;
+  plan: string;
+  monitor: Monitor | null;
+  history: HistoryEntry[];
+  now: number;
+}
+
+const PAGE = 50;
+
+function download(name: string, text: string) {
+  const url = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = name;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+export function MonitorDetail({ t, language, plan, monitor, history, now }: Props) {
+  const back = (
+    <Link to="/" className="link">
+      <Icon name="back" />
+      {t('detail.back')}
+    </Link>
+  );
+  if (!monitor) {
+    return (
+      <div className="ticket">
+        {back}
+        <PageTitle app={t('app.name')} text={t('detail.notFound')} />
+      </div>
+    );
+  }
+
+  const { group, current, before } = summarize(monitor, history, now);
+  const { historyDays, csvExport } = getPlanLimits(plan);
+  const days = lineDays(plan);
+  const since = lineStart(plan, now);
+
+  return (
+    <div className="ticket">
+      {back}
+      <header className="product">
+        <div>
+          <PageTitle app={t('app.name')} text={monitor.title} />
+          <Status t={t} language={language} monitor={monitor} now={now} />
+          <NextStep t={t} language={language} monitor={monitor} now={now} />
+          <a className="link" href={monitor.url} target="_blank" rel="noreferrer">
+            <Icon name="out" />
+            {t('detail.store')}
+          </a>
+        </div>
+        <div className={group === 'changed' ? 'price-tag price-tag-hot' : 'price-tag'}>
+          <strong>{formatReading(t, language, current)}</strong>
+          <Before t={t} language={language} before={before} current={current} />
+        </div>
+      </header>
+      <section>
+        <h2>{t('detail.chart', { days })}</h2>
+        <Chart
+          t={t}
+          language={language}
+          segments={timeline(monitor.alertRule, history, since, knownUntil(monitor, now))}
+          since={since}
+          now={now}
+          days={days}
+          hot={group === 'changed'}
+        />
+      </section>
+      <section>
+        <div className="heading">
+          <h2>{t('detail.history')}</h2>
+          {csvExport && (
+            <button
+              className="button"
+              type="button"
+              onClick={() => download(csvName(monitor.title, new Date()), historyCsv(t, language, monitor, history))}
+            >
+              <Icon name="download" />
+              {t('history.exportCsv')}
+            </button>
+          )}
+        </div>
+        <HistoryTable t={t} language={language} monitor={monitor} history={history} now={now} />
+        {historyDays !== null && <p className="hint">{t('detail.freeLimit', { days: historyDays })}</p>}
+      </section>
+    </div>
+  );
+}
+
+function HistoryTable({ t, language, monitor, history, now }: Omit<Props, 'plan' | 'monitor'> & { monitor: Monitor }) {
+  const [shown, setShown] = useState(PAGE);
+  if (history.length === 0) return <p className="hint">{t('history.empty')}</p>;
+  return (
+    <>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">{t('detail.date')}</th>
+            <th scope="col">{t('detail.value')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {history.slice(0, shown).map(({ id, value, recordedAt, carried }) => {
+            const reading = readValue(monitor.alertRule, value);
+            const at = Date.parse(recordedAt);
+            const day = formatDay(at, now, language);
+            return (
+              <tr key={id}>
+                <td>
+                  {carried ? t('detail.beforeDate', { date: day }) : day}
+                  {!carried && <small>{formatTime(at, language)}</small>}
+                </td>
+                <td>
+                  <strong>{formatReading(t, language, reading)}</strong>
+                  {reading.kind === 'unknown' && <small>{value}</small>}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      {shown < history.length && (
+        <button className="button button-quiet" type="button" onClick={() => setShown(shown + PAGE)}>
+          {t('detail.more')}
+        </button>
+      )}
+    </>
+  );
+}

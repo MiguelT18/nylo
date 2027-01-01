@@ -20,8 +20,9 @@ dashboard/
 ├── public/                       # favicon, iconos de app e imagen para compartir
 ├── src/
 │   ├── assets/logos/             # logos e iconos de marca en SVG
-│   ├── pages/                    # Login, Monitores, Historial, Configuración
+│   ├── pages/                    # Panel (carga), MonitorList, MonitorDetail
 │   ├── components/
+│   ├── dev/                      # productos «Ejemplo»; no entran en la compilación
 │   ├── i18n/                     # es.json / en.json
 │   └── lib/                      # cliente Supabase, helpers CSV/fechas
 └── tests/
@@ -32,12 +33,7 @@ dashboard/
 | Archivo | Propósito |
 |---|---|
 | `src/pages/Login.tsx` | Google OAuth y Magic Link |
-| `src/pages/Monitors.tsx` | Lista y acciones sobre monitores |
-| `src/pages/History.tsx` | Historial, gráfica simple y exportación CSV |
 | `src/pages/Settings.tsx` | Idioma, Telegram, suscripción |
-| `src/lib/supabase.ts` | Cliente Supabase con clave anónima |
-| `src/lib/csv.ts` | Generación y descarga de CSV |
-| `src/i18n/index.ts` | Helper de traducción |
 
 ## Configuración
 
@@ -52,9 +48,9 @@ dashboard/
 | Archivo | Propósito |
 |---|---|
 | `auth.ts`, `supabase.ts`, `storage.ts` | Sesión con [`packages/session`](../packages/session/README.md); el enlace vuelve a `/auth/callback` |
-| `monitors.ts` | Lee monitores e historial, por páginas, con RLS |
+| `monitors.ts` | Lee monitores y, con la RPC `monitor_history`, el historial que permite el plan |
 | `problem.ts` | Distingue sesión caducada, sin conexión y otro fallo |
-| `series.ts` | Puntos de la gráfica; se corta donde no se sabe el precio |
+| `series.ts` | Tramos de la línea, cambios y grupos de la lista; la línea se corta donde no se sabe el valor |
 | `csv.ts` | CSV con el valor leído y el texto de la tienda; neutraliza fórmulas |
 | `format.ts`, `route.ts` | Importes, «hace 5 min» y direcciones del panel |
 
@@ -63,7 +59,8 @@ dashboard/
 - RLS protege todas las consultas; no confiar en filtros solo de UI.
 - La exportación CSV solo se muestra/habilita si `plan_tier` es `PRO` o `AGENCY` y el backend lo permite.
 - Fechas y relativos con `Intl.DateTimeFormat` / `Intl.RelativeTimeFormat`.
-- No mostrar el historial completo como «completo» si el plan es `FREE` (según política de retención/plan).
+- En `FREE` el historial son 30 días y lo limita la base, no el panel (`DEC-042`).
+- `pnpm dev` sin variables de Supabase muestra el panel con productos de ejemplo y una barra para cambiar de plan, idioma y tema o ver los esqueletos de carga. Solo existe en desarrollo.
 - Todos los textos salen de `src/i18n/{es,en}.json`.
 
 ## Pruebas

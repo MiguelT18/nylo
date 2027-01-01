@@ -17,8 +17,11 @@ export interface Monitor {
 
 export interface HistoryEntry {
   id: string;
+  monitorId: string;
   value: string;
   recordedAt: string;
+  /** Ya regía al empezar el plazo visible; `recordedAt` es ese comienzo, no su fecha real. */
+  carried: boolean;
 }
 
 const COLUMNS =
@@ -59,16 +62,22 @@ export async function loadMonitor(client: SupabaseClient, id: string): Promise<M
   return data;
 }
 
-/** Del más reciente al más antiguo. */
-export const loadHistory = (client: SupabaseClient, monitorId: string): Promise<HistoryEntry[]> =>
-  readAll((from, to) =>
-    client
-      .from('history')
-      .select('id, value, recordedAt:recorded_at')
-      .eq('monitor_id', monitorId)
+interface HistoryRange {
+  /** Sin él, el de todos los monitores de la cuenta. */
+  monitorId?: string;
+  /** Sin él, todo lo que permite el plan. */
+  days?: number;
+}
+
+/** Del más reciente al más antiguo. La base oculta lo que el plan no deja ver. */
+export const loadHistory = (client: SupabaseClient, { monitorId, days }: HistoryRange): Promise<HistoryEntry[]> =>
+  readAll(async (from, to) => {
+    const { data } = await client
+      .rpc('monitor_history', { p_monitor_id: monitorId ?? null, p_days: days ?? null })
+      .select('id, monitorId:monitor_id, value, recordedAt:recorded_at, carried')
       .order('recorded_at', { ascending: false })
       .order('id')
       .range(from, to)
-      .overrideTypes<HistoryEntry[], { merge: false }>()
-      .throwOnError(),
-  );
+      .throwOnError();
+    return { data: data as HistoryEntry[] };
+  });

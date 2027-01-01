@@ -1,94 +1,722 @@
+@import '@fontsource-variable/bricolage-grotesque/wght.css';
+
+/* Colores de marca (docs/13), los mismos que el popup y la landing. */
 :root {
-  --color-paper-light: #f3efe4;
-  --color-ink-light: #18201a;
-  --color-rule-light: #2f6f52;
-  --color-paper-dark: #0f1410;
-  --color-ink-dark: #edf2e8;
-  --color-rule-dark: #8cc7a2;
-  --color-paper: var(--color-paper-light);
-  --color-ink: var(--color-ink-light);
-  --color-rule: var(--color-rule-light);
-  --font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
   color-scheme: light dark;
-  font-family: var(--font-sans);
+  --coral: #ff8a5c;
+  --ink: #1b1620;
+  --bg: light-dark(#f7ebe0, #1b1620);
+  --card: light-dark(#fffdfa, #2a2331);
+  --text: light-dark(#1b1620, #fff8f0);
+  --muted: light-dark(#5b5263, #c9c0cf);
+  --rule: light-dark(#1b162026, #fff8f029);
+  --dash: light-dark(#1b162080, #fff8f080);
+  --deep: light-dark(#a83c12, #ff8a5c);
+  --danger: light-dark(#b3261e, #ffb4ab);
+  --quiet: light-dark(#f0e3d6, #3a3142);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-paper: var(--color-paper-dark);
-    --color-ink: var(--color-ink-dark);
-    --color-rule: var(--color-rule-dark);
-  }
-}
-
-@supports (color: light-dark(white, black)) {
-  :root {
-    --color-paper: light-dark(var(--color-paper-light), var(--color-paper-dark));
-    --color-ink: light-dark(var(--color-ink-light), var(--color-ink-dark));
-    --color-rule: light-dark(var(--color-rule-light), var(--color-rule-dark));
-  }
-}
-
-@media (forced-colors: active) {
-  :root {
-    --color-paper: Canvas;
-    --color-ink: CanvasText;
-    --color-rule: CanvasText;
-  }
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
 body {
   margin: 0;
   min-width: 320px;
-  background: var(--color-paper);
-  color: var(--color-ink);
-  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  line-height: 1.35;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+figure {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+h1 {
+  font-size: clamp(1.35rem, 1rem + 1.7vw, 2.2rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: 1.05rem;
+}
+
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+
+h1:focus {
+  outline: none;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.icon {
+  flex: none;
+  width: 1.1em;
+  height: 1.1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+  vertical-align: -0.2em;
 }
 
 .shell {
-  box-sizing: border-box;
-  min-height: 100vh;
-  min-height: 100dvh;
+  max-width: 62rem;
+  margin-inline: auto;
+  padding: 0.75rem clamp(0.5rem, 3vw, 2rem) 3rem;
+}
+
+.bar {
   display: flex;
-  flex-direction: column;
+  align-items: center;
   justify-content: space-between;
-  gap: 4rem;
-  padding: clamp(1.5rem, 5vw, 4.5rem);
-  border-inline-start: clamp(0.5rem, 1.2vw, 1rem) solid var(--color-rule);
+  gap: 1rem;
+  padding: 0.25rem 0.5rem 0.75rem;
+  color: var(--muted);
+  font-size: 0.9rem;
 }
 
-.masthead {
-  display: grid;
-  gap: 0.75rem;
-  max-width: 64rem;
+.bar p {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0 0.75rem;
 }
 
-.wordmark {
-  margin: 0;
+.bar strong {
+  color: var(--text);
 }
 
 .logo {
-  --logo-width: clamp(12rem, 32vw, 24rem);
-  display: block;
+  --logo-width: 5.5rem;
   width: var(--logo-width);
   height: auto;
   /* El SVG lleva un margen de 24 de sus 1319 unidades; así queda alineado con el texto. */
   margin-inline-start: calc(var(--logo-width) * -24 / 1319);
 }
 
-.tagline {
-  margin: 0;
-  max-width: 28ch;
-  font-size: clamp(1rem, 2vw, 1.35rem);
-  line-height: 1.4;
-  text-wrap: balance;
+/* Un tique: el borde de abajo, cortado a dientes. */
+.ticket {
+  --tooth: 0.6rem;
+  container-type: inline-size;
+  padding: clamp(1rem, 3vw, 2rem) clamp(0.75rem, 3vw, 2.25rem) 2.5rem;
+  background: var(--card);
+  mask:
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--tooth))
+      var(--tooth) repeat-x,
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth) + 1px) no-repeat;
 }
 
-.baseline {
-  margin: 0;
-  max-width: 34rem;
-  padding-block-start: 1rem;
-  border-block-start: 1px solid var(--color-rule);
-  font-size: 0.95rem;
-  line-height: 1.5;
+.hint {
+  margin-block-start: 0.35rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.group h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-block-start: 0.9rem;
+  padding-block: 0.75rem 0.15rem;
+  border-block-start: 2px dashed var(--dash);
+}
+
+.group-failing h2 {
+  color: var(--danger);
+}
+
+.row {
+  position: relative;
+  display: grid;
+  grid-template:
+    'name name value' auto
+    'status spark before' auto
+    'next next next' auto / minmax(0, 1fr) clamp(3rem, 18cqi, 6rem) auto;
+  align-items: center;
+  column-gap: 0.6rem;
+  padding-block: 0.4rem;
+}
+
+.row + .row {
+  border-block-start: 1px solid var(--rule);
+}
+
+.row h3 {
+  overflow: hidden;
+  grid-area: name;
+  font-size: 1rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Toda la fila abre el detalle, pero el enlace es solo el nombre. */
+.row a::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.row a:focus-visible {
+  outline: none;
+}
+
+.row:has(a:focus-visible) {
+  outline: 3px solid var(--text);
+  outline-offset: 2px;
+}
+
+.row:hover a {
+  text-decoration: underline 2px;
+  text-underline-offset: 0.2em;
+}
+
+.row .status {
+  grid-area: status;
+}
+
+.status {
+  display: flex;
+  gap: 0.3rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.status .icon {
+  margin-block-start: 0.15em;
+}
+
+.status-ERROR {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.next {
+  grid-area: next;
+  font-size: 0.875rem;
+}
+
+.product .next {
+  grid-area: auto;
+}
+
+.value {
+  grid-area: value;
+  justify-self: end;
+  font-size: 1.15rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* Lo que ha cambiado lleva el precio en su etiqueta. */
+.value-hot,
+.price-tag {
+  --hole: 0.85rem;
+  padding: 0.15rem 0.55rem 0.15rem 1.35rem;
+  background: radial-gradient(circle at var(--hole) 50%, var(--card) 0.17rem, #0000 0.2rem) var(--face);
+  clip-path: polygon(0 50%, 0.7rem 0, 100% 0, 100% 100%, 0.7rem 100%);
+  border-radius: 0 0.4rem 0.4rem 0;
+}
+
+.before {
+  grid-area: before;
+  justify-self: end;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.spark {
+  position: relative;
+  grid-area: spark;
+  align-self: center;
+  height: 1.35rem;
+}
+
+@container (width >= 40rem) {
+  .row {
+    grid-template:
+      'name spark value' auto
+      'status spark before' auto
+      'next spark before' auto / minmax(0, 1fr) minmax(10rem, 17rem) 9rem;
+    column-gap: 1.5rem;
+  }
+
+  .spark {
+    height: 2.4rem;
+  }
+}
+
+.plot {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+}
+
+.line,
+.stale,
+.stock {
+  vector-effect: non-scaling-stroke;
+}
+
+.line {
+  stroke: var(--text);
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.line-hot {
+  stroke: var(--deep);
+}
+
+.stale {
+  stroke: var(--muted);
+  stroke-dasharray: 2 4;
+  stroke-width: 2;
+}
+
+.stock-IN_STOCK {
+  fill: var(--text);
+}
+
+.stock-OUT_OF_STOCK {
+  stroke: var(--deep);
+  stroke-width: 2;
+}
+
+.dot {
+  position: absolute;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  outline: 2px solid var(--card);
+  background: var(--text);
+  translate: -50% -50%;
+}
+
+.dot-hot {
+  background: var(--deep);
+}
+
+/* Detalle */
+.product {
+  display: grid;
+  gap: 1rem;
+  margin-block: 0.5rem 1.5rem;
+}
+
+.product > div:first-child {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+}
+
+.price-tag {
+  --hole: 1.3rem;
+  --face: var(--quiet);
+  display: grid;
+  align-content: center;
+  justify-self: start;
+  padding: 0.75rem 1.25rem 0.75rem 2.4rem;
+  clip-path: polygon(0 50%, 1.4rem 0, 100% 0, 100% 100%, 1.4rem 100%);
+}
+
+.price-tag strong {
+  font-size: clamp(1.8rem, 1.4rem + 2vw, 2.6rem);
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+/* El precio que acaba de cambiar. */
+.value-hot,
+.price-tag-hot {
+  --face: var(--coral);
+  color: var(--ink);
+}
+
+.price-tag .before {
+  grid-area: auto;
+  justify-self: start;
+}
+
+.price-tag-hot .before {
+  color: inherit;
+}
+
+@container (width >= 40rem) {
+  .product {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 2rem;
+  }
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2rem;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline 2px;
+  text-underline-offset: 0.2em;
+}
+
+.stage {
+  position: relative;
+  height: clamp(9rem, 30cqi, 15rem);
+  margin-block-start: 1.5rem;
+  border-block-end: 1px solid var(--rule);
+  touch-action: pan-y;
+}
+
+.stage-stock {
+  height: 4.5rem;
+  margin-block-start: 2rem;
+}
+
+.stage .line {
+  stroke-width: 3;
+}
+
+.level {
+  position: absolute;
+  inset-inline: 0;
+  border-block-start: 1px solid var(--rule);
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.level:first-child {
+  padding-block-end: 0.25rem;
+  border-block-start: 0;
+  border-block-end: 1px solid var(--rule);
+  translate: 0 -100%;
+}
+
+.level:not(:first-child) {
+  padding-block-start: 0.25rem;
+}
+
+.gap,
+.key-gap {
+  display: grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  border: 2px dashed var(--muted);
+  border-radius: 50%;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-style: normal;
+  font-weight: 800;
+}
+
+.gap {
+  position: absolute;
+  top: 50%;
+  background: var(--card);
+  translate: -50% -50%;
+}
+
+.hair {
+  position: absolute;
+  inset-block: 0;
+  width: 1px;
+  background: var(--muted);
+  pointer-events: none;
+}
+
+.tip {
+  position: absolute;
+  inset-block-end: calc(100% + 0.15rem);
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 0.4rem;
+  background: var(--text);
+  color: var(--card);
+  font-size: 0.85rem;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.dates {
+  display: flex;
+  justify-content: space-between;
+  padding-block-start: 0.35rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.25rem;
+  margin-block-start: 0.5rem;
+  font-size: 0.875rem;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.key-stock {
+  width: 1.4rem;
+  height: 0.7rem;
+  border: 2px solid var(--text);
+}
+
+.key-IN_STOCK {
+  background: var(--text);
+}
+
+.key-OUT_OF_STOCK {
+  border-color: var(--deep);
+}
+
+.key-stale {
+  width: 1.6rem;
+  border-block-start: 2px dotted var(--muted);
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 2.75rem;
+  margin-block-start: 1.75rem;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  padding-block: 0.5rem;
+  border-block-end: 1px solid var(--rule);
+  text-align: start;
+  vertical-align: baseline;
+}
+
+th {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+th:last-child,
+td:last-child {
+  text-align: end;
+}
+
+td:first-child {
+  white-space: nowrap;
+}
+
+td small {
+  margin-inline-start: 0.5rem;
+  color: var(--muted);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  padding: 0.4rem 1.1rem;
+  border: 0;
+  border-radius: 0.7rem;
+  background: var(--coral);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: #ff9d76;
+}
+
+.button-quiet {
+  margin-block-start: 1rem;
+  background: var(--quiet);
+  color: var(--text);
+}
+
+.button-quiet:hover {
+  background: var(--rule);
+}
+
+.notice {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+  padding: 2rem 0.5rem;
+}
+
+.notice p {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+/* Esqueletos de carga, como en el popup: la forma de lo que viene. */
+.bone {
+  display: block;
+  border-radius: 0.4rem;
+  background: color-mix(in oklab, var(--text) 14%, var(--card));
+}
+
+.bone-title {
+  width: min(22rem, 80%);
+  height: clamp(1.5rem, 1.1rem + 1.85vw, 2.4rem);
+}
+
+.bone-text {
+  width: 9rem;
+  height: 1rem;
+}
+
+/* El alto de línea de un texto. */
+.product .bone-text,
+.bone-text:has(+ .stage) {
+  margin-block: 0.2rem;
+}
+
+/* Un enlace mide 2rem de alto. */
+.ticket .bone-link {
+  margin-block: 0.5rem;
+}
+
+.ticket > .bone-title + .bone-text {
+  margin-block-start: 0.5rem;
+}
+
+.bone-heading {
+  margin-block-start: 0.9rem;
+  padding-block: 0.9rem 0.3rem;
+  border-block-start: 2px dashed var(--dash);
+}
+
+.bone-name {
+  grid-area: name;
+  width: 75%;
+  height: 1.1rem;
+  margin-block: 0.2rem;
+}
+
+.bone-value {
+  grid-area: value;
+  justify-self: end;
+  width: 5.5rem;
+  height: 1.4rem;
+  margin-block: 0.15rem;
+}
+
+.bone-status {
+  grid-area: status;
+  width: 7rem;
+  max-width: 100%;
+  height: 0.9rem;
+  margin-block: 0.15rem;
+}
+
+.bone-spark {
+  grid-area: spark;
+  height: 0.5rem;
+}
+
+.bone-before {
+  grid-area: before;
+  justify-self: end;
+  width: 4rem;
+  height: 0.9rem;
+}
+
+.bone-price {
+  width: 9rem;
+  height: 3.4rem;
+}
+
+.bone-row {
+  display: flex;
+  justify-content: space-between;
+  padding-block: 0.75rem;
+  border-block-end: 1px solid var(--rule);
+}
+
+.bone-row .bone-text {
+  width: 5rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bone {
+    animation: pulse 1.4s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes pulse {
+  to {
+    opacity: 0.45;
+  }
+}
+
+/* En alto contraste no hay fondos: el borde dibuja la etiqueta. */
+@media (forced-colors: active) {
+  .bone {
+    border: 1px solid GrayText;
+  }
+
+  .value-hot,
+  .price-tag {
+    border: 2px solid CanvasText;
+    clip-path: none;
+  }
+
+  .ticket {
+    mask: none;
+  }
 }

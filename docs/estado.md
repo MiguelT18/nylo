@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-> Foto del presente. Se reescribe; no acumula historial. Fecha: 2026-12-31.
+> Foto del presente. Se reescribe; no acumula historial. Fecha: 2027-01-01.
 
 ## Fase actual
 
@@ -19,7 +19,7 @@
 |---|---|
 | Documentación (`docs/01`–`14`, ADRs, trazabilidad, proceso) | Completa para el MVP |
 | Árbol de directorios (`extension/`, `dashboard/`, `packages/shared/`, `supabase/`, `scripts/`, `.github/`) | Creado con READMEs de módulo y `.gitkeep` |
-| Esquema SQL y RLS (`supabase/migrations/0001` a `0006`) | Probado con PGlite (`pnpm test`) y en Supabase local (`pnpm test:db`) |
+| Esquema SQL y RLS (`supabase/migrations/0001` a `0007`) | Probado con PGlite (`pnpm test`) y en Supabase local (`pnpm test:db`). **`0007` no está en producción:** espera la autorización de Miguel y debe aplicarse antes de desplegar el panel |
 | Diccionarios i18n `es`/`en` en extensión y panel | Creados, con paridad verificada; la extensión ya cambia de idioma |
 | Script de verificación documental (`scripts/verify-docs.py`) | Creado y ejecutado |
 | Repositorio Git (`.git`, `main`, `dev`) | Publicado en `origin`; hooks en `.githooks/`, hook Stop en `.claude/settings.json` y CI en `.github/workflows/ci.yml` |
@@ -27,7 +27,7 @@
 | Dominio compartido (`packages/shared`) | Precios, alertas, planes y Shopify con pruebas (T-003); stock en ocho idiomas y «no lo sé» ante la duda (T-013, en revisión); la extensión usa los límites de plan |
 | Landing (`landing/`, Astro) | Página `es`/`en`, formulario y lista de espera en la base; con arte, animaciones, página de gracias, política de privacidad fechada sola y pie de contacto; publicada en Vercel desde `main` |
 | Extensión | Inicio de sesión con enlace mágico, sesión, idioma y pantalla de cuenta (T-004, en revisión); el popup muestra esqueletos mientras carga (`DEC-041`) |
-| Panel | Sesión, lectura de datos, gráfica y CSV programados y probados, sin pantallas: la interfaz espera la dirección visual (T-007) |
+| Panel | Lista y detalle programados, a la espera del visto bueno de Miguel (`DEC-043`). Sesión y CSV probados; falta la pantalla de acceso (T-007) |
 | Edge Functions | Pendientes (T-006, T-008) |
 
 ## Siguiente paso

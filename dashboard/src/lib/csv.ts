@@ -26,7 +26,8 @@ function meaning(t: Translate, language: Locale, rule: AlertRule, value: string)
 export function historyCsv(t: Translate, language: Locale, monitor: Monitor, history: HistoryEntry[]): string {
   const rows = [
     [t('csv.product'), t('csv.url'), t('csv.date'), t('csv.value'), t('csv.currency'), t('csv.original')],
-    ...history.map(({ value, recordedAt }) => [
+    // El valor que ya regía no lleva su fecha real: no es una fila del historial.
+    ...history.filter(({ carried }) => !carried).map(({ value, recordedAt }) => [
       monitor.title,
       monitor.url,
       new Date(recordedAt).toISOString(),

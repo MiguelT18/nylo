@@ -1,0 +1,27 @@
+.example {
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+  white-space: nowrap;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 1rem;
+  background: #1b1620;
+  color: #fff8f0;
+  font-size: 0.8rem;
+}
+
+.example button {
+  padding: 0.2rem 0.6rem;
+  border: 1px solid #fff8f066;
+  border-radius: 9rem;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.example button[aria-pressed='true'] {
+  background: #fff8f0;
+  color: #1b1620;
+}
