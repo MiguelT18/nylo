@@ -1,15 +1,23 @@
 import type { MouseEvent, ReactNode } from 'react';
 import { navigate } from '../lib/route.ts';
 
+interface Props {
+  to: string;
+  className?: string;
+  /** La página que se está viendo. */
+  current?: boolean;
+  children: ReactNode;
+}
+
 /** Cambia de página sin recargar; con Ctrl, Mayús o el botón central actúa el navegador. */
-export function Link({ to, className, children }: { to: string; className?: string; children: ReactNode }) {
+export function Link({ to, className, current = false, children }: Props) {
   const open = (event: MouseEvent) => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     navigate(to);
   };
   return (
-    <a href={to} className={className} onClick={open}>
+    <a href={to} className={className} aria-current={current ? 'page' : undefined} onClick={open}>
       {children}
     </a>
   );

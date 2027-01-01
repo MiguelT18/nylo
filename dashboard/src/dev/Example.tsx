@@ -1,12 +1,14 @@
 import { getPlanLimits, type Locale, type PlanTier } from '@nylo/shared';
 import { useState } from 'react';
 import { Frame } from '../components/Frame.tsx';
-import { DetailSkeleton, ListSkeleton } from '../components/Skeleton.tsx';
+import { DetailSkeleton, ListSkeleton, ProductsSkeleton } from '../components/Skeleton.tsx';
 import { translator } from '../i18n/index.ts';
+import type { Actions, Patch } from '../lib/manage.ts';
 import type { HistoryEntry, Monitor } from '../lib/monitors.ts';
 import { parseRoute, usePath } from '../lib/route.ts';
 import { MonitorDetail } from '../pages/MonitorDetail.tsx';
 import { MonitorList } from '../pages/MonitorList.tsx';
+import { Products } from '../pages/Products.tsx';
 import { examples } from './examples.ts';
 import './example.css';
 
@@ -57,7 +59,25 @@ export default function Example() {
   const [loading, setLoading] = useState(false);
   const t = translator(language);
   const [empty, setEmpty] = useState(false);
-  const monitors = empty ? [] : monitorsFor(plan);
+  const [patches, setPatches] = useState<Record<string, Patch | null>>({});
+  const monitors = empty
+    ? []
+    : monitorsFor(plan).flatMap((monitor) => {
+        const patch = patches[monitor.id];
+        return patch === null ? [] : [{ ...monitor, ...patch }];
+      });
+  const actions: Actions = {
+    async update(monitorId, patch) {
+      const active = monitors.filter(({ status }) => status === 'ACTIVE').length;
+      if (patch.status === 'ACTIVE' && active >= getPlanLimits(plan).maxActiveMonitors) {
+        throw new Error('PLAN_LIMIT_REACHED');
+      }
+      setPatches({ ...patches, [monitorId]: { ...patches[monitorId], ...patch } });
+    },
+    async remove(monitorId) {
+      setPatches({ ...patches, [monitorId]: null });
+    },
+  };
   const history = historyFor(plan);
   const shared = { t, language, plan, now };
   const id = route.page === 'monitor' ? route.id : null;
@@ -76,26 +96,27 @@ export default function Example() {
     <>
       <details className="example">
         <summary aria-label="Opciones de desarrollo">{'dev'}</summary>
-<div><strong>{'Datos de ejemplo'}</strong>
-        {choices.map(([label, pressed, choose]) => (
-          <button key={label} type="button" aria-pressed={pressed ?? undefined} onClick={choose}>
-            {label}
-          </button>
-        ))}
-      </div></details>
-      <Frame
-        t={t}
-        language={language}
-        account={{ plan, activeMonitors: monitors.filter(({ status }) => status === 'ACTIVE').length }}
-      >
+        <div>
+          <strong>{'Datos de ejemplo'}</strong>
+          {choices.map(([label, pressed, choose]) => (
+            <button key={label} type="button" aria-pressed={pressed ?? undefined} onClick={choose}>
+              {label}
+            </button>
+          ))}
+        </div>
+      </details>
+      <Frame t={t} language={language} account={{ plan }}>
         {loading ? (
-          id === null ? <ListSkeleton /> : <DetailSkeleton />
+          id !== null ? <DetailSkeleton /> : route.page === 'products' ? <ProductsSkeleton /> : <ListSkeleton />
+        ) : route.page === 'products' ? (
+          <Products key="products" {...shared} monitors={monitors} actions={actions} />
         ) : id === null ? (
           <MonitorList key="list" {...shared} monitors={monitors} history={history} />
         ) : (
           <MonitorDetail
             key={id}
             {...shared}
+            actions={actions}
             monitor={monitors.find((monitor) => monitor.id === id) ?? null}
             history={history.filter(({ monitorId }) => monitorId === id)}
           />

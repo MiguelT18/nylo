@@ -20,7 +20,7 @@ dashboard/
 ├── public/                       # favicon, iconos de app e imagen para compartir
 ├── src/
 │   ├── assets/logos/             # logos e iconos de marca en SVG
-│   ├── pages/                    # Panel (carga), MonitorList, MonitorDetail
+│   ├── pages/                    # Panel (carga), MonitorList (Novedades), Products, MonitorDetail
 │   ├── components/
 │   ├── dev/                      # productos «Ejemplo»; no entran en la compilación
 │   ├── i18n/                     # es.json / en.json

@@ -2,7 +2,7 @@ import type { Session } from '@supabase/supabase-js';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Frame } from './components/Frame.tsx';
 import { Notice } from './components/Notice.tsx';
-import { DetailSkeleton, ListSkeleton } from './components/Skeleton.tsx';
+import { DetailSkeleton, ListSkeleton, ProductsSkeleton } from './components/Skeleton.tsx';
 import { readLanguage, translator } from './i18n/index.ts';
 import { restoreSession } from './lib/auth.ts';
 import { parseRoute } from './lib/route.ts';
@@ -31,9 +31,10 @@ export function App() {
   }
   if (supabase && session) return <Panel client={supabase} />;
   if (supabase && session === undefined) {
+    const { page } = parseRoute(location.pathname);
     return (
       <Frame t={t} language={language}>
-        {parseRoute(location.pathname).page === 'monitor' ? <DetailSkeleton /> : <ListSkeleton />}
+        {page === 'monitor' ? <DetailSkeleton /> : page === 'products' ? <ProductsSkeleton /> : <ListSkeleton />}
       </Frame>
     );
   }

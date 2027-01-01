@@ -37,6 +37,25 @@ export function ListSkeleton() {
   );
 }
 
+export function ProductsSkeleton() {
+  return (
+    <div className="ticket products" aria-hidden="true">
+      <span className="bone bone-title" />
+      <span className="bone bone-text" />
+      <ul>
+        {times(6).map((row) => (
+          <li key={row}>
+            <span className="bone bone-name" />
+            <span className="bone bone-value" />
+            <span className="bone bone-status" />
+            <span className="bone bone-edit" />
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 export function DetailSkeleton() {
   return (
     <div className="ticket" aria-hidden="true">

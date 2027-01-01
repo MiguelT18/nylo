@@ -1,16 +1,20 @@
-import { getPlanLimits, type Locale, type PlanTier } from '@nylo/shared';
+import type { Locale, PlanTier } from '@nylo/shared';
 import { type ReactNode, useEffect } from 'react';
 import logo from '../assets/logos/nylo-logo-auto.svg';
 import type { Translate } from '../i18n/index.ts';
+import { parseRoute, PRODUCTS_PATH, usePath } from '../lib/route.ts';
+import { Link } from './Link.tsx';
 
 interface Props {
   t: Translate;
   language: Locale;
-  account?: { plan: PlanTier; activeMonitors: number } | undefined;
+  account?: { plan: PlanTier } | undefined;
   children: ReactNode;
 }
 
 export function Frame({ t, language, account, children }: Props) {
+  const { page } = parseRoute(usePath());
+
   useEffect(() => {
     document.documentElement.lang = language;
   }, [language]);
@@ -20,12 +24,17 @@ export function Frame({ t, language, account, children }: Props) {
       <header className="bar">
         <img className="logo" src={logo} alt={t('app.name')} width={1319} height={436} />
         {account && (
-          <p>
-            <strong>
-              {t('list.usage', { count: account.activeMonitors, max: getPlanLimits(account.plan).maxActiveMonitors })}
-            </strong>
-            {t('list.plan', { plan: t(`plans.name.${account.plan}`) })}
-          </p>
+          <>
+            <nav aria-label={t('app.name')}>
+              <Link to="/" current={page === 'monitors'}>
+                {t('nav.news')}
+              </Link>
+              <Link to={PRODUCTS_PATH} current={page === 'products'}>
+                {t('nav.monitors')}
+              </Link>
+            </nav>
+            <p>{t('list.plan', { plan: t(`plans.name.${account.plan}`) })}</p>
+          </>
         )}
       </header>
       <main>{children}</main>

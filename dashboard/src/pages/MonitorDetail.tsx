@@ -2,6 +2,7 @@ import { getPlanLimits, type Locale, readValue } from '@nylo/shared';
 import { useState } from 'react';
 import { Before } from '../components/Before.tsx';
 import { Chart } from '../components/Chart.tsx';
+import { EditProduct } from '../components/EditProduct.tsx';
 import { Icon } from '../components/Icon.tsx';
 import { Link } from '../components/Link.tsx';
 import { PageTitle } from '../components/PageTitle.tsx';
@@ -9,8 +10,10 @@ import { NextStep, Status } from '../components/Status.tsx';
 import type { Translate } from '../i18n/index.ts';
 import { csvName, historyCsv } from '../lib/csv.ts';
 import { formatDay, formatReading, formatTime } from '../lib/format.ts';
+import type { Actions } from '../lib/manage.ts';
 import type { HistoryEntry, Monitor } from '../lib/monitors.ts';
 import { lineDays, lineStart, summarize, timeline } from '../lib/series.ts';
+import { navigate, PRODUCTS_PATH } from '../lib/route.ts';
 import { knownUntil } from './MonitorList.tsx';
 
 interface Props {
@@ -20,6 +23,7 @@ interface Props {
   monitor: Monitor | null;
   history: HistoryEntry[];
   now: number;
+  actions: Actions;
 }
 
 const PAGE = 50;
@@ -33,9 +37,9 @@ function download(name: string, text: string) {
   URL.revokeObjectURL(url);
 }
 
-export function MonitorDetail({ t, language, plan, monitor, history, now }: Props) {
+export function MonitorDetail({ t, language, plan, monitor, history, now, actions }: Props) {
   const back = (
-    <Link to="/" className="link">
+    <Link to={PRODUCTS_PATH} className="link">
       <Icon name="back" />
       {t('detail.back')}
     </Link>
@@ -66,6 +70,14 @@ export function MonitorDetail({ t, language, plan, monitor, history, now }: Prop
             <Icon name="out" />
             {t('detail.store')}
           </a>
+          <EditProduct
+            t={t}
+            language={language}
+            plan={plan}
+            monitor={monitor}
+            actions={actions}
+            onRemoved={() => navigate(PRODUCTS_PATH)}
+          />
         </div>
         <div className={group === 'changed' ? 'price-tag price-tag-hot' : 'price-tag'}>
           <strong>{formatReading(t, language, current)}</strong>
@@ -105,7 +117,7 @@ export function MonitorDetail({ t, language, plan, monitor, history, now }: Prop
   );
 }
 
-function HistoryTable({ t, language, monitor, history, now }: Omit<Props, 'plan' | 'monitor'> & { monitor: Monitor }) {
+function HistoryTable({ t, language, monitor, history, now }: Omit<Props, 'plan' | 'monitor' | 'actions'> & { monitor: Monitor }) {
   const [shown, setShown] = useState(PAGE);
   if (history.length === 0) return <p className="hint">{t('history.empty')}</p>;
   return (

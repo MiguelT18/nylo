@@ -1,11 +1,14 @@
 import { useSyncExternalStore } from 'react';
 import { CALLBACK_PATH } from './auth.ts';
 
-export type Route = { page: 'monitors' } | { page: 'monitor'; id: string } | { page: 'callback' } | { page: 'notFound' };
+export type Route = { page: 'monitors' } | { page: 'products' } | { page: 'monitor'; id: string } | { page: 'callback' } | { page: 'notFound' };
+
+export const PRODUCTS_PATH = '/products';
 
 export function parseRoute(path: string): Route {
   const clean = path.replace(/\/+$/, '');
   if (clean === '') return { page: 'monitors' };
+  if (clean === PRODUCTS_PATH) return { page: 'products' };
   if (clean === CALLBACK_PATH) return { page: 'callback' };
   const id = /^\/monitors\/([^/]+)$/.exec(clean)?.[1];
   return id ? { page: 'monitor', id } : { page: 'notFound' };

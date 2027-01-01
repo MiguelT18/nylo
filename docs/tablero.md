@@ -14,7 +14,7 @@
 |---|---|---|---|
 | T-012 | Botón «Continuar con Google» en la extensión con `chrome.identity`. **Necesita de Miguel** las credenciales de Google OAuth en Supabase | RF-01 | T-004 |
 | T-006 | Motor de revisión (`check-monitors`) + alertas Telegram/Resend + «Última revisión» y «Revisar ahora». Al recuperar un monitor en `ERROR` con el cupo lleno, guardar la lectura con `status = 'PAUSED'` ([`05`](05-procesos-de-negocio.md#p2--evaluación-periódica-y-disparo-de-alertas-cron)) y probarlo | RF-04, RF-05, RNF-02, RNF-04 | T-002, T-003, T-004 |
-| T-007.4 | Panel: pausar, reanudar, cambiar la frecuencia y eliminar. «Revisar ahora» depende de T-006 | RF-04, RF-06 | T-007.2 |
+| T-007.4 | Panel: «Revisar ahora», que depende de T-006. Lo demás (nombre, frecuencia, pausar, reanudar y eliminar) ya está en T-007 | RF-04, RF-06 | T-007.2 |
 | T-007.5 | Panel: enlace a la facturación y despliegue en Vercel, con autorización de Miguel | RF-06 | T-007.3, T-008 |
 | T-008 | Cobros MoR: checkout, webhook idempotente y cambio de `plan_tier` | RF-06 | T-002, T-007.3 |
 | T-009 | Pruebas con 10 tiendas Shopify + 5 no Shopify, capturas, política de privacidad y envío a Chrome Web Store | RNF-01, RF-02, RF-03 | T-005, T-006, T-007.5 |
@@ -35,6 +35,7 @@
 - **Hecho hasta ahora:** sesión compartida con la extensión en `packages/session` (`DEC-040`), lectura de monitores e historial, puntos de la gráfica, CSV y datos de ejemplo. Con Supabase local se comprobó el acceso completo, que cada cuenta solo ve lo suyo, el cupo de `FREE` y la sesión no válida.
 - **Lista y detalle (2027-01-01):** con la mezcla que eligió Miguel (`DEC-043`) y los 30 días de `FREE` en la base (`DEC-042`, migración `0007`). Vistos a 320, 390 y 1280 px, en claro y oscuro, y probados compilados contra Supabase local con `FREE` y `PRO`.
 - **Lista rediseñada (2027-01-01):** Miguel la vio plana y difícil de entender. Ahora tiene tres niveles: aviso de lo que no se pudo leer, etiquetas grandes con lo que cambió y el tique con lo demás (`DEC-044`).
+- **«Tus productos» (2027-01-01):** página con todos los productos y un diálogo para cambiar nombre y frecuencia, pausar, reanudar o eliminar, pedida por Miguel (`DEC-045`). Al señalar la línea pequeña se ve el valor de ese día. Probado compilado contra Supabase local, también los límites del plan y el borrado del historial.
 - **Espera:** el visto bueno de Miguel a la lista y el detalle antes de seguir, y su autorización para aplicar `0007` en producción.
 - **Falta después:** pantallas de acceso y de sesión caducada, cambio de idioma y cierre de sesión.
 

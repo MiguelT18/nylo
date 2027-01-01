@@ -1,14 +1,16 @@
 import type { Locale } from '@nylo/shared';
+import type { MouseEvent } from 'react';
 import { Before, Move } from '../components/Before.tsx';
 import { Icon } from '../components/Icon.tsx';
 import { Link } from '../components/Link.tsx';
 import { PageTitle } from '../components/PageTitle.tsx';
+import { Pointed, usePointed } from '../components/Pointed.tsx';
 import { NextStep, Status } from '../components/Status.tsx';
 import { ValueLine } from '../components/ValueLine.tsx';
 import type { Translate } from '../i18n/index.ts';
 import { formatReading, timeAgo } from '../lib/format.ts';
 import type { HistoryEntry, Monitor } from '../lib/monitors.ts';
-import { monitorPath } from '../lib/route.ts';
+import { monitorPath, navigate } from '../lib/route.ts';
 import { groupRows, lineDays, lineStart, type Row, timeline } from '../lib/series.ts';
 
 interface Props {
@@ -115,17 +117,23 @@ function FailingRow({ t, language, row: { monitor, current }, now }: RowProps) {
   );
 }
 
-/** La noticia: una etiqueta de precio con el valor nuevo en grande. */
+/** La noticia: el valor nuevo en grande, en su etiqueta de precio. */
 function ChangedCard({ t, language, row, since, days, now }: RowProps) {
   const { monitor, current, before, changedAt } = row;
   return (
     <li className="opens">
-      <article className="tag">
+      <article className="news">
         <Name monitor={monitor} />
         <p className="value">{formatReading(t, language, current)}</p>
-        <Move t={t} language={language} before={before} current={current} />
+        <Move
+          t={t}
+          language={language}
+          before={before}
+          current={current}
+          when={timeAgo(new Date(changedAt).toISOString(), now, language)}
+        />
         <figure>
-          <Spark row={row} since={since} now={now} />
+          <Spark t={t} language={language} row={row} since={since} now={now} />
           <figcaption>
             {current.kind === 'stock' &&
               (['IN_STOCK', 'OUT_OF_STOCK'] as const).map((state) => (
@@ -137,14 +145,7 @@ function ChangedCard({ t, language, row, since, days, now }: RowProps) {
             <span>{t(current.kind === 'stock' ? 'list.days' : 'detail.chart', { days })}</span>
           </figcaption>
         </figure>
-        <p className="when">
-          {t('list.changedAt', { when: timeAgo(new Date(changedAt).toISOString(), now, language) })}
-        </p>
         <Status t={t} language={language} monitor={monitor} now={now} />
-        <span className="more" aria-hidden="true">
-          {t('list.open')}
-          <Icon name="next" />
-        </span>
       </article>
     </li>
   );
@@ -157,21 +158,26 @@ function RestRow({ t, language, row, since, now }: RowProps) {
       <Name monitor={monitor} />
       <p className="value">{formatReading(t, language, current)}</p>
       <Status t={t} language={language} monitor={monitor} now={now} />
-      <Spark row={row} since={since} now={now} />
+      <Spark t={t} language={language} row={row} since={since} now={now} />
       <Before t={t} language={language} before={before} current={current} />
       <Icon name="next" />
     </li>
   );
 }
 
-function Spark({ row: { monitor, history }, since, now }: Pick<RowProps, 'row' | 'since' | 'now'>) {
+/** La línea pequeña. Al señalarla dice el valor de ese día; un clic de ratón abre el detalle, como el resto de la fila. */
+function Spark({ t, language, row: { monitor, history, group }, since, now }: Omit<RowProps, 'days'>) {
+  const { pointed, handlers } = usePointed(since, now);
+  const segments = timeline(monitor.alertRule, history, since, knownUntil(monitor, now));
+  const open = ({ nativeEvent }: MouseEvent) => {
+    if ((nativeEvent as PointerEvent).pointerType === 'mouse') navigate(monitorPath(monitor.id));
+  };
   return (
-    <div className="spark">
-      <ValueLine
-        segments={timeline(monitor.alertRule, history, since, knownUntil(monitor, now))}
-        since={since}
-        now={now}
-      />
+    // Con teclado, la fila se abre desde su enlace; este clic es un atajo para el ratón.
+    // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
+    <div className="spark" {...handlers} onClick={open}>
+      <ValueLine segments={segments} since={since} now={now} hot={group === 'changed'} />
+      <Pointed t={t} language={language} segments={segments} since={since} now={now} pointed={pointed} />
     </div>
   );
 }

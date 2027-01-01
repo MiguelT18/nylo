@@ -1,0 +1,54 @@
+import type { IntervalHours } from '@nylo/shared';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Key } from '../i18n/index.ts';
+import type { Monitor } from './monitors.ts';
+import { problemOf } from './problem.ts';
+
+export interface Patch {
+  title?: string;
+  intervalHours?: IntervalHours;
+  status?: 'ACTIVE' | 'PAUSED';
+}
+
+/** Lo que se puede hacer con un producto. Falla si la base no lo acepta. */
+export interface Actions {
+  update(id: string, patch: Patch): Promise<void>;
+  remove(id: string): Promise<void>;
+}
+
+/** Solo lo que cambia: la base valida el plan al tocar el estado o la frecuencia. */
+export function patchOf(monitor: Monitor, next: Patch): Patch {
+  const patch: Patch = {};
+  if (next.title && next.title !== monitor.title) patch.title = next.title;
+  if (next.intervalHours && next.intervalHours !== monitor.intervalHours) patch.intervalHours = next.intervalHours;
+  if (next.status && next.status !== monitor.status) patch.status = next.status;
+  return patch;
+}
+
+/** RLS limita las dos acciones a los productos de la sesión. */
+export const actionsFor = (client: SupabaseClient, refresh: () => Promise<void>): Actions => ({
+  async update(id, { title, intervalHours, status }) {
+    // `single` falla si no había nada que cambiar: el producto ya no existe.
+    await client
+      .from('monitors')
+      .update({ title, interval_hours: intervalHours, status })
+      .eq('id', id)
+      .select('id')
+      .single()
+      .throwOnError();
+    await refresh();
+  },
+  async remove(id) {
+    await client.from('monitors').delete().eq('id', id).throwOnError();
+    await refresh();
+  },
+});
+
+/** Qué contarle a la persona cuando la base no acepta un cambio. */
+export function manageProblem(error: unknown, online = navigator.onLine): Key {
+  const { message } = (error ?? {}) as { message?: unknown };
+  if (message === 'PLAN_LIMIT_REACHED') return 'errors.PLAN_LIMIT_REACHED';
+  if (message === 'PLAN_INTERVAL_NOT_ALLOWED') return 'errors.PLAN_INTERVAL_NOT_ALLOWED';
+  const problem = problemOf(error, online);
+  return problem === 'expired' ? 'errors.UNAUTHORIZED' : problem === 'offline' ? 'auth.offline' : 'common.error';
+}

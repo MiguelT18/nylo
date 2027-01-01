@@ -10,6 +10,7 @@ const PATHS = {
   next: 'M9 5l7 7-7 7',
   back: 'M19 12H5M11 6l-6 6 6 6',
   out: 'M9 5H5v14h14v-4M13 5h6v6M19 5l-9 9',
+  edit: 'M4 20l1-4L16 5l3 3L8 19zM13.5 7.5l3 3',
   download: 'M12 4v11M7 11l5 5 5-5M4 20h16',
 } as const;
 

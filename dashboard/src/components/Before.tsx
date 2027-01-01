@@ -27,8 +27,8 @@ export function Before({ t, language, before, current }: Props) {
   );
 }
 
-/** El cambio en palabras: «Bajó un 21 %» y lo que valía antes. */
-export function Move({ t, language, before, current }: Props) {
+/** El cambio en palabras: «Bajó un 21 % ayer» y lo que valía antes. */
+export function Move({ t, language, before, current, when }: Props & { when: string }) {
   if (!before) return null;
   const way = direction(before, current);
   const percent =
@@ -37,12 +37,16 @@ export function Move({ t, language, before, current }: Props) {
       : null;
   return (
     <p className="move">
-      {way && (
-        <strong>
-          <Icon name={way} />
-          {percent ? t(`reading.${way}By`, { percent }) : t(`reading.${way}`)}
-        </strong>
-      )}
+      <strong>
+        {way ? (
+          <>
+            <Icon name={way} />
+            {`${percent ? t(`reading.${way}By`, { percent }) : t(`reading.${way}`)} ${when}`}
+          </>
+        ) : (
+          t('list.changedAt', { when })
+        )}
+      </strong>
       <span>{t('reading.before', { value: formatReading(t, language, before) })}</span>
     </p>
   );

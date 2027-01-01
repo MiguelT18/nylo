@@ -98,15 +98,60 @@ h1:focus {
   font-size: 0.9rem;
 }
 
-.bar p {
+.bar nav {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 0 0.75rem;
+  gap: 0.25rem;
+  margin-inline-end: auto;
 }
 
-.bar strong {
+.bar nav a {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding-inline: 0.85rem;
+  border-radius: 9rem;
   color: var(--text);
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.bar nav a:hover {
+  background: var(--quiet);
+}
+
+.bar nav a[aria-current] {
+  background: var(--text);
+  color: var(--bg);
+}
+
+/* El sitio del menú, que llega con los datos. */
+.shell:has(.bone) .bar {
+  min-height: 3.75rem;
+}
+
+@media (width < 34rem) {
+  .shell:has(.bone) .bar {
+    min-height: 5.9rem;
+  }
+
+  .bar {
+    flex-wrap: wrap;
+    align-content: flex-start;
+    row-gap: 0.25rem;
+  }
+
+  /* En el móvil, debajo del logotipo y a todo lo ancho. */
+  .bar nav {
+    flex: 1 0 100%;
+    order: 1;
+    margin-inline: -0.25rem;
+  }
+
+  .bar nav a {
+    flex: 1;
+    justify-content: center;
+  }
 }
 
 .logo {
@@ -198,8 +243,7 @@ h1:focus {
   outline-offset: 3px;
 }
 
-.opens:hover a,
-.opens:hover .more {
+.opens:hover a {
   text-decoration: underline 2px;
   text-underline-offset: 0.2em;
 }
@@ -285,7 +329,7 @@ h1:focus {
   color: var(--muted);
 }
 
-/* 2. La noticia: etiquetas de precio en coral, lo más grande de la página. */
+/* 2. La noticia: tarjetas con relieve. El coral es solo para el valor nuevo; una tarjeta entera parecía seleccionada. */
 .changed ul {
   display: flex;
   flex-wrap: wrap;
@@ -295,15 +339,9 @@ h1:focus {
 .changed li {
   display: grid;
   flex: 1 1 100%;
-  filter: drop-shadow(0 0.15rem 0.15rem #1b162026) drop-shadow(0 0.7rem 0.9rem #1b162024);
 }
 
-.tag {
-  --cut: 1.1rem;
-  --text: var(--ink);
-  --muted: #4b2413;
-  --deep: var(--ink);
-  --card: var(--coral);
+.news {
   display: grid;
   grid-template:
     'name name' auto
@@ -312,20 +350,16 @@ h1:focus {
     'status status' auto / auto minmax(5rem, 1fr);
   align-content: start;
   column-gap: 1rem;
-  padding: 0.7rem 1rem 0.7rem 2.2rem;
-  background: radial-gradient(circle at 1.2rem 50%, var(--bg) 0.32rem, #0000 0.36rem) var(--coral);
-  clip-path: polygon(
-    var(--cut) 0,
-    100% 0,
-    100% 100%,
-    var(--cut) 100%,
-    0 calc(100% - var(--cut)),
-    0 var(--cut)
-  );
-  color: var(--ink);
+  row-gap: 0.25rem;
+  padding: 0.75rem 1rem;
+  border-radius: 1rem;
+  background: var(--card);
+  box-shadow:
+    0 0.1rem 0.2rem #1b162026,
+    0 0.9rem 1.8rem -0.5rem #1b162040;
 }
 
-.tag h3 {
+.news h3 {
   display: -webkit-box;
   overflow: hidden;
   grid-area: name;
@@ -333,12 +367,18 @@ h1:focus {
   -webkit-line-clamp: 1;
 }
 
-.tag .value {
+/* La misma etiqueta de precio que en el detalle. */
+.news .value {
+  --hole: 0.95rem;
   grid-area: value;
   justify-self: start;
-  font-size: clamp(1.75rem, 1.5rem + 1.2vw, 2.5rem);
+  padding: 0.1rem 0.7rem 0.1rem 1.6rem;
+  border-radius: 0 0.5rem 0.5rem 0;
+  background: radial-gradient(circle at var(--hole) 50%, var(--card) 0.2rem, #0000 0.24rem) var(--coral);
+  clip-path: polygon(0 50%, 0.9rem 0, 100% 0, 100% 100%, 0.9rem 100%);
+  color: var(--ink);
+  font-size: clamp(1.5rem, 1.25rem + 1.2vw, 2.25rem);
   letter-spacing: -0.035em;
-  line-height: 1.15;
 }
 
 .move {
@@ -350,15 +390,32 @@ h1:focus {
   font-variant-numeric: tabular-nums;
 }
 
-.tag figure {
+.news figure {
   grid-area: figure;
   align-self: end;
   color: var(--muted);
   font-size: 0.8rem;
 }
 
-.tag figcaption {
+.news figcaption {
   display: none;
+}
+
+.news .spark {
+  height: 1.6rem;
+  margin-block-end: 0.5rem;
+}
+
+.news .status {
+  grid-area: status;
+}
+
+/* La línea pequeña queda por encima del enlace de la fila: al señalarla dice el valor de ese día. */
+.spark {
+  position: relative;
+  z-index: 1;
+  cursor: crosshair;
+  touch-action: pan-y;
 }
 
 /* La base marca todo el periodo, también los días sin datos. */
@@ -369,23 +426,11 @@ h1:focus {
   content: '';
 }
 
-.tag .spark {
-  height: 1.6rem;
-  margin-block-end: 0.6rem;
-}
-
-.when {
-  display: none;
-  font-size: 0.875rem;
-  white-space: nowrap;
-}
-
-.tag .status {
-  grid-area: status;
-}
-
-.more {
-  display: none;
+/* Más sitio para el dedo que lo que mide la línea. */
+.spark::before {
+  position: absolute;
+  inset: -0.3rem 0 -0.6rem;
+  content: '';
 }
 
 /* 3. Lo demás: el tique, en voz baja. */
@@ -473,64 +518,50 @@ h1:focus {
   }
 }
 
-/* Con sitio para tres, las etiquetas se ponen de pie. */
+/* Con sitio para tres, las tarjetas se ponen de pie. */
 @media (width >= 58rem) {
   .changed li {
     flex-basis: 17rem;
   }
 
-  .tag {
-    column-gap: 0.5rem;
+  .news {
     grid-template:
-      'name name' auto
-      'value value' auto
-      'move move' auto
-      'figure figure' auto
-      'when more' 1fr
-      'status status' auto / 1fr auto;
-    align-content: stretch;
-    align-items: end;
-    padding-block: 1.25rem 1.1rem;
+      'name' auto
+      'value' auto
+      'move' auto
+      'figure' auto
+      'status' auto / 1fr;
+    gap: 0.5rem;
+    padding: 1.25rem;
   }
 
-  .tag h3 {
-    align-self: start;
+  .news h3 {
     min-height: 2.5em;
     -webkit-line-clamp: 2;
   }
 
-  .tag figcaption {
+  .move {
+    flex-direction: column;
+  }
+
+  .news figcaption {
     display: flex;
     gap: 0.75rem;
   }
 
-  .tag figcaption span {
+  .news figcaption span {
     display: flex;
     align-items: center;
     gap: 0.3rem;
   }
 
-  .tag figcaption span:last-child {
+  .news figcaption span:last-child {
     margin-inline-start: auto;
   }
 
-  .tag .spark {
+  .news .spark {
     height: 3.5rem;
-    margin-block: 1rem 0.55rem;
-  }
-
-  .when {
-    display: block;
-    grid-area: when;
-    margin-block-start: 0.9rem;
-  }
-
-  .more {
-    display: inline-flex;
-    grid-area: more;
-    align-items: center;
-    font-size: 0.875rem;
-    font-weight: 700;
+    margin-block: 0.75rem 0.55rem;
   }
 }
 
@@ -578,10 +609,6 @@ h1:focus {
   font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-}
-
-.spark {
-  position: relative;
 }
 
 .plot {
@@ -636,6 +663,211 @@ h1:focus {
 
 .dot-hot {
   background: var(--deep);
+}
+
+/* Tus productos */
+.usage {
+  margin-block-start: 1rem;
+  font-weight: 700;
+}
+
+.products ul {
+  margin-block-start: 0.75rem;
+}
+
+.products li {
+  display: grid;
+  grid-template:
+    'name edit' auto
+    'value edit' auto
+    'status status' auto / minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.1rem 1rem;
+  padding-block: 0.75rem;
+  border-block-start: 1px solid var(--rule);
+}
+
+.products h2 {
+  grid-area: name;
+  font-size: 1rem;
+  line-height: 1.25;
+}
+
+.products h2 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.products h2 a:hover {
+  text-decoration: underline 2px;
+  text-underline-offset: 0.2em;
+}
+
+.products .value {
+  grid-area: value;
+  justify-self: start;
+}
+
+.products .status {
+  grid-area: status;
+}
+
+.every {
+  display: none;
+  grid-area: every;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.products .edit {
+  grid-area: edit;
+  margin: 0;
+}
+
+.bone-edit {
+  grid-area: edit;
+  width: 6rem;
+  height: 2.75rem;
+}
+
+@media (width >= 44rem) {
+  .products li {
+    grid-template:
+      'name every value edit' auto
+      'status every value edit' auto / minmax(0, 1fr) 6rem 9rem auto;
+    column-gap: 1.5rem;
+  }
+
+  .products .value {
+    justify-self: end;
+  }
+
+  .every {
+    display: block;
+  }
+}
+
+.dialog {
+  width: min(28rem, 100vw - 1.5rem);
+  max-height: calc(100dvh - 1.5rem);
+  padding: 1.5rem;
+  border: 0;
+  border-radius: 1.25rem;
+  background: var(--card);
+  color: var(--text);
+  box-shadow: 0 1.5rem 4rem #0006;
+}
+
+.dialog:modal {
+  overscroll-behavior: contain;
+}
+
+.dialog::backdrop {
+  overflow: hidden;
+  background: #1b1620a6;
+  overscroll-behavior: contain;
+}
+
+.dialog[open],
+.dialog form {
+  display: grid;
+  gap: 1rem;
+}
+
+.dialog h1 {
+  font-size: 1.5rem;
+}
+
+.dialog form > label {
+  display: grid;
+  gap: 0.35rem;
+  font-weight: 600;
+}
+
+.dialog input:not([type='radio']) {
+  min-height: 2.75rem;
+  padding: 0.4rem 0.8rem;
+  border: 2px solid var(--muted);
+  border-radius: 0.7rem;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 400;
+}
+
+.dialog fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.dialog legend {
+  padding: 0;
+  font-weight: 600;
+}
+
+.dialog fieldset label {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.5rem;
+}
+
+.dialog fieldset label:has(:disabled) {
+  color: var(--muted);
+}
+
+.dialog [type='radio'] {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--deep);
+}
+
+.dialog [role='alert'] {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.dialog [role='alert']:empty {
+  display: none;
+}
+
+.choices {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+}
+
+.choices .button {
+  margin: 0;
+}
+
+.others {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  padding-block-start: 1rem;
+  border-block-start: 1px solid var(--rule);
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.others .link {
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.others .link-danger {
+  color: var(--danger);
 }
 
 /* Detalle */
@@ -893,6 +1125,20 @@ td small {
   color: var(--text);
 }
 
+.button-danger {
+  background: var(--danger);
+  color: var(--card);
+}
+
+.button-danger:hover {
+  background: color-mix(in oklab, var(--danger) 85%, var(--text));
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
 .button-quiet:hover {
   background: var(--rule);
 }
@@ -957,13 +1203,13 @@ td small {
 }
 
 .bone-card {
-  height: 7.3rem;
-  border-radius: 0.6rem;
+  height: 8.1rem;
+  border-radius: 1rem;
 }
 
 @media (width >= 58rem) {
   .bone-card {
-    height: 18.4rem;
+    height: 19.5rem;
   }
 }
 
@@ -1036,10 +1282,15 @@ td small {
     border: 1px solid GrayText;
   }
 
-  .tag,
+  .news .value,
   .price-tag {
     border: 2px solid CanvasText;
     clip-path: none;
+  }
+
+  .news,
+  .button {
+    border: 1px solid;
   }
 
   .ticket {
