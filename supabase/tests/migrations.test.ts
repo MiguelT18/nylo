@@ -259,6 +259,83 @@ describe('permisos', () => {
   });
 });
 
+// Días atrás de cada cambio; el valor es el propio número.
+const fill = async (...days: number[]) => {
+  await as('authenticated', A);
+  const [monitor] = await create();
+  await as('service_role');
+  await db.query('delete from history');
+  for (const day of days) {
+    await db.query(`insert into history (monitor_id, value, recorded_at) values ($1, $2, now() - make_interval(hours => $3))`, [
+      monitor?.id,
+      String(day),
+      Math.round(day * 24),
+    ]);
+  }
+  await as('authenticated', A);
+  return monitor?.id ?? '';
+};
+const direct = async () => (await rows<{ value: string }>('select value from history order by recorded_at')).map(({ value }) => value);
+const visible = async (id: string | null = null, days: number | null = null) =>
+  (
+    await rows<{ value: string; age: number; carried: boolean }>(
+      `select value, carried, round(extract(epoch from now() - recorded_at) / 86400)::int as age
+         from monitor_history($1, $2) order by recorded_at`,
+      [id, days],
+    )
+  ).map(({ value, age, carried }) => `${value} hace ${age}${carried ? ' (ya regía)' : ''}`);
+
+describe('historial según el plan', () => {
+  it.each(['FREE', 'PRO', 'AGENCY'] as const)('los días de %s coinciden con packages/shared', async (plan) => {
+    expect(await rows('select plan_history_days($1) as days', [plan])).toEqual([{ days: PLAN_LIMITS[plan].historyDays }]);
+  });
+
+  it('FREE solo lee 30 días, también con una consulta directa', async () => {
+    await fill(90, 31, 29, 2);
+    expect(await direct()).toEqual(['29', '2']);
+    expect(await rows('select count(*)::int as n from history')).toEqual([{ n: 2 }]);
+  });
+
+  it('dice qué valor regía al empezar el plazo, sin su fecha real', async () => {
+    const id = await fill(90, 50, 2);
+    expect(await visible(id)).toEqual(['50 hace 30 (ya regía)', '2 hace 2']);
+    expect(await visible(id, 400)).toEqual(['50 hace 30 (ya regía)', '2 hace 2']);
+    expect(await visible(id, 1)).toEqual(['2 hace 1 (ya regía)']);
+  });
+
+  it('no borra nada: al subir de plan vuelve todo y al bajar se oculta', async () => {
+    const id = await fill(90, 50, 2);
+    await setPlan(A, 'PRO');
+    await as('authenticated', A);
+    expect(await direct()).toEqual(['90', '50', '2']);
+    expect(await visible(id)).toEqual(['90 hace 90', '50 hace 50', '2 hace 2']);
+    expect(await visible(null, 40)).toEqual(['50 hace 40 (ya regía)', '2 hace 2']);
+    await setPlan(A, 'FREE');
+    await as('authenticated', A);
+    expect(await direct()).toEqual(['2']);
+    await as('service_role');
+    expect(await direct()).toHaveLength(3);
+  });
+
+  it('no enseña el historial de otra cuenta, aunque esta sea de pago', async () => {
+    const id = await fill(50, 2);
+    await setPlan(B, 'AGENCY');
+    await as('authenticated', B);
+    expect(await direct()).toEqual([]);
+    expect(await visible(id)).toEqual([]);
+    expect(await visible()).toEqual([]);
+  });
+
+  it('sin sesión no hay historial', async () => {
+    await fill(2);
+    await as('authenticated');
+    expect(await direct()).toEqual([]);
+    expect(await visible()).toEqual([]);
+    await as('anon');
+    await expect(db.query('select * from monitor_history()')).rejects.toThrow('permission denied');
+  });
+});
+
 describe('eventos de suscripción', () => {
   it('aplica cada evento una sola vez', async () => {
     await as('service_role');

@@ -45,11 +45,11 @@ packages/shared/
 | `MIN_INTERVAL_HOURS` | 24 | 6 | 1 |
 | `ALLOWED_INTERVALS` | `[24]` | `[6, 24]` | `[1, 6, 24]` |
 | `TELEGRAM_ENABLED` | `false` | `true` | `true` |
-| `FULL_HISTORY` | `false` | `true` | `true` |
+| `HISTORY_DAYS` | 30 | `null` (todo) | `null` (todo) |
 | `CSV_EXPORT` | `false` | `true` | `true` |
 | `MAX_SEATS` | 1 | 1 | 3 |
 
-- Deben coincidir con el trigger SQL; lo comprueba `supabase/tests/migrations.test.ts`.
+- Deben coincidir con las funciones SQL; lo comprueba `supabase/tests/migrations.test.ts`.
 
 ### `shopify`
 

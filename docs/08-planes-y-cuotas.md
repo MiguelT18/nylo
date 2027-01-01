@@ -4,7 +4,7 @@
 
 | Plan | Precio mensual | Monitores | Frecuencia mínima | Alertas | Historial / CSV | Usuarios |
 |---|---|---|---|---|---|---|
-| **Gratis** (`FREE`) | $0 USD/mes | Hasta 3 | Cada 24 h | Email | Historial básico / sin CSV | 1 |
+| **Gratis** (`FREE`) | $0 USD/mes | Hasta 3 | Cada 24 h | Email | Historial de 30 días / sin CSV | 1 |
 | **Pro** (`PRO`) | $19 USD/mes | Hasta 30 | Cada 6 h | Email + Telegram instantáneo | Historial completo + exportación CSV | 1 |
 | **Agencia** (`AGENCY`) | $49 USD/mes | Hasta 150 | Cada 1 h | Múltiples alertas (email + Telegram) | Historial completo + exportación CSV | Hasta 3 |
 
@@ -22,10 +22,11 @@ Estas constantes deben existir en un único módulo (`packages/shared/src/plans/
 | `MIN_INTERVAL_HOURS` | 24 | 6 | 1 |
 | `ALLOWED_INTERVALS` | `[24]` | `[6, 24]` | `[1, 6, 24]` |
 | `TELEGRAM_ENABLED` | `false` | `true` | `true` |
-| `FULL_HISTORY` | `false` | `true` | `true` |
+| `HISTORY_DAYS` | 30 | todo | todo |
 | `CSV_EXPORT` | `false` | `true` | `true` |
 | `MAX_SEATS` | 1 | 1 | 3 |
 
+- «Historial básico» del PDF son **30 días** (`DEC-042`). Lo anterior se oculta en la base, no se borra, y vuelve al subir de plan.
 - `interval_hours` solo admite `1`, `6` o `24` (restricción del PDF).
 - La frecuencia **mínima** es el menor intervalo permitido: `FREE` no puede bajar de 24 h; `PRO` de 6 h; `AGENCY` de 1 h.
 - Plan ausente o desconocido ⇒ `FREE`.
@@ -43,7 +44,7 @@ Estas constantes deben existir en un único módulo (`packages/shared/src/plans/
 | Revisión manual («Revisar ahora») | Sí (con rate limit) | Sí | Sí |
 | Alertas por email | Sí | Sí | Sí |
 | Alertas por Telegram | No | Sí | Sí |
-| Historial completo | No (básico) | Sí | Sí |
+| Historial completo | No (30 días) | Sí | Sí |
 | Exportación CSV | No | Sí | Sí |
 | Gráficas simples en panel | Sí (historial disponible) | Sí | Sí |
 | Varios usuarios | No | No | Sí (hasta 3, pendiente modelo) |
@@ -111,6 +112,8 @@ El PDF no define qué ocurre con los monitores sobrantes al bajar de plan. Propu
 | `AGENCY` crea 150 activos, frecuencia 1 h | Permitido |
 | `PRO` baja a `FREE` con 10 activos | Se pausan los sobrantes; no se borra nada |
 | Cliente manipula la petición directa a Supabase | El trigger/RLS rechaza la violación |
+| `FREE` pide historial de hace más de 30 días, también con una consulta directa | No llega; solo se dice qué valor regía al empezar el plazo |
+| `FREE` sube a `PRO` | Vuelve a verse todo el historial |
 | Webhook `PRO` duplicado | Plan se mantiene en `PRO`; `processed_at` no se duplica |
 
 ## Criterios de aceptación

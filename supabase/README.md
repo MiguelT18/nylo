@@ -14,7 +14,8 @@ supabase/
 │   ├── 0003_tune_policies_and_functions.sql    # RLS más rápida y search_path fijo
 │   ├── 0004_waitlist.sql         # lista de espera de la landing
 │   ├── 0005_limit_waitlist_signups.sql         # límite de altas por red
-│   └── 0006_report_repeated_signup.sql         # avisa de un correo repetido
+│   ├── 0006_report_repeated_signup.sql         # avisa de un correo repetido
+│   └── 0007_limit_free_history.sql            # historial de 30 días en FREE
 ├── functions/
 │   ├── README.md
 │   ├── check-monitors/           # cron horario: P2 + P3

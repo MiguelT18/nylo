@@ -142,7 +142,7 @@ erDiagram
 |---|---|---|---|---|
 | `users` | propia fila | solo trigger `handle_new_user` / service role | propia fila, solo `language` | solo service role (cascada de Auth) |
 | `monitors` | propios (`user_id = auth.uid()`) | solo RPC `create_monitor` | propios, columnas `title`, `alert_rule`, `interval_hours`, `status` | propios |
-| `history` | historial de monitores propios | solo service role | solo service role | solo service role (o cascada) |
+| `history` | historial de monitores propios; en `FREE`, los últimos 30 días | solo service role | solo service role | solo service role (o cascada) |
 | `webhook_events` | solo service role | solo service role | solo service role | solo service role |
 
 El motor de revisión y el webhook usan `SUPABASE_SERVICE_ROLE_KEY`, por lo que omiten RLS. La clave nunca se expone en la extensión ni en el panel.
@@ -154,6 +154,13 @@ El esquema completo, enums, índices, trigger de alta de usuario, trigger de cuo
 - [`supabase/migrations/0001_init.sql`](../supabase/migrations/0001_init.sql)
 - [`supabase/migrations/0002_harden_quotas_and_permissions.sql`](../supabase/migrations/0002_harden_quotas_and_permissions.sql): cuotas, permisos, reintentos y RPC
 - [`supabase/migrations/0003_tune_policies_and_functions.sql`](../supabase/migrations/0003_tune_policies_and_functions.sql): RLS que resuelve el usuario una vez por consulta (`(select auth.uid())`) y `search_path` fijo en todas las funciones. Las políticas y funciones nuevas siguen la misma forma; una prueba lo comprueba
+- [`supabase/migrations/0007_limit_free_history.sql`](../supabase/migrations/0007_limit_free_history.sql): historial visible según el plan (`DEC-042`). **Probada en local; en producción, pendiente de que Miguel la autorice**
+
+### Historial visible
+
+- `history_cutoff()` da la fecha desde la que puede leer quien consulta. La usan la política de `history` y la RPC; los días por plan están en `plan_history_days`.
+- `monitor_history(monitor, días)` es lo que lee el panel, para un monitor o para todos. Como `history` solo guarda cambios, añade el valor que ya regía al empezar el plazo, con `carried = true` y la fecha de ese comienzo. La fecha real no sale de la base.
+- No se borra nada: al subir de plan vuelve a verse todo.
 
 ## Extensiones previstas (fuera del MVP inicial)
 

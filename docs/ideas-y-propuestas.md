@@ -7,7 +7,7 @@ Registro de ideas y propuestas en formato `IDEA-XXX`. Estados posibles: `Propues
 | IDEA-001 | `workspace_members` para `AGENCY`: organizaciones y hasta 3 usuarios con roles | Propuesta | Bloquea vender `AGENCY` como multi-usuario; requiere definir modelo y RLS por pertenencia |
 | IDEA-002 | Tabla `alert_deliveries` con auditoría de envíos, reintentos y errores | Propuesta | Útil para depurar Telegram/Resend y medir entregabilidad |
 | IDEA-003 | Monitorizar una variante específica de Shopify (`variant_id`) | Propuesta | El MVP usa la variante principal; guardar `variant_id`/`variant_title` en `monitors` |
-| IDEA-004 | Retención diferenciada de historial: 30 días en `FREE`, completa en `PRO`/`AGENCY` | Propuesta | Alinear la tabla de planes («historial completo») y controlar costos de almacenamiento |
+| IDEA-004 | Retención diferenciada de historial: 30 días en `FREE`, completa en `PRO`/`AGENCY` | Aprobada (`DEC-042`) | Alinear la tabla de planes («historial completo») y controlar costos de almacenamiento |
 | IDEA-005 | Múltiples destinatarios de alerta (emails/Telegram) para `AGENCY` | Propuesta | Aclarar «múltiples alertas» con Miguel; tabla de destinatarios por monitor/usuario |
 | IDEA-006 | Reintentos con backoff y cola para tiendas con 429/5xx | Propuesta | Mejora fiabilidad del motor sin bloquear el lote |
 | IDEA-007 | Detección automática de moneda y país de la tienda | Propuesta | El MVP asume moneda única por monitor; útil para expansión global |
