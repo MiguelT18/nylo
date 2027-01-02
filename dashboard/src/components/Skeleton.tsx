@@ -67,7 +67,7 @@ export function ProductsSkeleton() {
               <span className="bone bone-name" />
               <span className="bone bone-value" />
               <span className="bone bone-status" />
-              <span className="bone bone-edit actions" />
+              <span className="bone more" />
             </li>
           ))}
         </ul>

@@ -135,12 +135,10 @@
   "detail.unknownGap": "La tienda no lo decía con claridad",
   "nav.news": "Novedades",
   "reading.none": "Sin datos",
-  "products.lead": "Elige uno para cambiarle el nombre o la frecuencia, pausarlo o eliminarlo.",
+  "products.lead": "Abre los tres puntos de un producto para editarlo, pausarlo o eliminarlo.",
   "products.edit": "Editar",
   "products.editTitle": "Editar producto",
   "products.fromPlan": "con {plan}",
-  "products.pauseHelp": "Nylo deja de revisarlo y guarda su historial.",
-  "products.resumeHelp": "Nylo vuelve a revisarlo.",
   "products.deleteTitle": "¿Eliminar este producto?",
   "products.deleteHelp": "También se borra su historial. No se puede deshacer.",
   "products.saving": "Guardando…",
@@ -168,5 +166,11 @@
   "products.photoChange": "Cambiar foto",
   "products.photoRemove": "Quitar foto",
   "products.photoHelp": "Solo la ves tú, para reconocerlo de un vistazo.",
-  "products.photoBad": "No pudimos abrir esa imagen. Prueba con una JPG o PNG."
+  "products.photoBad": "No pudimos abrir esa imagen. Prueba con una JPG o PNG.",
+  "products.unsaved": "Hay cambios sin guardar",
+  "products.discardTitle": "¿Descartar los cambios?",
+  "products.discardHelp": "Lo que cambiaste en este producto se perderá.",
+  "products.keepEditing": "Seguir editando",
+  "products.discard": "Descartar",
+  "products.options": "Opciones de"
 }

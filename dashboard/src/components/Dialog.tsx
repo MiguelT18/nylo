@@ -11,6 +11,8 @@ interface Props {
   t: Translate;
   ref: Ref<DialogHandle>;
   labelledBy: string;
+  /** Qué hacer cuando la persona quiere salir, si no es cerrar sin más. */
+  onDismiss?: (() => void) | undefined;
   /** Cuando ya no se ve. */
   onClosed: () => void;
   children: ReactNode;
@@ -28,12 +30,17 @@ async function leave(dialog: HTMLDialogElement) {
 }
 
 /** Un modal que se cierra con Esc, con el botón o pulsando fuera. */
-export function Dialog({ t, ref, labelledBy, onClosed, children }: Props) {
+export function Dialog({ t, ref, labelledBy, onDismiss, onClosed, children }: Props) {
   const element = useRef<HTMLDialogElement>(null);
   const close = () => {
     if (element.current) void leave(element.current);
   };
   useImperativeHandle(ref, () => ({ close }));
+  const dismiss = onDismiss ?? close;
+  const latest = useRef(dismiss);
+  useEffect(() => {
+    latest.current = dismiss;
+  });
 
   useEffect(() => {
     const dialog = element.current;
@@ -53,7 +60,7 @@ export function Dialog({ t, ref, labelledBy, onClosed, children }: Props) {
       pressed = outside(event);
     };
     const up = (event: PointerEvent) => {
-      if (pressed && outside(event)) void leave(dialog);
+      if (pressed && outside(event)) latest.current();
     };
     dialog.addEventListener('pointerdown', down);
     dialog.addEventListener('pointerup', up);
@@ -69,14 +76,20 @@ export function Dialog({ t, ref, labelledBy, onClosed, children }: Props) {
       className="dialog"
       closedby="any"
       aria-labelledby={labelledBy}
+      onKeyDown={(event) => {
+        // Chrome deja parar el primer Esc, pero cierra con el segundo aunque haya cambios sin guardar.
+        if (event.key !== 'Escape' || event.nativeEvent.isComposing) return;
+        event.preventDefault();
+        dismiss();
+      }}
       onCancel={(event) => {
         event.preventDefault();
-        close();
+        dismiss();
       }}
       onClose={onClosed}
     >
       {children}
-      <button className="dismiss" type="button" onClick={close}>
+      <button className="dismiss" type="button" onClick={dismiss}>
         <Icon name="close" />
         <span className="visually-hidden">{t('products.close')}</span>
       </button>

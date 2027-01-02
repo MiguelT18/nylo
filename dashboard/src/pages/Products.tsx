@@ -1,11 +1,10 @@
 import { getPlanLimits, type Locale, readValue } from '@nylo/shared';
-import { EditProduct } from '../components/EditProduct.tsx';
 import { Icon } from '../components/Icon.tsx';
 import { Link } from '../components/Link.tsx';
 import { PageTitle } from '../components/PageTitle.tsx';
 import { Photo } from '../components/Photo.tsx';
 import { tierOf } from '../components/Plan.tsx';
-import { QuickAction } from '../components/QuickAction.tsx';
+import { ProductMenu } from '../components/ProductMenu.tsx';
 import { Status } from '../components/Status.tsx';
 import type { Translate } from '../i18n/index.ts';
 import { formatReading } from '../lib/format.ts';
@@ -80,10 +79,7 @@ export function Products({ t, language, plan, monitors, now, actions }: Props) {
                       {t('monitors.interval.everyHours', { hours: monitor.intervalHours })}
                     </p>
                   )}
-                  <div className="actions">
-                    <QuickAction t={t} monitor={monitor} actions={actions} />
-                    <EditProduct t={t} language={language} plan={plan} monitor={monitor} actions={actions} />
-                  </div>
+                  <ProductMenu t={t} plan={plan} monitor={monitor} actions={actions} />
                 </li>
               ))}
             </ul>

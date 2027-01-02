@@ -135,12 +135,10 @@
   "detail.unknownGap": "The store wasn't clear about it",
   "nav.news": "What's new",
   "reading.none": "No data",
-  "products.lead": "Choose one to rename it, change how often it's checked, pause it or delete it.",
+  "products.lead": "Open a product's three dots to edit, pause or delete it.",
   "products.edit": "Edit",
   "products.editTitle": "Edit product",
   "products.fromPlan": "on {plan}",
-  "products.pauseHelp": "Nylo stops checking it and keeps its history.",
-  "products.resumeHelp": "Nylo starts checking it again.",
   "products.deleteTitle": "Delete this product?",
   "products.deleteHelp": "Its history is deleted too. This can't be undone.",
   "products.saving": "Saving…",
@@ -168,5 +166,11 @@
   "products.photoChange": "Change photo",
   "products.photoRemove": "Remove photo",
   "products.photoHelp": "Only you can see it, to spot the product at a glance.",
-  "products.photoBad": "We couldn't open that image. Try a JPG or PNG."
+  "products.photoBad": "We couldn't open that image. Try a JPG or PNG.",
+  "products.unsaved": "You have unsaved changes",
+  "products.discardTitle": "Discard your changes?",
+  "products.discardHelp": "What you changed on this product will be lost.",
+  "products.keepEditing": "Keep editing",
+  "products.discard": "Discard",
+  "products.options": "Options for"
 }

@@ -1,12 +1,12 @@
 import { getPlanLimits, type Locale, readValue } from '@nylo/shared';
 import { useState } from 'react';
 import { Chart } from '../components/Chart.tsx';
-import { EditProduct } from '../components/EditProduct.tsx';
 import { Icon } from '../components/Icon.tsx';
 import { Link } from '../components/Link.tsx';
 import { PageTitle } from '../components/PageTitle.tsx';
 import { Photo } from '../components/Photo.tsx';
 import { PriceTag } from '../components/PriceTag.tsx';
+import { ProductMenu } from '../components/ProductMenu.tsx';
 import { QuickAction } from '../components/QuickAction.tsx';
 import { NextStep, Status } from '../components/Status.tsx';
 import type { Translate } from '../i18n/index.ts';
@@ -75,18 +75,18 @@ export function MonitorDetail({ t, language, plan, monitor, history, now, action
           <NextStep t={t} language={language} monitor={monitor} now={now} />
           <div className="actions">
             <QuickAction t={t} monitor={monitor} actions={actions} />
-            <EditProduct
-              t={t}
-              language={language}
-              plan={plan}
-              monitor={monitor}
-              actions={actions}
-              onRemoved={() => navigate(PRODUCTS_PATH)}
-            />
             <a className="button button-quiet" href={monitor.url} target="_blank" rel="noreferrer">
               <Icon name="out" />
               {t('detail.store')}
             </a>
+            <ProductMenu
+              t={t}
+              plan={plan}
+              monitor={monitor}
+              actions={actions}
+              besideQuick
+              onRemoved={() => navigate(PRODUCTS_PATH)}
+            />
           </div>
         </div>
         <PriceTag t={t} language={language} current={current} before={before} hot={group === 'changed'} />
