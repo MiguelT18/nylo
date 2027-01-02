@@ -18,7 +18,7 @@ const ago = (hours: number) => new Date(now - hours * HOUR).toISOString();
 
 function monitorsFor(plan: PlanTier): Monitor[] {
   let free = getPlanLimits(plan).maxActiveMonitors;
-  return examples.map(({ title, rule, status, checked, retry, values }, index) => ({
+  return examples.map(({ title, rule, status, checked, retry, values, photo }, index) => ({
     id: String(index + 1),
     url: `https://tienda-ejemplo.test/producto/${index + 1}`,
     title,
@@ -28,6 +28,7 @@ function monitorsFor(plan: PlanTier): Monitor[] {
     intervalHours: 24,
     status: status === 'ACTIVE' && free-- <= 0 ? 'PAUSED' : status,
     retryAt: retry ? ago(-retry) : null,
+    photo: photo ?? null,
   }));
 }
 

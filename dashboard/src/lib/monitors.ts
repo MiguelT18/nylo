@@ -13,6 +13,8 @@ export interface Monitor {
   status: MonitorStatus;
   /** En `ERROR`, `null` significa que ya no se reintenta solo. */
   retryAt: string | null;
+  /** JPEG pequeño incrustado, o `null` si no le puso foto. */
+  photo: string | null;
 }
 
 export interface HistoryEntry {
@@ -25,7 +27,7 @@ export interface HistoryEntry {
 }
 
 const COLUMNS =
-  'id, url, title, alertRule:alert_rule, lastValue:last_value, lastCheckedAt:last_checked_at, intervalHours:interval_hours, status, retryAt:retry_at';
+  'id, url, title, alertRule:alert_rule, lastValue:last_value, lastCheckedAt:last_checked_at, intervalHours:interval_hours, status, retryAt:retry_at, photo';
 /** Lo máximo que devuelve la API de una vez: `max_rows` en supabase/config.jsonc. */
 const PAGE = 1000;
 const UUID = /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i;

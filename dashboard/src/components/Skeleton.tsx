@@ -34,7 +34,7 @@ export function ListSkeleton() {
         <ul>
           {times(4).map((row) => (
             <li key={row}>
-              <span className="bone tile kind" />
+              <span className="bone photo" />
               <span className="bone bone-name" />
               <span className="bone bone-value" />
               <span className="bone bone-status" />
@@ -63,7 +63,7 @@ export function ProductsSkeleton() {
         <ul>
           {times(6).map((row) => (
             <li key={row}>
-              <span className="bone tile kind" />
+              <span className="bone photo" />
               <span className="bone bone-name" />
               <span className="bone bone-value" />
               <span className="bone bone-status" />

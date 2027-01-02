@@ -8,6 +8,8 @@ export interface Patch {
   title?: string;
   intervalHours?: IntervalHours;
   status?: 'ACTIVE' | 'PAUSED';
+  /** `null` la quita. */
+  photo?: string | null;
 }
 
 /** `wait`: se revisó hace menos de un minuto. `paused`: se lee, pero ya no cabe entre los activos del plan. */
@@ -29,16 +31,17 @@ export function patchOf(monitor: Monitor, next: Patch): Patch {
   if (next.title && next.title !== monitor.title) patch.title = next.title;
   if (next.intervalHours && next.intervalHours !== monitor.intervalHours) patch.intervalHours = next.intervalHours;
   if (next.status && next.status !== monitor.status) patch.status = next.status;
+  if (next.photo !== undefined && next.photo !== monitor.photo) patch.photo = next.photo;
   return patch;
 }
 
 /** RLS limita las dos acciones a los productos de la sesión. */
 export const actionsFor = (client: SupabaseClient, refresh: () => Promise<void>): Actions => ({
-  async update(id, { title, intervalHours, status }) {
+  async update(id, { title, intervalHours, status, photo }) {
     // `single` falla si no había nada que cambiar: el producto ya no existe.
     await client
       .from('monitors')
-      .update({ title, interval_hours: intervalHours, status })
+      .update({ title, interval_hours: intervalHours, status, photo })
       .eq('id', id)
       .select('id')
       .single()

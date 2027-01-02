@@ -24,6 +24,7 @@ const monitor: Monitor = {
   intervalHours: 24,
   status: 'ACTIVE',
   retryAt: null,
+  photo: null,
 };
 
 const lines = (language: Locale, ...values: string[]) =>

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { manageProblem, patchOf } from '../src/lib/manage.ts';
+import { fitWithin } from '../src/lib/photo.ts';
 import type { Monitor } from '../src/lib/monitors.ts';
 import { parseRoute } from '../src/lib/route.ts';
 
@@ -13,6 +14,7 @@ const monitor: Monitor = {
   intervalHours: 24,
   status: 'ERROR',
   retryAt: null,
+  photo: null,
 };
 
 describe('patchOf', () => {
@@ -26,6 +28,22 @@ describe('patchOf', () => {
       status: 'PAUSED',
     });
   });
+});
+
+it('la foto solo viaja si cambia, y null la quita', () => {
+  const withPhoto = { ...monitor, photo: 'data:image/jpeg;base64,AA==' };
+  expect(patchOf(withPhoto, { photo: withPhoto.photo })).toEqual({});
+  expect(patchOf(withPhoto, { photo: null })).toEqual({ photo: null });
+  expect(patchOf(monitor, { photo: withPhoto.photo })).toEqual({ photo: withPhoto.photo });
+});
+
+it.each([
+  [4000, 3000, 192, 144],
+  [300, 1200, 48, 192],
+  [100, 80, 100, 80],
+  [5000, 1, 192, 1],
+])('una foto de %i × %i se guarda a %i × %i', (width, height, w, h) => {
+  expect(fitWithin(width, height)).toEqual({ width: w, height: h });
 });
 
 describe('manageProblem', () => {

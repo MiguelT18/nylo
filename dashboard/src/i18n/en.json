@@ -97,7 +97,6 @@
   "list.empty": "You're not tracking any products yet",
   "list.lead": "Nylo checks the price and stock of your products and shows you here what changes.",
   "list.emptyHelp": "Open a product on its store and add it with the Nylo extension.",
-  "list.group.failing": "We couldn't read these products",
   "list.group.changed": "What changed",
   "list.group.rest": "Nothing new",
   "list.lines": "Each line shows the last {days} days.",
@@ -165,5 +164,9 @@
   "check.failed": "We still can't read it",
   "check.wait": "It was just checked. Wait a minute.",
   "check.paused": "We can read it again, but it stays paused because of your plan's limit",
-  "list.group.failingOne": "We couldn't read this product"
+  "products.photoAdd": "Upload photo",
+  "products.photoChange": "Change photo",
+  "products.photoRemove": "Remove photo",
+  "products.photoHelp": "Only you can see it, to spot the product at a glance.",
+  "products.photoBad": "We couldn't open that image. Try a JPG or PNG."
 }

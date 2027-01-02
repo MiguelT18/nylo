@@ -5,6 +5,7 @@ import type { Translate } from '../i18n/index.ts';
 import { parseRoute, PRODUCTS_PATH, usePath } from '../lib/route.ts';
 import { Icon } from './Icon.tsx';
 import { Link } from './Link.tsx';
+import { Plan, tierOf } from './Plan.tsx';
 import { Toaster } from './Toast.tsx';
 
 interface Props {
@@ -24,7 +25,9 @@ export function Frame({ t, language, account, children }: Props) {
   return (
     <div className="shell">
       <header className="bar">
-        <img className="logo" src={logo} alt={t('app.name')} width={1319} height={436} />
+        <Link to="/" className="brand">
+          <img className="logo" src={logo} alt={t('app.name')} width={1319} height={436} />
+        </Link>
         {account && (
           <>
             <nav aria-label={t('app.name')}>
@@ -37,7 +40,7 @@ export function Frame({ t, language, account, children }: Props) {
                 {t('nav.monitors')}
               </Link>
             </nav>
-            <p className="plan">{t('list.plan', { plan: t(`plans.name.${account.plan}`) })}</p>
+            <Plan tier={tierOf(account.plan)}>{t('list.plan', { plan: t(`plans.name.${tierOf(account.plan)}`) })}</Plan>
           </>
         )}
       </header>

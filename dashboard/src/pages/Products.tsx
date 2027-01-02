@@ -1,8 +1,10 @@
 import { getPlanLimits, type Locale, readValue } from '@nylo/shared';
 import { EditProduct } from '../components/EditProduct.tsx';
-import { Icon, Kind } from '../components/Icon.tsx';
+import { Icon } from '../components/Icon.tsx';
 import { Link } from '../components/Link.tsx';
 import { PageTitle } from '../components/PageTitle.tsx';
+import { Photo } from '../components/Photo.tsx';
+import { tierOf } from '../components/Plan.tsx';
 import { QuickAction } from '../components/QuickAction.tsx';
 import { Status } from '../components/Status.tsx';
 import type { Translate } from '../i18n/index.ts';
@@ -21,8 +23,8 @@ interface Props {
 }
 
 const GROUPS = [
-  ['ERROR', 'failing', 'error'],
   ['ACTIVE', 'active', 'ok'],
+  ['ERROR', 'failing', 'error'],
   ['PAUSED', 'paused', 'paused'],
 ] as const;
 
@@ -31,7 +33,8 @@ export function Products({ t, language, plan, monitors, now, actions }: Props) {
   const empty = monitors.length === 0;
   const count = monitors.filter(({ status }) => status === 'ACTIVE').length;
   const max = getPlanLimits(plan).maxActiveMonitors;
-  const planName = t(`plans.name.${plan === 'PRO' || plan === 'AGENCY' ? plan : 'FREE'}`);
+  const tier = tierOf(plan);
+  const planName = t(`plans.name.${tier}`);
   return (
     <div className="overview products">
       <header className="intro intro-split">
@@ -39,7 +42,7 @@ export function Products({ t, language, plan, monitors, now, actions }: Props) {
           <PageTitle app={t('app.name')} text={t(empty ? 'list.empty' : 'nav.monitors')} />
           <p>{t(empty ? 'list.emptyHelp' : 'products.lead')}</p>
         </div>
-        <div className="panel usage">
+        <div className={`panel usage plan-${tier}`}>
           <p>
             <Icon name="eye" />
             {t('list.usage', { count, max })}
@@ -65,7 +68,7 @@ export function Products({ t, language, plan, monitors, now, actions }: Props) {
             <ul>
               {own.map((monitor) => (
                 <li key={monitor.id}>
-                  <Kind stock={monitor.alertRule === 'STOCK'} />
+                  <Photo {...monitor} />
                   <h3>
                     <Link to={monitorPath(monitor.id)}>{monitor.title}</Link>
                   </h3>

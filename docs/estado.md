@@ -19,7 +19,7 @@
 |---|---|
 | Documentación (`docs/01`–`14`, ADRs, trazabilidad, proceso) | Completa para el MVP |
 | Árbol de directorios (`extension/`, `dashboard/`, `packages/shared/`, `supabase/`, `scripts/`, `.github/`) | Creado con READMEs de módulo y `.gitkeep` |
-| Esquema SQL y RLS (`supabase/migrations/0001` a `0007`) | Probado con PGlite (`pnpm test`) y en Supabase local (`pnpm test:db`). **`0007` no está en producción:** espera la autorización de Miguel y debe aplicarse antes de desplegar el panel |
+| Esquema SQL y RLS (`supabase/migrations/0001` a `0008`) | Probado con PGlite (`pnpm test`) y en Supabase local (`pnpm test:db`). **`0007` y `0008` no están en producción:** esperan la autorización de Miguel y deben aplicarse antes de desplegar el panel |
 | Diccionarios i18n `es`/`en` en extensión y panel | Creados, con paridad verificada; la extensión ya cambia de idioma |
 | Script de verificación documental (`scripts/verify-docs.py`) | Creado y ejecutado |
 | Repositorio Git (`.git`, `main`, `dev`) | Publicado en `origin`; hooks en `.githooks/`, hook Stop en `.claude/settings.json` y CI en `.github/workflows/ci.yml` |
@@ -27,7 +27,7 @@
 | Dominio compartido (`packages/shared`) | Precios, alertas, planes y Shopify con pruebas (T-003); stock en ocho idiomas y «no lo sé» ante la duda (T-013, en revisión); la extensión usa los límites de plan |
 | Landing (`landing/`, Astro) | Página `es`/`en`, formulario y lista de espera en la base; con arte, animaciones, página de gracias, política de privacidad fechada sola y pie de contacto; publicada en Vercel desde `main` |
 | Extensión | Inicio de sesión con enlace mágico, sesión, idioma y pantalla de cuenta (T-004, en revisión); el popup muestra esqueletos mientras carga (`DEC-041`) |
-| Panel | Lista y detalle programados, a la espera del visto bueno de Miguel (`DEC-043` a `DEC-047`, con el estilo de la landing); «Tus productos» separa error, en marcha y en pausa, y permite editar, pausar, reanudar y eliminar. «Revisar ahora» solo aparece con los datos de ejemplo hasta que exista el motor (T-006). Sesión y CSV probados; falta la pantalla de acceso (T-007) |
+| Panel | Lista y detalle programados con el estilo de la landing, que a Miguel le gusta (`DEC-043` a `DEC-049`); «Tus productos» separa en marcha, con error y en pausa, y permite poner foto, editar, pausar, reanudar y eliminar. «Revisar ahora» solo aparece con los datos de ejemplo hasta que exista el motor (T-006). Sesión y CSV probados; falta la pantalla de acceso (T-007) |
 | Edge Functions | Pendientes (T-006, T-008) |
 
 ## Siguiente paso

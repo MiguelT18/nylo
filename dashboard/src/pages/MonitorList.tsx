@@ -1,9 +1,10 @@
 import type { Locale } from '@nylo/shared';
-import type { MouseEvent } from 'react';
+import { type MouseEvent, type ReactNode, useId, useState } from 'react';
 import { Before, Move } from '../components/Before.tsx';
-import { Icon, Kind } from '../components/Icon.tsx';
+import { Icon } from '../components/Icon.tsx';
 import { Link } from '../components/Link.tsx';
 import { PageTitle } from '../components/PageTitle.tsx';
+import { Photo } from '../components/Photo.tsx';
 import { Pointed, usePointed } from '../components/Pointed.tsx';
 import { PriceTag } from '../components/PriceTag.tsx';
 import { QuickAction } from '../components/QuickAction.tsx';
@@ -46,14 +47,21 @@ export function MonitorList({ t, language, plan, monitors, history, now, actions
       <header className="intro">
         <PageTitle app={t('app.name')} text={title} />
         <p>{t(monitors.length === 0 ? 'list.emptyHelp' : 'list.lead')}</p>
-        {changed.length > 0 && failing.length > 0 && (
-          <a className="jump" href="#failing">
-            <Icon name="error" />
-            {many('failing', failing.length)}
-            <Icon name="down" />
-          </a>
-        )}
       </header>
+      {failing.length > 0 && (
+        // Plegado si hay noticias; si no, es lo único que contar y se abre solo.
+        <Reveal
+          title={many('failing', failing.length)}
+          help={t('list.failingHelp')}
+          startOpen={changed.length === 0}
+        >
+          <ul>
+            {failing.map((row) => (
+              <FailingCard key={row.monitor.id} {...shared} row={row} actions={actions} />
+            ))}
+          </ul>
+        </Reveal>
+      )}
       {changed.length > 0 && (
         <section className="changed">
           <h2>
@@ -63,22 +71,6 @@ export function MonitorList({ t, language, plan, monitors, history, now, actions
           <ul>
             {changed.map((row) => (
               <ChangedCard key={row.monitor.id} {...shared} row={row} />
-            ))}
-          </ul>
-        </section>
-      )}
-      {failing.length > 0 && (
-        <section className="panel failing" id="failing">
-          <header>
-            <span className="tile tile-danger">
-              <Icon name="error" />
-            </span>
-            <h2>{t(failing.length === 1 ? 'list.group.failingOne' : 'list.group.failing')}</h2>
-            <p>{t('list.failingHelp')}</p>
-          </header>
-          <ul>
-            {failing.map((row) => (
-              <FailingCard key={row.monitor.id} {...shared} row={row} actions={actions} />
             ))}
           </ul>
         </section>
@@ -106,6 +98,38 @@ export function MonitorList({ t, language, plan, monitors, history, now, actions
   );
 }
 
+interface RevealProps {
+  title: string;
+  help: string;
+  startOpen: boolean;
+  children: ReactNode;
+}
+
+/** Lo que falla, en una línea que se abre y se vuelve a cerrar. */
+function Reveal({ title, help, startOpen, children }: RevealProps) {
+  const [open, setOpen] = useState(startOpen);
+  const id = useId();
+  return (
+    <section className="panel failing">
+      <h2>
+        <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
+          <span className="tile tile-danger">
+            <Icon name="error" />
+          </span>
+          {title}
+          <Icon name="next" />
+        </button>
+      </h2>
+      <div className="reveal" id={id}>
+        <div>
+          <p>{help}</p>
+          {children}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 interface RowProps {
   t: Translate;
   language: Locale;
@@ -126,7 +150,10 @@ function FailingCard({ t, language, row: { monitor, current }, now, actions }: R
   const { lastCheckedAt, retryAt } = monitor;
   return (
     <li className="opens">
-      <Name monitor={monitor} />
+      <div className="named">
+        <Photo {...monitor} />
+        <Name monitor={monitor} />
+      </div>
       <ul className="facts">
         <li>
           <Icon name="pending" />
@@ -164,7 +191,10 @@ function ChangedCard({ t, language, row, since, days, now }: RowProps) {
       <article className="news">
         <PriceTag t={t} language={language} current={current} before={before} hot />
         <div>
-          <Name monitor={monitor} />
+          <div className="named">
+            {monitor.photo && <Photo {...monitor} />}
+            <Name monitor={monitor} />
+          </div>
           <Move
             t={t}
             language={language}
@@ -196,7 +226,7 @@ function RestRow({ t, language, row, since, now }: RowProps) {
   const { monitor, current, before } = row;
   return (
     <li className="opens">
-      <Kind stock={monitor.alertRule === 'STOCK'} />
+      <Photo {...monitor} />
       <Name monitor={monitor} />
       <p className="value">{formatReading(t, language, current)}</p>
       <Status t={t} language={language} monitor={monitor} now={now} />

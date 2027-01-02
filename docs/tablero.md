@@ -36,7 +36,8 @@
 - **Lista y detalle (2027-01-01):** con la mezcla que eligió Miguel (`DEC-043`) y los 30 días de `FREE` en la base (`DEC-042`, migración `0007`). Vistos a 320, 390 y 1280 px, en claro y oscuro, y probados compilados contra Supabase local con `FREE` y `PRO`.
 - **Lista rediseñada (2027-01-01):** Miguel la vio plana y difícil de entender. Ahora tiene tres niveles: aviso de lo que no se pudo leer, etiquetas grandes con lo que cambió y el tique con lo demás (`DEC-044`).
 - **«Tus productos» (2027-01-01):** página con todos los productos y un diálogo para cambiar nombre y frecuencia, pausar, reanudar o eliminar, pedida por Miguel (`DEC-045`). Al señalar la línea pequeña se ve el valor de ese día. Probado compilado contra Supabase local, también los límites del plan y el borrado del historial.
-- **Espera:** el visto bueno de Miguel a la lista y el detalle antes de seguir, y su autorización para aplicar `0007` en producción.
+- **Cambios pedidos por Miguel (2027-01-01):** foto del producto (`DEC-048`, migración `0008`), aviso de errores que se despliega y se cierra, orden de los grupos, barra sin pastillas dentro, color por plan (`DEC-049`) y tarjetas que ya no parpadean al quitar el cursor.
+- **Espera:** la autorización de Miguel para aplicar `0007` y `0008` en producción.
 - **Falta después:** pantallas de acceso y de sesión caducada, cambio de idioma y cierre de sesión.
 
 ## En revisión

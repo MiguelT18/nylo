@@ -5,6 +5,7 @@ import { EditProduct } from '../components/EditProduct.tsx';
 import { Icon } from '../components/Icon.tsx';
 import { Link } from '../components/Link.tsx';
 import { PageTitle } from '../components/PageTitle.tsx';
+import { Photo } from '../components/Photo.tsx';
 import { PriceTag } from '../components/PriceTag.tsx';
 import { QuickAction } from '../components/QuickAction.tsx';
 import { NextStep, Status } from '../components/Status.tsx';
@@ -66,7 +67,10 @@ export function MonitorDetail({ t, language, plan, monitor, history, now, action
       <header className="product">
         <div>
           {back}
-          <PageTitle app={t('app.name')} text={monitor.title} />
+          <div className="named">
+            {monitor.photo && <Photo {...monitor} />}
+            <PageTitle app={t('app.name')} text={monitor.title} />
+          </div>
           <Status t={t} language={language} monitor={monitor} now={now} />
           <NextStep t={t} language={language} monitor={monitor} now={now} />
           <div className="actions">

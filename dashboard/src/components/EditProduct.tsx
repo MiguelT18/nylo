@@ -1,11 +1,14 @@
 import { getPlanLimits, type IntervalHours, type Locale, PLAN_LIMITS, type PlanTier } from '@nylo/shared';
-import { type SubmitEvent, useId, useRef, useState } from 'react';
+import { type ChangeEvent, type SubmitEvent, useId, useRef, useState } from 'react';
 import type { Key, Translate } from '../i18n/index.ts';
 import { restoreFocus } from '../lib/focus.ts';
 import { type Actions, manageProblem, type Patch, patchOf } from '../lib/manage.ts';
 import type { Monitor } from '../lib/monitors.ts';
+import { toPhoto } from '../lib/photo.ts';
 import { Dialog, type DialogHandle } from './Dialog.tsx';
 import { Icon } from './Icon.tsx';
+import { Photo } from './Photo.tsx';
+import { Plan } from './Plan.tsx';
 import { toast } from './Toast.tsx';
 
 interface Props {
@@ -57,6 +60,8 @@ function EditDialog({ t, plan, monitor, actions, onClosed }: Props & { onClosed:
   const [deleting, setDeleting] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<Key | null>(null);
+  const picker = useRef<HTMLInputElement>(null);
+  const [photo, setPhoto] = useState(monitor.photo);
   const allowed = getPlanLimits(plan).allowedIntervals;
   const paused = monitor.status === 'PAUSED';
 
@@ -78,6 +83,7 @@ function EditDialog({ t, plan, monitor, actions, onClosed }: Props & { onClosed:
     const patch = patchOf(monitor, {
       title: String(data.get('title')).trim(),
       intervalHours: Number(data.get('interval')) as IntervalHours,
+      photo,
       ...(status && { status }),
     });
     void run(async () => {
@@ -91,6 +97,26 @@ function EditDialog({ t, plan, monitor, actions, onClosed }: Props & { onClosed:
   const submit = (event: SubmitEvent) => {
     event.preventDefault();
     save();
+  };
+
+  const choose = async (event: ChangeEvent<HTMLInputElement>) => {
+    const input = event.currentTarget;
+    const file = input.files?.[0];
+    if (!file) return;
+    try {
+      setPhoto(await toPhoto(file));
+      setProblem(null);
+    } catch {
+      setProblem('products.photoBad');
+    }
+    // Para poder elegir otra vez el mismo archivo.
+    input.value = '';
+  };
+
+  const clearPhoto = () => {
+    setPhoto(null);
+    // El botón desaparece: el foco pasa al de subir otra.
+    picker.current?.focus();
   };
 
   const remove = () =>
@@ -127,6 +153,24 @@ function EditDialog({ t, plan, monitor, actions, onClosed }: Props & { onClosed:
           <h1 id={id} tabIndex={-1}>
             {t('products.editTitle')}
           </h1>
+          <div className="picker">
+            <Photo photo={photo} alertRule={monitor.alertRule} />
+            <div>
+              <div className="picker-actions">
+                <label className="button button-quiet">
+                  <Icon name="camera" />
+                  {t(photo ? 'products.photoChange' : 'products.photoAdd')}
+                  <input className="visually-hidden" type="file" accept="image/*" ref={picker} onChange={choose} />
+                </label>
+                {photo && (
+                  <button className="link" type="button" onClick={clearPhoto}>
+                    {t('products.photoRemove')}
+                  </button>
+                )}
+              </div>
+              <p>{t('products.photoHelp')}</p>
+            </div>
+          </div>
           <label>
             {t('monitors.titleLabel')}
             <input name="title" defaultValue={monitor.title} required pattern=".*\S.*" maxLength={200} autoComplete="off" />
@@ -134,22 +178,26 @@ function EditDialog({ t, plan, monitor, actions, onClosed }: Props & { onClosed:
           <fieldset>
             <legend>{t('monitors.interval')}</legend>
             <div className="options">
-            {INTERVALS.map((hours) => {
-              const needs = allowed.includes(hours) ? null : planWith(hours);
-              return (
-                <label key={hours}>
-                  <input
-                    type="radio"
-                    name="interval"
-                    value={hours}
-                    defaultChecked={hours === monitor.intervalHours}
-                    disabled={needs !== null}
-                  />
-                  {t('monitors.interval.everyHours', { hours })}
-                  {needs && <small>{t('products.fromPlan', { plan: t(`plans.name.${needs}`) })}</small>}
-                </label>
-              );
-            })}
+              {INTERVALS.map((hours) => {
+                const needs = allowed.includes(hours) ? null : planWith(hours);
+                return (
+                  <label key={hours}>
+                    <input
+                      type="radio"
+                      name="interval"
+                      value={hours}
+                      defaultChecked={hours === monitor.intervalHours}
+                      disabled={needs !== null}
+                    />
+                    {t('monitors.interval.everyHours', { hours })}
+                    {needs && (
+                      <small>
+                        <Plan tier={needs}>{t('products.fromPlan', { plan: t(`plans.name.${needs}`) })}</Plan>
+                      </small>
+                    )}
+                  </label>
+                );
+              })}
             </div>
           </fieldset>
           {alert}
