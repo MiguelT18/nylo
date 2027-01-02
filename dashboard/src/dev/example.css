@@ -3,14 +3,14 @@
   position: fixed;
   z-index: 1;
   /* A la izquierda del botón de la cuenta. */
-  inset: auto 4.6rem 1rem auto;
+  inset: auto 4.35rem 0.75rem auto;
   color: #fff8f0;
   font-size: 0.8rem;
 }
 
 @media (width < 44rem) {
   .example {
-    inset-block-end: 5.25rem;
+    inset-block-end: 5rem;
   }
 }
 

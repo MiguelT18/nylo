@@ -42,7 +42,7 @@ export function AccountMenu({ t, language, plan, onLanguage, onSignOut }: Props)
         </Link>
       )}
       <button className="orb" type="button" popoverTarget={id} aria-label={t('nav.account')} title={t('nav.account')}>
-        <Icon name="bubbles" />
+        <Icon name="user" />
         <Icon name="close" />
       </button>
       <div ref={menu} id={id} className="bubbles" popover="auto">
