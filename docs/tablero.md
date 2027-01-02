@@ -29,7 +29,7 @@ Nada.
 - **Fecha de paso a revisión:** 2027-01-02
 - **Agente:** sesión Claude Code.
 - **Requisitos:** RF-04, RF-05, RNF-02 y RNF-04.
-- **Qué se hizo:** la función `check-monitors` reserva los monitores que tocan, lee su página, guarda la lectura y avisa por correo y, en los planes de pago, por Telegram. «Revisar ahora» del panel usa el mismo camino. Respeta el `robots.txt` de cada tienda. Migración `0010` (`DEC-063` a `DEC-065` y `DEC-067`).
+- **Qué se hizo:** la función `check-monitors` reserva los monitores que tocan, lee su página, guarda la lectura y avisa por correo y, en los planes de pago, por Telegram. «Revisar ahora» del panel usa el mismo camino. Respeta el `robots.txt` de cada tienda. Migración `0010` (`DEC-063` a `DEC-066`).
 - **Commits:** `feat(supabase): repartir y guardar las revisiones`, `feat(motor): revisar las tiendas y avisar de los cambios`, `feat(dashboard): revisar un producto al momento` y `feat(motor): respetar el robots.txt de cada tienda`.
 - **Comandos para comprobarlo:** `pnpm test`, `pnpm lint`, `pnpm typecheck`, `pnpm build`, `pnpm test:db` y `pnpm dlx deno@2 check supabase/functions/check-monitors/index.ts`.
 - **Resultados obtenidos (2027-01-02):** pasan todos. Con Deno, Supabase local, una tienda inventada y buzones de mentira: 12 productos en tres lotes, una bajada avisada por los dos canales, un 403 con reintento y una dirección interna rechazada. En el panel, con Edge: revisado, espera y fallo.

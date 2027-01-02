@@ -158,6 +158,7 @@
   "check.busy": "Checking…",
   "check.ok": "Checked just now",
   "check.failed": "We still can't read it",
+  "check.blocked": "This store doesn't let Nylo read the page",
   "check.wait": "It was just checked. Wait a minute.",
   "check.paused": "We can read it again, but it stays paused because of your plan's limit",
   "products.photoAdd": "Upload photo",

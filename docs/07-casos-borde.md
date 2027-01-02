@@ -72,7 +72,7 @@ monitor.is_shopify == true:
 | D20 | Evento de MoR para email sin usuario | Registrar el evento y responder `200` con alerta en logs para conciliación manual |
 | D21 | Dirección que lleva a la red interna (IP, `localhost`, redirección o DNS) | No se abre, no se reintenta y se avisa (`DEC-064`) |
 | D22 | La tienda redirige el producto retirado a su portada | Lectura fallida: el mismo selector podría señalar el precio de otra cosa |
-| D23 | El `robots.txt` de la tienda no permite leer la página | No se abre, no se reintenta y se avisa con el motivo (`DEC-067`) |
+| D23 | El `robots.txt` de la tienda no permite leer la página | No se abre, no se reintenta y se avisa con el motivo (`DEC-066`) |
 
 ## Criterios de aceptación de manejo de errores
 
