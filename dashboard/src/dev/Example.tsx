@@ -9,6 +9,7 @@ import { translator } from '../i18n/index.ts';
 import type { Actions } from '../lib/manage.ts';
 import type { HistoryEntry, Monitor } from '../lib/monitors.ts';
 import { parseRoute, usePath } from '../lib/route.ts';
+import { useTheme } from '../lib/theme.ts';
 import { Access } from '../pages/Access.tsx';
 import { MonitorDetail } from '../pages/MonitorDetail.tsx';
 import { MonitorList } from '../pages/MonitorList.tsx';
@@ -56,11 +57,27 @@ function historyFor(plan: PlanTier): HistoryEntry[] {
 
 type Patches = Record<string, Partial<Monitor> | null>;
 
-const PLANS: PlanTier[] = ['FREE', 'PRO', 'AGENCY'];
-const LANGUAGES: Locale[] = ['es', 'en'];
-const THEMES = ['light', 'dark'];
 const EMAIL = 'ejemplo@tienda.test';
 const ACCESS = ['entrar', 'enviado', 'caducada', 'enlace usado', 'falla Google'] as const;
+
+interface Choice {
+  label: string;
+  isOn: boolean;
+  choose: () => void;
+}
+
+/** Opciones que se excluyen entre sí, con su título delante. */
+const Choices = ({ title, options }: { title: string; options: Choice[] }) => (
+  <fieldset>
+    <legend>{title}</legend>
+    {options.map(({ label, isOn, choose }) => (
+      <label key={label}>
+        <input type="radio" name={`dev-${title}`} checked={isOn} onChange={choose} />
+        {label}
+      </label>
+    ))}
+  </fieldset>
+);
 
 export default function Example() {
   const route = parseRoute(usePath());
@@ -69,6 +86,7 @@ export default function Example() {
   const [access, setAccess] = useState<(typeof ACCESS)[number] | null>(null);
   const [pending, setPending] = useState<PendingLink | null>(null);
   const [loading, setLoading] = useState(false);
+  const theme = useTheme();
   const t = translator(language);
   const [empty, setEmpty] = useState(false);
   const [patches, setPatches] = useState<Patches>({});
@@ -115,40 +133,62 @@ export default function Example() {
   const shared = { t, language, plan, now };
   const id = route.page === 'monitor' ? route.id : null;
 
-  const choices = [
-    ...PLANS.map((value) => [value, plan === value, () => setPlan(value)] as const),
-    ...LANGUAGES.map((value) => [value, language === value, () => setLanguage(value)] as const),
-    ...THEMES.map(
-      (value) => [value, null, () => document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', value)] as const,
-    ),
-    ...ACCESS.map(
-      (value) =>
-        [
-          value,
-          access === value,
-          () => {
-            setAccess(access === value ? null : value);
-            setPending(value === 'enviado' ? { email: EMAIL, sentAt: Date.now() } : null);
-          },
-        ] as const,
-    ),
-    ['carga', loading, () => setLoading(!loading)] as const,
-    ['sin productos', empty, () => setEmpty(!empty)] as const,
-  ];
+  const show = (value: (typeof ACCESS)[number] | null) => {
+    setAccess(value);
+    setPending(value === 'enviado' ? { email: EMAIL, sentAt: Date.now() } : null);
+  };
 
   return (
     <>
-      <details className="example">
-        <summary aria-label="Opciones de desarrollo">{'dev'}</summary>
-        <div>
-          <strong>{'Datos de ejemplo'}</strong>
-          {choices.map(([label, pressed, choose]) => (
-            <button key={label} type="button" aria-pressed={pressed ?? undefined} onClick={choose}>
-              {label}
-            </button>
-          ))}
-        </div>
-      </details>
+      <button className="dev" type="button" popoverTarget="dev" aria-label="Opciones de desarrollo">
+        {'dev'}
+      </button>
+      <section id="dev" className="dev-menu" popover="auto" aria-labelledby="dev-title">
+        <h2 id="dev-title">{'Datos de ejemplo'}</h2>
+        <p>{'Solo en desarrollo: no toca ninguna cuenta.'}</p>
+        <Choices
+          title="Pantalla"
+          options={[
+            { label: 'panel', isOn: access === null, choose: () => show(null) },
+            ...ACCESS.map((value) => ({ label: value, isOn: access === value, choose: () => show(value) })),
+          ]}
+        />
+        <Choices
+          title="Plan"
+          options={(['FREE', 'PRO', 'AGENCY'] as const).map((value) => ({
+            label: translator('es')(`plans.name.${value}`),
+            isOn: plan === value,
+            choose: () => setPlan(value),
+          }))}
+        />
+        <Choices
+          title="Tema"
+          options={([['sistema', null], ['claro', 'light'], ['oscuro', 'dark']] as const).map(([label, value]) => ({
+            label,
+            isOn: theme.choice === value,
+            choose: () => theme.choose(value),
+          }))}
+        />
+        <Choices
+          title="Idioma"
+          options={([['español', 'es'], ['inglés', 'en']] as const).map(([label, value]) => ({
+            label,
+            isOn: language === value,
+            choose: () => setLanguage(value),
+          }))}
+        />
+        <fieldset>
+          <legend>{'Simular'}</legend>
+          <label>
+            <input type="checkbox" checked={loading} onChange={() => setLoading(!loading)} />
+            {'cargando'}
+          </label>
+          <label>
+            <input type="checkbox" checked={empty} onChange={() => setEmpty(!empty)} />
+            {'sin productos'}
+          </label>
+        </fieldset>
+      </section>
       <Frame
         t={t}
         language={language}
