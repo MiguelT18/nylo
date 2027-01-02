@@ -51,6 +51,7 @@ describe('manageProblem', () => {
     [{ message: 'PLAN_LIMIT_REACHED' }, true, 'errors.PLAN_LIMIT_REACHED'],
     [{ message: 'PLAN_INTERVAL_NOT_ALLOWED' }, true, 'errors.PLAN_INTERVAL_NOT_ALLOWED'],
     [{ code: 'PGRST301' }, true, 'errors.UNAUTHORIZED'],
+    [{ name: 'FunctionsHttpError', context: { status: 401 } }, true, 'errors.UNAUTHORIZED'],
     [new TypeError('fetch failed'), false, 'auth.offline'],
     [{ code: 'PGRST116' }, true, 'common.error'],
   ])('%o con conexión %s → %s', (error, online, key) => {

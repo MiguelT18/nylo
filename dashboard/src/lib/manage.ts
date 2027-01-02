@@ -21,8 +21,8 @@ export interface Actions {
   /** La misma frecuencia para varios: o cambian todos o ninguno. */
   updateIntervals(ids: string[], hours: IntervalHours): Promise<void>;
   remove(id: string): Promise<void>;
-  /** «Revisar ahora». Falta hasta que exista el motor de revisión (T-006); sin ella no se muestra el botón. */
-  check?(id: string): Promise<CheckResult>;
+  /** «Revisar ahora»: la lee el motor de revisión en ese momento. */
+  check(id: string): Promise<CheckResult>;
   /** Vuelve a leer los productos. Aparte, para que un diálogo termine de cerrarse antes de que su fila cambie de sitio. */
   refresh(): Promise<void>;
 }
@@ -54,6 +54,11 @@ export const actionsFor = (client: SupabaseClient, refresh: () => Promise<void>)
   },
   async remove(id) {
     await client.from('monitors').delete().eq('id', id).throwOnError();
+  },
+  async check(id) {
+    const { data, error } = await client.functions.invoke<{ result: CheckResult }>('check-monitors', { body: { monitor_id: id } });
+    if (error) throw error;
+    return data?.result ?? 'failed';
   },
   refresh,
 });

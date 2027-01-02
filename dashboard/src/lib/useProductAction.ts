@@ -27,16 +27,13 @@ export function useProductAction(t: Translate, monitor: Monitor, actions: Action
     restoreFocus(button, { preventScroll: kind === 'status' });
   };
 
-  const { check } = actions;
   return {
     busy,
-    check:
-      check &&
-      (() =>
-        run('check', async () => {
-          const result = await check(monitor.id);
-          toast(t(`check.${result}`), RESULT_ICONS[result]);
-        })),
+    check: () =>
+      run('check', async () => {
+        const result = await actions.check(monitor.id);
+        toast(t(`check.${result}`), RESULT_ICONS[result]);
+      }),
     toggle: () =>
       run('status', async () => {
         const paused = monitor.status === 'PAUSED';

@@ -39,7 +39,7 @@ export function ProductMenu({ t, plan, monitor, actions, besideQuick = false, on
 
   const items: Item[] = [
     { text: 'products.edit', icon: 'edit', act: () => setDialog('edit') },
-    ...(check && !paused && !besideQuick ? [{ text: 'monitors.checkNow', icon: 'refresh', act: check } as const] : []),
+    ...(!paused && !besideQuick ? [{ text: 'monitors.checkNow', icon: 'refresh', act: check } as const] : []),
     ...(paused
       ? besideQuick
         ? []
