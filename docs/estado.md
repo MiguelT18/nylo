@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-> Foto del presente. Se reescribe; no acumula historial. Fecha: 2027-01-01.
+> Foto del presente. Se reescribe; no acumula historial. Fecha: 2027-01-02.
 
 ## Fase actual
 
@@ -27,20 +27,20 @@
 | Dominio compartido (`packages/shared`) | Precios, alertas, planes y Shopify con pruebas (T-003); stock en ocho idiomas y «no lo sé» ante la duda (T-013, en revisión); la extensión usa los límites de plan |
 | Landing (`landing/`, Astro) | Página `es`/`en`, formulario y lista de espera en la base; con arte, animaciones, página de gracias, política de privacidad fechada sola y pie de contacto; publicada en Vercel desde `main` |
 | Extensión | Inicio de sesión con enlace mágico, sesión, idioma y pantalla de cuenta (T-004, en revisión); el popup muestra esqueletos mientras carga (`DEC-041`) |
-| Panel | Lista y detalle programados con el estilo de la landing, que a Miguel le gusta (`DEC-043` a `DEC-056`); «Tus productos» separa en marcha, con error y en pausa, y permite poner foto, editar, pausar, reanudar y eliminar desde un menú de tres puntos. «Revisar ahora» solo aparece con los datos de ejemplo hasta que exista el motor (T-006). Sesión y CSV probados; falta la pantalla de acceso (T-007) |
+| Panel | Lista y detalle programados con el estilo de la landing, que a Miguel le gusta (`DEC-043` a `DEC-057`); «Tus productos» separa en marcha, con error y en pausa, y permite poner foto, editar, pausar, reanudar y eliminar desde un menú de tres puntos. «Revisar ahora» solo aparece con los datos de ejemplo hasta que exista el motor (T-006). Se entra con enlace mágico y el plan de la cabecera abre la cuenta, el idioma y la salida (T-007, en revisión) |
 | Edge Functions | Pendientes (T-006, T-008) |
 
 ## Siguiente paso
 
-1. Revisar T-004 (inicio de sesión), T-011 (landing), T-013 (lectura de stock) y T-014 (20 tiendas) en otra sesión.
+1. Revisar T-004 (inicio de sesión), T-007 (panel), T-011 (landing), T-013 (lectura de stock) y T-014 (20 tiendas) en otra sesión.
 2. Decisión de Miguel sobre el selector visual, con el [resultado de T-014](11-pruebas-y-validacion.md#prueba-con-20-tiendas-que-no-son-shopify-t-014): precio en 18 de 20 tiendas y stock en 15.
-3. Panel web (T-007), por porciones: sin Shopify, cobros ni credenciales nuevas.
+3. Autorización de Miguel para aplicar `0007` y `0008` en producción, antes de desplegar el panel.
 4. **Respuesta de Shopify**, que bloquea T-005: la autorización se pidió el 2026-12-31 y no hay plazo ([riesgo](03-arquitectura.md#lectura-automática-de-tiendas-shopify)). Mientras tanto, **ninguna petición a tiendas Shopify, tampoco de prueba**. T-012 (botón de Google) espera las credenciales de Miguel.
 
 ## Pendientes
 
-- Implementar alta de monitores, motor de revisión, alertas, panel y webhook MoR (T-005–T-008).
-- Preparar Auth en producción antes de usar la extensión con él: dirección de vuelta, plantillas y SMTP ([`12`](12-despliegue-y-operacion.md#1-supabase)).
+- Implementar alta de monitores, motor de revisión, alertas y webhook MoR (T-005, T-006 y T-008).
+- Preparar Auth en producción antes de usar la extensión o el panel con él: dirección de vuelta, plantillas y SMTP ([`12`](12-despliegue-y-operacion.md#1-supabase)).
 - Landing: dominio propio (T-011).
 - Validación con 10 tiendas Shopify y 5 no Shopify; envío a Chrome Web Store (T-009).
 - Definir el alcance de «múltiples alertas» y «3 usuarios» para `AGENCY` (ver [`decisiones.md`](decisiones.md)).
@@ -85,11 +85,12 @@ Los puertos `5180` a `5182` se eligieron para no chocar con otros proyectos Vite
 
 Para probar la extensión como extensión: `pnpm build` y cargar `extension/dist` en Chrome, Brave u Opera. `pnpm dev:extension` solo sirve el popup como vista previa web.
 
-Resultado de la última ejecución (2026-12-31): `pnpm test`, `pnpm lint`, `pnpm typecheck` y `pnpm build` pasan. La landing se probó en Edge y Firefox 162 sin ventana, de 320 a 1280 px, con las respuestas de la base simuladas.
+Resultado de la última ejecución (2027-01-02): `pnpm test`, `pnpm lint`, `pnpm typecheck` y `pnpm build` pasan. La landing se probó en Edge y Firefox 162 sin ventana, de 320 a 1280 px, con las respuestas de la base simuladas.
 
 ## Lo que no se pudo probar
 
 - Entrar con Google (T-012) y con un correo real en Gmail u Outlook.
 - La extensión en Chrome y Opera, y el popup desde el icono de la barra (T-004 se probó en Edge y Brave sin ventana).
 - Landing: lector de pantalla, teléfono real, navegador interno de TikTok, ampliación al 200 % y Chrome, Brave, Opera o Safari.
-- Flujos reales de producto (auth, monitores, alertas, panel y cobros).
+- Flujos reales de producto (alta de monitores, alertas y cobros)
+- Panel: teléfono real, lector de pantalla y navegadores distintos de Edge.

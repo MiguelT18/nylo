@@ -32,8 +32,8 @@ dashboard/
 
 | Archivo | Propósito |
 |---|---|
-| `src/pages/Login.tsx` | Google OAuth y Magic Link |
-| `src/pages/Settings.tsx` | Idioma, Telegram, suscripción |
+| `src/pages/Access.tsx` | Entrada con enlace mágico (hecha); el botón de Google llega con T-012 |
+| `src/pages/Settings.tsx` | Telegram y suscripción; el idioma ya está en el menú de la cuenta |
 
 ## Configuración
 
@@ -48,6 +48,7 @@ dashboard/
 | Archivo | Propósito |
 |---|---|
 | `auth.ts`, `supabase.ts`, `storage.ts` | Sesión con [`packages/session`](../packages/session/README.md); el enlace vuelve a `/auth/callback` |
+| `start.ts` | Con qué se abre el panel: la sesión guardada, la del enlace del correo o ninguna |
 | `monitors.ts` | Lee monitores y, con la RPC `monitor_history`, el historial que permite el plan |
 | `problem.ts` | Distingue sesión caducada, sin conexión y otro fallo |
 | `series.ts` | Tramos de la línea, cambios y grupos de la lista; la línea se corta donde no se sabe el valor |
@@ -60,7 +61,7 @@ dashboard/
 - La exportación CSV solo se muestra/habilita si `plan_tier` es `PRO` o `AGENCY` y el backend lo permite.
 - Fechas y relativos con `Intl.DateTimeFormat` / `Intl.RelativeTimeFormat`.
 - En `FREE` el historial son 30 días y lo limita la base, no el panel (`DEC-042`).
-- `pnpm dev` sin variables de Supabase muestra el panel con productos de ejemplo y una barra para cambiar de plan, idioma y tema o ver los esqueletos de carga. Solo existe en desarrollo.
+- `pnpm dev` sin variables de Supabase muestra el panel con productos de ejemplo y una barra para cambiar de plan, idioma y tema o ver los esqueletos de carga y los estados de la entrada. Solo existe en desarrollo.
 - Todos los textos salen de `src/i18n/{es,en}.json`.
 
 ## Pruebas

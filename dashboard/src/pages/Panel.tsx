@@ -1,10 +1,11 @@
 import { loadAccount } from '@nylo/session';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import type { Locale, PlanTier } from '@nylo/shared';
+import { type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
 import { Frame } from '../components/Frame.tsx';
 import { Notice } from '../components/Notice.tsx';
 import { DetailSkeleton, ListSkeleton, ProductsSkeleton } from '../components/Skeleton.tsx';
-import { type Key, readLanguage, translator } from '../i18n/index.ts';
+import { type Key, translator } from '../i18n/index.ts';
 import { actionsFor } from '../lib/manage.ts';
 import { type Loaded, Memory } from '../lib/memory.ts';
 import { loadHistory, loadMonitor, loadMonitors } from '../lib/monitors.ts';
@@ -15,8 +16,7 @@ import { MonitorDetail } from './MonitorDetail.tsx';
 import { MonitorList } from './MonitorList.tsx';
 import { Products } from './Products.tsx';
 
-const PROBLEMS: Record<LoadProblem, Key> = {
-  expired: 'errors.UNAUTHORIZED',
+const PROBLEMS: Record<Exclude<LoadProblem, 'expired'>, Key> = {
   offline: 'auth.offline',
   failed: 'common.error',
 };
@@ -36,26 +36,35 @@ async function load(client: SupabaseClient, id: string | null): Promise<Loaded> 
   };
 }
 
-export function Panel({ client }: { client: SupabaseClient }) {
+interface Props {
+  client: SupabaseClient;
+  language: Locale;
+  /** El idioma que guarda la cuenta. */
+  onLanguage: (language: Locale) => void;
+  /** El servidor ya no acepta la sesión. */
+  onExpired: () => void;
+  /** La cuenta, al final de la cabecera; sin plan mientras carga. */
+  renderCorner: (plan?: PlanTier) => ReactNode;
+}
+
+export function Panel(props: Props) {
   const [memory] = useState(() => new Memory());
   const route = parseRoute(usePath());
   const products = route.page === 'products';
   const id = route.page === 'monitors' || products ? null : route.page === 'monitor' ? route.id : '';
   // Novedades y productos comparten datos: pasar de una a otra no vuelve a cargar.
-  return <Page key={id} client={client} memory={memory} id={id} products={products} />;
+  return <Page key={id} {...props} memory={memory} id={id} products={products} />;
 }
 
-interface PageProps {
-  client: SupabaseClient;
+interface PageProps extends Props {
   memory: Memory;
   id: string | null;
   products: boolean;
 }
 
-function Page({ client, memory, id, products }: PageProps) {
+function Page({ client, language, onLanguage, onExpired, renderCorner, memory, id, products }: PageProps) {
   const [loaded, setLoaded] = useState(() => memory.get(id));
-  const [problem, setProblem] = useState<LoadProblem | null>(null);
-  const language = loaded?.account.language ?? readLanguage();
+  const [problem, setProblem] = useState<Exclude<LoadProblem, 'expired'> | null>(null);
   const t = translator(language);
   const loading = !loaded && !problem;
 
@@ -66,10 +75,15 @@ function Page({ client, memory, id, products }: PageProps) {
           setProblem(null);
           memory.set(id, next);
           setLoaded(next);
+          onLanguage(next.account.language);
         },
-        (error: unknown) => setProblem(problemOf(error)),
+        (error: unknown) => {
+          const found = problemOf(error);
+          if (found === 'expired') onExpired();
+          else setProblem(found);
+        },
       ),
-    [client, memory, id],
+    [client, memory, id, onLanguage, onExpired],
   );
   useEffect(() => void refresh(), [refresh]);
   const actions = useMemo(() => {
@@ -84,14 +98,12 @@ function Page({ client, memory, id, products }: PageProps) {
   }, [client, memory, refresh]);
 
   return (
-    <Frame t={t} language={language} account={loaded?.account}>
+    <Frame t={t} language={language} nav corner={renderCorner(loaded?.account.plan)}>
       {problem && (
         <Notice text={t(PROBLEMS[problem])}>
-          {problem !== 'expired' && (
-            <button className="button" type="button" onClick={refresh}>
-              {t('common.retry')}
-            </button>
-          )}
+          <button className="button" type="button" onClick={refresh}>
+            {t('common.retry')}
+          </button>
         </Notice>
       )}
       <output className="visually-hidden">{loading && t('common.loading')}</output>

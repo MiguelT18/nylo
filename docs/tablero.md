@@ -22,26 +22,25 @@
 
 ## En curso
 
-### T-007 — Panel web
-
-- **Fecha de inicio:** 2026-12-31
-- **Agente:** sesión Claude Code.
-- **Requisitos:** RF-01, RF-04, RF-05, RF-06, RNF-02, RNF-03. Solo lo que no depende de Shopify, de cobros ni de credenciales nuevas; Google sigue en T-012.
-- **Porciones:**
-  - **T-007.1:** sesión con enlace mágico, reutilizando lo de T-004.
-  - **T-007.2:** lista de productos con estado, último valor y última revisión, y las cuotas del plan.
-  - **T-007.3:** detalle con historial, gráfica simple y exportación CSV.
-- **En las tres:** estados vacío, de carga, de error y de sesión caducada; «no lo sé» ante un dato dudoso (`DEC-039`); español e inglés.
-- **Hecho hasta ahora:** sesión compartida con la extensión en `packages/session` (`DEC-040`), lectura de monitores e historial, puntos de la gráfica, CSV y datos de ejemplo. Con Supabase local se comprobó el acceso completo, que cada cuenta solo ve lo suyo, el cupo de `FREE` y la sesión no válida.
-- **Lista y detalle (2027-01-01):** con la mezcla que eligió Miguel (`DEC-043`) y los 30 días de `FREE` en la base (`DEC-042`, migración `0007`). Vistos a 320, 390 y 1280 px, en claro y oscuro, y probados compilados contra Supabase local con `FREE` y `PRO`.
-- **Lista rediseñada (2027-01-01):** Miguel la vio plana y difícil de entender. Ahora tiene tres niveles: aviso de lo que no se pudo leer, etiquetas grandes con lo que cambió y el tique con lo demás (`DEC-044`).
-- **«Tus productos» (2027-01-01):** página con todos los productos y un diálogo para cambiar nombre y frecuencia, pausar, reanudar o eliminar, pedida por Miguel (`DEC-045`). Al señalar la línea pequeña se ve el valor de ese día. Probado compilado contra Supabase local, también los límites del plan y el borrado del historial.
-- **Cambios pedidos por Miguel (2027-01-01):** foto del producto (`DEC-048`, migración `0008`), aviso de errores que se despliega y se cierra, orden de los grupos, barra sin pastillas dentro, color por plan (`DEC-049`) y tarjetas que ya no parpadean al quitar el cursor.
-- **Más cambios pedidos por Miguel (2027-01-02):** barra de desplazamiento propia (`DEC-050`), menú de tres puntos por producto, aviso y pregunta antes de perder cambios (`DEC-051`), foco animado en los campos (`DEC-052`) y fotos grandes en «Qué cambió» que viajan al cambiar de página (`DEC-053`).
-- **Espera:** la autorización de Miguel para aplicar `0007` y `0008` en producción.
-- **Falta después:** pantallas de acceso y de sesión caducada, cambio de idioma y cierre de sesión.
+Nada.
 
 ## En revisión
+
+### T-007 — Panel web
+
+- **Fecha de paso a revisión:** 2027-01-02
+- **Agente:** sesión Claude Code.
+- **Requisitos:** RF-01, RF-04, RF-05, RF-06, RNF-02, RNF-03. Solo lo que no depende de Shopify, de cobros ni de credenciales nuevas: Google sigue en T-012, «Revisar ahora» en T-007.4 y el despliegue en T-007.5.
+- **Qué se hizo:**
+  - **T-007.1, sesión:** enlace mágico, vuelta a la página pedida, enlace usado, sesión caducada, sin conexión, idioma guardado en la cuenta y cierre de sesión (`DEC-040`, `DEC-057`).
+  - **T-007.2, lista:** Novedades y «Tus productos», con cuotas, estados, foto, edición, pausa, borrado y frecuencia de todos a la vez (`DEC-043` a `DEC-056`).
+  - **T-007.3, detalle:** historial, gráfica y CSV; los 30 días de `FREE` los limita la base (`DEC-042`).
+- **Migraciones:** `0007` y `0008`, probadas en local. **No están en producción:** esperan la autorización de Miguel.
+- **Commits:** los de ámbito `dashboard` desde `3e42385`, `refactor(auth): compartir el acceso entre la extensión y el panel`, `feat(supabase): guardar la foto de cada producto` y `fix(auth): reconocer siempre una sesión caducada`.
+- **Comandos para comprobarlo:** `pnpm test`, `pnpm lint`, `pnpm typecheck`, `pnpm build`, `python scripts/verify-docs.py` y, con Supabase local, `pnpm test:db`. `pnpm dev` muestra el panel con ejemplos; el botón «dev» enseña cada estado, también los de la entrada.
+- **Resultados obtenidos (2027-01-02):** pasan todas. Compilado contra Supabase local, con los correos en Mailpit: pedir el enlace, abrirlo en otra pestaña, volver a la página pedida, cambiar de idioma, salir en dos pestañas a la vez, enlace usado y sesión rechazada por el servidor. Visto a 320, 390 y 1280 px, en claro y oscuro.
+- **Sin probar:** teléfono real, lector de pantalla, navegadores distintos de Edge y correos de verdad en Gmail u Outlook.
+- **Revisor:** pendiente (otra sesión).
 
 ### T-014 — Prueba con 20 tiendas que no son Shopify
 

@@ -1,7 +1,5 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import { storage } from './storage.ts';
-
-export const SESSION_KEY = 'nylo-session';
+import { SESSION_KEY, storage } from './storage.ts';
 
 const url = import.meta.env.VITE_SUPABASE_URL;
 const key = import.meta.env.VITE_SUPABASE_ANON_KEY;

@@ -1,11 +1,15 @@
+import type { PendingLink } from '@nylo/session';
 import { getPlanLimits, type Locale, type PlanTier } from '@nylo/shared';
 import { useRef, useState } from 'react';
+import { AccountMenu } from '../components/AccountMenu.tsx';
 import { Frame } from '../components/Frame.tsx';
+import { LanguageSwitch } from '../components/LanguageSwitch.tsx';
 import { DetailSkeleton, ListSkeleton, ProductsSkeleton } from '../components/Skeleton.tsx';
 import { translator } from '../i18n/index.ts';
 import type { Actions } from '../lib/manage.ts';
 import type { HistoryEntry, Monitor } from '../lib/monitors.ts';
 import { parseRoute, usePath } from '../lib/route.ts';
+import { Access } from '../pages/Access.tsx';
 import { MonitorDetail } from '../pages/MonitorDetail.tsx';
 import { MonitorList } from '../pages/MonitorList.tsx';
 import { Products } from '../pages/Products.tsx';
@@ -54,11 +58,15 @@ type Patches = Record<string, Partial<Monitor> | null>;
 const PLANS: PlanTier[] = ['FREE', 'PRO', 'AGENCY'];
 const LANGUAGES: Locale[] = ['es', 'en'];
 const THEMES = ['light', 'dark'];
+const EMAIL = 'ejemplo@tienda.test';
+const ACCESS = ['entrar', 'enviado', 'caducada', 'enlace usado'] as const;
 
 export default function Example() {
   const route = parseRoute(usePath());
   const [plan, setPlan] = useState<PlanTier>('PRO');
   const [language, setLanguage] = useState<Locale>('es');
+  const [access, setAccess] = useState<(typeof ACCESS)[number] | null>(null);
+  const [pending, setPending] = useState<PendingLink | null>(null);
   const [loading, setLoading] = useState(false);
   const t = translator(language);
   const [empty, setEmpty] = useState(false);
@@ -112,6 +120,17 @@ export default function Example() {
     ...THEMES.map(
       (value) => [value, null, () => document.documentElement.style.setProperty('color-scheme', value)] as const,
     ),
+    ...ACCESS.map(
+      (value) =>
+        [
+          value,
+          access === value,
+          () => {
+            setAccess(access === value ? null : value);
+            setPending(value === 'enviado' ? { email: EMAIL, sentAt: Date.now() } : null);
+          },
+        ] as const,
+    ),
     ['carga', loading, () => setLoading(!loading)] as const,
     ['sin productos', empty, () => setEmpty(!empty)] as const,
   ];
@@ -129,8 +148,40 @@ export default function Example() {
           ))}
         </div>
       </details>
-      <Frame t={t} language={language} account={{ plan }}>
-        {loading ? (
+      <Frame
+        t={t}
+        language={language}
+        nav={!access}
+        corner={
+          access ? (
+            <LanguageSwitch t={t} language={language} onChange={setLanguage} />
+          ) : (
+            <AccountMenu
+              t={t}
+              language={language}
+              email={EMAIL}
+              plan={loading ? undefined : plan}
+              onLanguage={setLanguage}
+              onSignOut={async () => setAccess('entrar')}
+            />
+          )
+        }
+      >
+        {access ? (
+          <Access
+            key={access}
+            t={t}
+            reason={access === 'caducada' ? 'expired' : access === 'enlace usado' ? 'badLink' : null}
+            pending={pending}
+            // No envía nada: solo enseña qué se ve después.
+            send={async (email) => {
+              await new Promise((resolve) => setTimeout(resolve, 700));
+              setPending({ email, sentAt: Date.now() });
+              return null;
+            }}
+            onChangeEmail={() => setPending(null)}
+          />
+        ) : loading ? (
           id !== null ? <DetailSkeleton /> : route.page === 'products' ? <ProductsSkeleton /> : <ListSkeleton />
         ) : route.page === 'products' ? (
           <Products key="products" {...shared} monitors={monitors} actions={actions} />
