@@ -16,7 +16,8 @@ export async function loadAccount(client: SupabaseClient): Promise<Account> {
       .select('email, plan:plan_tier, language')
       .single<Pick<Account, 'email' | 'plan' | 'language'>>()
       .throwOnError(),
-    client.from('monitors').select('id', { count: 'exact', head: true }).eq('status', 'ACTIVE').throwOnError(),
+    // Con una fila y no solo el recuento: sin cuerpo, un rechazo no dice que la sesión caducó.
+    client.from('monitors').select('id', { count: 'exact' }).eq('status', 'ACTIVE').limit(1).throwOnError(),
   ]);
   return { ...user.data, activeMonitors: monitors.count ?? 0 };
 }
