@@ -33,7 +33,7 @@ dashboard/
 | Archivo | Propósito |
 |---|---|
 | `src/pages/Access.tsx` | Entrada con enlace mágico y con Google, si está activado (hecha) |
-| `src/pages/Settings.tsx` | Telegram y suscripción; el idioma ya está en el menú de la cuenta |
+| `src/pages/Settings.tsx` | La cuenta: plan, tema, idioma y salida; Telegram y suscripción llegarán aquí |
 
 ## Configuración
 

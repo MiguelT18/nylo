@@ -6,7 +6,7 @@ import { AccountMenu } from './components/AccountMenu.tsx';
 import { Frame } from './components/Frame.tsx';
 import { LanguageSwitch } from './components/LanguageSwitch.tsx';
 import { Notice } from './components/Notice.tsx';
-import { DetailSkeleton, ListSkeleton, ProductsSkeleton } from './components/Skeleton.tsx';
+import { AccountSkeleton, DetailSkeleton, ListSkeleton, ProductsSkeleton } from './components/Skeleton.tsx';
 import { type Key, readLanguage, saveLanguage, translator } from './i18n/index.ts';
 import { forgetPendingLink, leftOnPurpose, noteSignOut, readPendingLink, rememberPage, sendMagicLink, startGoogle } from './lib/auth.ts';
 import { parseRoute } from './lib/route.ts';
@@ -15,6 +15,7 @@ import { SESSION_KEY } from './lib/storage.ts';
 import { hasGoogle, supabase } from './lib/supabase.ts';
 import { Access } from './pages/Access.tsx';
 import { Panel } from './pages/Panel.tsx';
+import { Settings } from './pages/Settings.tsx';
 
 // En desarrollo y sin base, el panel se ve con productos de ejemplo. La
 // condición es fija al compilar: en producción este código no existe.
@@ -87,6 +88,15 @@ function Entrance({ client, language, onLanguage }: Props) {
 
   if (entry?.session) {
     const { user } = entry.session;
+    const chooseLanguage = (next: Locale) => {
+      onLanguage(next);
+      // Sin conexión, queda guardado aquí y la cuenta conserva el anterior.
+      saveAccountLanguage(client, user.id, next).catch(() => undefined);
+    };
+    const signOut = async () => {
+      await noteSignOut();
+      await leave();
+    };
     return (
       <Panel
         key={user.id}
@@ -94,22 +104,9 @@ function Entrance({ client, language, onLanguage }: Props) {
         language={language}
         onLanguage={onLanguage}
         onExpired={expire}
-        renderCorner={(plan) => (
-          <AccountMenu
-            t={t}
-            language={language}
-            email={user.email ?? ''}
-            plan={plan}
-            onLanguage={(next) => {
-              onLanguage(next);
-              // Sin conexión, queda guardado aquí y la cuenta conserva el anterior.
-              saveAccountLanguage(client, user.id, next).catch(() => undefined);
-            }}
-            onSignOut={async () => {
-              await noteSignOut();
-              await leave();
-            }}
-          />
+        renderCorner={(plan) => <AccountMenu t={t} language={language} plan={plan} onLanguage={chooseLanguage} onSignOut={signOut} />}
+        renderSettings={(account) => (
+          <Settings t={t} language={language} account={account} onLanguage={chooseLanguage} onSignOut={signOut} />
         )}
       />
     );
@@ -124,7 +121,7 @@ function Entrance({ client, language, onLanguage }: Props) {
         {returning && (
           <>
             <output className="visually-hidden">{t('common.loading')}</output>
-            {page === 'monitor' ? <DetailSkeleton /> : page === 'products' ? <ProductsSkeleton /> : <ListSkeleton />}
+            {page === 'account' ? <AccountSkeleton /> : page === 'monitor' ? <DetailSkeleton /> : page === 'products' ? <ProductsSkeleton /> : <ListSkeleton />}
           </>
         )}
       </Frame>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
 
 export type Theme = 'light' | 'dark';
 
@@ -16,33 +16,34 @@ export const toggled = (shown: Theme, system: Theme): { shown: Theme; stored: Th
 
 const systemTheme = (): Theme => (matchMedia(SYSTEM_DARK).matches ? 'dark' : 'light');
 
-const readTheme = (): Theme | null => {
+const readChoice = (): Theme | null => {
   const stored = localStorage.getItem(STORED);
   return stored === 'light' || stored === 'dark' ? stored : null;
 };
 
-/** El `<meta>` manda sobre `color-scheme` (ver `styles.css`); `index.html` lo pone antes de pintar. */
-const showTheme = (theme: Theme | null) =>
-  document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', theme ?? 'light dark');
+const listeners = new Set<() => void>();
 
-/** El tema que se ve y cómo alternarlo. */
-export function useTheme(): [Theme, () => void] {
-  const [theme, setTheme] = useState(() => readTheme() ?? systemTheme());
+/** `null` es seguir al sistema. El `<meta>` manda sobre `color-scheme` (ver `styles.css`). */
+function choose(choice: Theme | null) {
+  if (choice) localStorage.setItem(STORED, choice);
+  else localStorage.removeItem(STORED);
+  document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', choice ?? 'light dark');
+  for (const notify of listeners) notify();
+}
 
-  useEffect(() => {
-    const media = matchMedia(SYSTEM_DARK);
-    const follow = () => setTheme(readTheme() ?? systemTheme());
-    media.addEventListener('change', follow);
-    return () => media.removeEventListener('change', follow);
-  }, []);
-
-  const toggle = () => {
-    const next = toggled(theme, systemTheme());
-    if (next.stored) localStorage.setItem(STORED, next.stored);
-    else localStorage.removeItem(STORED);
-    showTheme(next.stored);
-    setTheme(next.shown);
+function subscribe(onChange: () => void) {
+  const media = matchMedia(SYSTEM_DARK);
+  listeners.add(onChange);
+  media.addEventListener('change', onChange);
+  return () => {
+    listeners.delete(onChange);
+    media.removeEventListener('change', onChange);
   };
+}
 
-  return [theme, toggle];
+/** El tema elegido, el que se ve y cómo cambiarlo; lo comparten el botón y la página de la cuenta. */
+export function useTheme() {
+  const choice = useSyncExternalStore(subscribe, readChoice);
+  const shown = useSyncExternalStore(subscribe, () => readChoice() ?? systemTheme());
+  return { choice, shown, choose, toggle: () => choose(toggled(shown, systemTheme()).stored) };
 }

@@ -77,6 +77,28 @@ export function ProductsSkeleton() {
   );
 }
 
+export function AccountSkeleton() {
+  return (
+    <div className="overview settings" aria-hidden="true">
+      <div className="intro">
+        <span className="bone bone-title" />
+        <span className="bone bone-text" />
+      </div>
+      {['ticket', 'panel'].map((box) => (
+        <div key={box} className={box}>
+          <span className="bone bone-text bone-h2" />
+          {times(box === 'ticket' ? 5 : 2).map((row) => (
+            <div key={row} className="bone-row">
+              <span className="bone bone-text" />
+              <span className="bone bone-text" />
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function DetailSkeleton() {
   return (
     <div className="overview detail" aria-hidden="true">

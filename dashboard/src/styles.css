@@ -366,17 +366,29 @@ h1:focus {
   inset: auto 0.75rem 0.75rem auto;
   display: grid;
   place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
+  width: 3.25rem;
+  height: 3.25rem;
   padding: 0;
-  border: 2px solid var(--cream);
+  border: 0;
   border-radius: 50%;
-  background: var(--ink);
-  box-shadow: 0 0.4rem 1.2rem #00000040;
-  color: var(--cream);
+  /* Un brillo arriba, como una burbuja, sobre el coral de la marca. */
+  background: radial-gradient(circle at 32% 24%, #ffffffb3 0 7%, #ffffff00 24%), var(--volume);
+  box-shadow:
+    var(--relief),
+    0 0 0 4px color-mix(in srgb, var(--coral) 24%, transparent),
+    0 0.6rem 1.4rem #9c3a1240;
+  color: var(--ink);
   font: inherit;
-  font-size: 1.15rem;
+  font-size: 1.35rem;
   cursor: pointer;
+}
+
+.orb:hover,
+.orb:has(+ :popover-open) {
+  box-shadow:
+    var(--relief),
+    0 0 0 7px color-mix(in srgb, var(--coral) 28%, transparent),
+    0 0.6rem 1.4rem #9c3a1240;
 }
 
 .orb > .icon {
@@ -394,7 +406,7 @@ h1:focus {
 
 .bubbles {
   position: fixed;
-  inset: auto 0.75rem 4rem auto;
+  inset: auto 1rem 4.75rem auto;
   margin: 0;
   padding: 0.25rem;
   overflow: visible;
@@ -452,32 +464,104 @@ h1:focus {
   font-weight: 750;
 }
 
-/* Quién eres, en otra burbuja al lado. */
-.card-bubble {
-  position: fixed;
-  inset: auto 4.25rem 4rem auto;
-  margin: 0;
-  max-width: min(18rem, calc(100vw - 5.5rem));
-  padding: 0.7rem 1rem;
-  border: 1px solid var(--rule);
-  border-radius: 1.4rem;
-  background: var(--card);
-  box-shadow: var(--lift);
+/* El plan, en la cabecera: lleva a la cuenta. */
+.badge {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  margin-inline: auto -0.6rem;
+  padding-inline: 0.6rem;
+  border-radius: 0.9rem;
   color: var(--text);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.badge > .icon {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.badge:hover > .icon {
+  color: var(--text);
+}
+
+a.bubble {
+  text-decoration: none;
+}
+
+.bubble[aria-current] {
+  border-color: var(--coral);
+}
+
+/* La página de la cuenta. */
+.settings {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 40rem;
+  margin-inline: auto;
+}
+
+.settings .intro p {
   overflow-wrap: anywhere;
 }
 
-.card-bubble:popover-open {
-  display: grid;
-  gap: 0.2rem;
+.settings h2 {
+  margin-block-end: 1rem;
 }
 
-@supports (position-area: inline-start) {
-  .card-bubble {
-    inset: auto;
-    margin-inline-end: 0.6rem;
-    position-area: inline-start;
-  }
+.settings .usage {
+  padding: 0;
+}
+
+.settings dl {
+  margin: 1.25rem 0 0;
+}
+
+.settings dl div,
+.setting {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 3.25rem;
+  border-block-start: 1px solid var(--rule);
+}
+
+.settings dt {
+  color: var(--muted);
+}
+
+.settings dd {
+  margin: 0 0 0 auto;
+  font-weight: 700;
+  text-align: end;
+}
+
+.setting {
+  justify-content: space-between;
+  font-weight: 600;
+}
+
+.sign-out {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding-inline: 1.2rem;
+  border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent);
+  border-radius: 99rem;
+  background: none;
+  color: var(--danger);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sign-out:hover {
+  background: var(--danger);
+  color: var(--card);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -537,7 +621,7 @@ h1:focus {
   }
 
   .bubbles {
-    inset-block-end: calc(8.25rem + env(safe-area-inset-bottom));
+    inset-block-end: calc(8.75rem + env(safe-area-inset-bottom));
   }
 }
 
@@ -2225,7 +2309,7 @@ h3 {
 
 @media (width < 44rem) {
   .toaster {
-    inset-block-end: calc(8.25rem + env(safe-area-inset-bottom));
+    inset-block-end: calc(8.75rem + env(safe-area-inset-bottom));
   }
 }
 

@@ -4,7 +4,7 @@ import { useRef, useState } from 'react';
 import { AccountMenu } from '../components/AccountMenu.tsx';
 import { Frame } from '../components/Frame.tsx';
 import { LanguageSwitch } from '../components/LanguageSwitch.tsx';
-import { DetailSkeleton, ListSkeleton, ProductsSkeleton } from '../components/Skeleton.tsx';
+import { AccountSkeleton, DetailSkeleton, ListSkeleton, ProductsSkeleton } from '../components/Skeleton.tsx';
 import { translator } from '../i18n/index.ts';
 import type { Actions } from '../lib/manage.ts';
 import type { HistoryEntry, Monitor } from '../lib/monitors.ts';
@@ -13,6 +13,7 @@ import { Access } from '../pages/Access.tsx';
 import { MonitorDetail } from '../pages/MonitorDetail.tsx';
 import { MonitorList } from '../pages/MonitorList.tsx';
 import { Products } from '../pages/Products.tsx';
+import { Settings } from '../pages/Settings.tsx';
 import { examples } from './examples.ts';
 import './example.css';
 
@@ -159,7 +160,6 @@ export default function Example() {
             <AccountMenu
               t={t}
               language={language}
-              email={EMAIL}
               plan={loading ? undefined : plan}
               onLanguage={setLanguage}
               onSignOut={async () => setAccess('entrar')}
@@ -186,7 +186,15 @@ export default function Example() {
             onChangeEmail={() => setPending(null)}
           />
         ) : loading ? (
-          id !== null ? <DetailSkeleton /> : route.page === 'products' ? <ProductsSkeleton /> : <ListSkeleton />
+          route.page === 'account' ? <AccountSkeleton /> : id !== null ? <DetailSkeleton /> : route.page === 'products' ? <ProductsSkeleton /> : <ListSkeleton />
+        ) : route.page === 'account' ? (
+          <Settings
+            t={t}
+            language={language}
+            account={{ email: EMAIL, plan, language, activeMonitors: monitors.filter(({ status }) => status === 'ACTIVE').length }}
+            onLanguage={setLanguage}
+            onSignOut={async () => setAccess('entrar')}
+          />
         ) : route.page === 'products' ? (
           <Products key="products" {...shared} monitors={monitors} actions={actions} />
         ) : id === null ? (

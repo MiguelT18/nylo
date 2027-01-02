@@ -189,5 +189,21 @@
   "settings.theme.dark": "Cambiar a tema oscuro",
   "settings.language.to.es": "Cambiar a español",
   "settings.language.to.en": "Cambiar a inglés",
-  "nav.profile": "Tus datos"
+  "account.checks": "Revisión",
+  "account.everyHours": "cada {hours} h",
+  "account.history": "Historial",
+  "account.historyAll": "completo",
+  "account.days": "{days} días",
+  "account.alerts": "Avisos",
+  "account.alertsEmail": "correo",
+  "account.alertsTelegram": "correo y Telegram (aún no se puede vincular)",
+  "account.csv": "Exportar CSV",
+  "account.included": "incluido",
+  "account.notIncluded": "no incluido",
+  "account.usage": "{count} de {max} productos en marcha",
+  "account.personalize": "Personalización",
+  "account.theme": "Tema",
+  "account.theme.system": "Como el sistema",
+  "account.theme.light": "Claro",
+  "account.theme.dark": "Oscuro"
 }

@@ -189,5 +189,21 @@
   "settings.theme.dark": "Switch to dark theme",
   "settings.language.to.es": "Switch to Spanish",
   "settings.language.to.en": "Switch to English",
-  "nav.profile": "Your details"
+  "account.checks": "Checks",
+  "account.everyHours": "every {hours} h",
+  "account.history": "History",
+  "account.historyAll": "everything",
+  "account.days": "{days} days",
+  "account.alerts": "Alerts",
+  "account.alertsEmail": "email",
+  "account.alertsTelegram": "email and Telegram (linking not available yet)",
+  "account.csv": "CSV export",
+  "account.included": "included",
+  "account.notIncluded": "not included",
+  "account.usage": "{count} of {max} products running",
+  "account.personalize": "Personalisation",
+  "account.theme": "Theme",
+  "account.theme.system": "Same as system",
+  "account.theme.light": "Light",
+  "account.theme.dark": "Dark"
 }
