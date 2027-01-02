@@ -173,5 +173,11 @@
   "products.keepEditing": "Keep editing",
   "products.discard": "Discard",
   "products.options": "Options for",
-  "products.photoAddHelp": "Click the icon to upload a photo. Only you can see it."
+  "products.photoAddHelp": "Click the icon to upload a photo. Only you can see it.",
+  "products.everyAll": "Check all every",
+  "products.hours": "{hours} h",
+  "products.everyMixed": "They don't all have the same frequency right now.",
+  "products.everyAllDone": "All changed to every {hours} h",
+  "products.undo": "Undo",
+  "products.undone": "Each product got its frequency back"
 }

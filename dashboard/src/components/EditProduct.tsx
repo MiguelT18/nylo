@@ -1,6 +1,7 @@
-import { getPlanLimits, type IntervalHours, PLAN_LIMITS, type PlanTier } from '@nylo/shared';
+import { getPlanLimits } from '@nylo/shared';
 import { type ChangeEvent, type SubmitEvent, useEffect, useId, useRef, useState } from 'react';
 import type { Key, Translate } from '../i18n/index.ts';
+import { INTERVALS, planWith } from '../lib/intervals.ts';
 import { type Actions, manageProblem, patchOf } from '../lib/manage.ts';
 import type { Monitor } from '../lib/monitors.ts';
 import { toPhoto } from '../lib/photo.ts';
@@ -20,10 +21,6 @@ interface Props {
   /** `done`: qué se hizo, o `null` si se salió sin guardar. */
   onClosed: (done: Key | null) => void;
 }
-
-const INTERVALS: IntervalHours[] = [24, 6, 1];
-const PLANS = Object.keys(PLAN_LIMITS) as PlanTier[];
-const planWith = (hours: IntervalHours) => PLANS.find((plan) => PLAN_LIMITS[plan].allowedIntervals.includes(hours));
 
 /** El diálogo para cambiar la foto, el nombre y la frecuencia. */
 export function EditDialog({ t, plan, monitor, actions, pickPhoto = false, onClosed }: Props) {

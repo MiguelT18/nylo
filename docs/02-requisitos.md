@@ -56,7 +56,7 @@
 1. El usuario ve la lista de sus monitores con título, URL, último valor, estado (`ACTIVE`/`PAUSED`/`ERROR`) y `last_checked_at`.
 2. `Pausar` cambia el estado a `PAUSED`; `Reanudar` lo devuelve a `ACTIVE`.
 3. `Eliminar` solicita confirmación y borra el monitor y su historial (según política de borrado en cascada).
-4. La frecuencia editable solo admite valores permitidos por el plan (`24`, `6`, `1` horas) y no puede ser menor que el mínimo del plan.
+4. La frecuencia editable solo admite valores permitidos por el plan (`24`, `6`, `1` horas) y no puede ser menor que el mínimo del plan. El panel permite cambiarla en un producto o en todos a la vez (`DEC-056`).
 5. «Revisar ahora» encola/ejecuta una revisión inmediata y actualiza `last_checked_at`; si falla, muestra el error y el estado `ERROR`.
 6. Las acciones están disponibles tanto en el popup de la extensión como en el panel web.
 7. Todas las acciones verifican que el monitor pertenece al usuario autenticado (RLS + comprobación en API).

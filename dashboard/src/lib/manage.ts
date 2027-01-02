@@ -18,6 +18,8 @@ export type CheckResult = 'ok' | 'failed' | 'wait' | 'paused';
 /** Lo que se puede hacer con un producto. Falla si la base no lo acepta. */
 export interface Actions {
   update(id: string, patch: Patch): Promise<void>;
+  /** La misma frecuencia para varios: o cambian todos o ninguno. */
+  updateIntervals(ids: string[], hours: IntervalHours): Promise<void>;
   remove(id: string): Promise<void>;
   /** «Revisar ahora». Falta hasta que exista el motor de revisión (T-006); sin ella no se muestra el botón. */
   check?(id: string): Promise<CheckResult>;
@@ -46,6 +48,9 @@ export const actionsFor = (client: SupabaseClient, refresh: () => Promise<void>)
       .select('id')
       .single()
       .throwOnError();
+  },
+  async updateIntervals(ids, hours) {
+    await client.from('monitors').update({ interval_hours: hours }).in('id', ids).throwOnError();
   },
   async remove(id) {
     await client.from('monitors').delete().eq('id', id).throwOnError();

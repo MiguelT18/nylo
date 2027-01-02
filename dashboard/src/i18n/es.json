@@ -173,5 +173,11 @@
   "products.keepEditing": "Seguir editando",
   "products.discard": "Descartar",
   "products.options": "Opciones de",
-  "products.photoAddHelp": "Pulsa el icono para subir una foto. Solo la ves tú."
+  "products.photoAddHelp": "Pulsa el icono para subir una foto. Solo la ves tú.",
+  "products.everyAll": "Revisar todos cada",
+  "products.hours": "{hours} h",
+  "products.everyMixed": "Ahora no todos tienen la misma frecuencia.",
+  "products.everyAllDone": "Todos cambiaron a cada {hours} h",
+  "products.undo": "Deshacer",
+  "products.undone": "Cada producto recuperó su frecuencia"
 }

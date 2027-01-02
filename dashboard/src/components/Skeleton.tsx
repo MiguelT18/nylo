@@ -58,6 +58,7 @@ export function ProductsSkeleton() {
         </div>
         <span className="bone bone-usage" />
       </div>
+      <span className="bone bone-every" />
       <div className="ticket group">
         <span className="bone bone-text bone-h2" />
         <ul>

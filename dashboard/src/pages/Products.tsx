@@ -1,4 +1,5 @@
 import { getPlanLimits, type Locale, readValue } from '@nylo/shared';
+import { EveryAll } from '../components/EveryAll.tsx';
 import { Icon } from '../components/Icon.tsx';
 import { Link } from '../components/Link.tsx';
 import { PageTitle } from '../components/PageTitle.tsx';
@@ -51,6 +52,7 @@ export function Products({ t, language, plan, monitors, now, actions }: Props) {
           </span>
         </div>
       </header>
+      {monitors.length > 1 && <EveryAll t={t} plan={plan} monitors={monitors} actions={actions} />}
       {GROUPS.map(([status, group, icon]) => {
         const own = monitors.filter((monitor) => monitor.status === status);
         if (own.length === 0) return null;

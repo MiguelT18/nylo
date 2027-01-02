@@ -81,6 +81,9 @@ export default function Example() {
       if (patch.status === 'ACTIVE' && full) throw new Error('PLAN_LIMIT_REACHED');
       save(monitorId, patch);
     },
+    async updateIntervals(ids, intervalHours) {
+      for (const monitorId of ids) save(monitorId, { intervalHours });
+    },
     async remove(monitorId) {
       saved.current = { ...saved.current, [monitorId]: null };
     },
