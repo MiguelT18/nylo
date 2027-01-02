@@ -1,12 +1,5 @@
-import { formatPrice, type Locale, type Reading } from '@nylo/shared';
+import { formatMoney, type Locale, type Reading } from '@nylo/shared';
 import type { Translate } from '../i18n/index.ts';
-
-/** `1 299,50 €` en español y `€1,299.50` en inglés; los códigos van detrás. */
-export function formatMoney(amount: string, currency: string | null, language: Locale): string {
-  const number = formatPrice(amount, language);
-  if (!currency) return number;
-  return language === 'en' && !/^[A-Z]{3}$/.test(currency) ? currency + number : `${number}\u00A0${currency}`;
-}
 
 const UNITS = [
   ['day', 86_400_000],

@@ -7,7 +7,11 @@ export default defineConfig({
   envDir: '..',
   build: {
     target: 'chrome123',
-    rolldownOptions: { input: ['index.html', 'auth.html'] },
+    rolldownOptions: {
+      input: { index: 'index.html', auth: 'auth.html', background: 'src/background/service-worker.ts' },
+      // El manifiesto nombra el service worker: su archivo no puede llevar huella.
+      output: { entryFileNames: ({ name }) => (name === 'background' ? 'background.js' : 'assets/[name]-[hash].js') },
+    },
   },
   server: {
     host: 'localhost',

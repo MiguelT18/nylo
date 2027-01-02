@@ -35,7 +35,7 @@ PARA CADA solicitud de "Añadir Monitor" enviada por el Usuario:
 | 3. Rechazo por límite | UI + API | Mensaje localizado en `es`/`en`; no se crea nada |
 | 4. Probar JSON Shopify | `packages/shared/shopify` + backend | `GET {url}.json`; timeout `FETCH_TIMEOUT_MS`; valida `product.title`, `product.variants[]` |
 | 5a. Éxito Shopify | Backend | `title` = `product.title`; `last_value` = precio/stock de la variante principal; `is_shopify = true`; `css_selector = null` |
-| 5b. Fallback selector | Content Script | Resalta elemento bajo cursor; clic captura selector CSS único y valor visible; `Esc` cancela |
+| 5b. Fallback selector | Content Script | Resalta elemento bajo cursor; clic captura selector CSS único y valor visible; `Esc` cancela. Solo admite un precio o un stock que se entiendan (`DEC-059`) |
 | 6. Guardar monitor | RPC `create_monitor` | `status = 'ACTIVE'`, `last_checked_at = NOW()`, `interval_hours` por defecto según plan (24/6/1) |
 | 7. Historial inicial | RPC `create_monitor` (misma transacción) | `INSERT history(monitor_id, value, recorded_at=NOW())` |
 | 8. Confirmación | UI | Toast/estado con título y valor inicial; el monitor aparece en la lista |
@@ -54,7 +54,7 @@ CreateMonitorInput {
 }
 ```
 
-**Errores esperados:** límite de plan (`PLAN_LIMIT_REACHED`), URL inválida (`INVALID_URL`), JSON restringido (fallback a selector), fallo de red al validar (permitir reintentar o configurar con selector), monitor duplicado (misma `user_id` + `url`; comportamiento propuesto: advertir y no duplicar).
+**Errores esperados:** límite de plan (`PLAN_LIMIT_REACHED`), URL inválida (`INVALID_URL`), JSON restringido (fallback a selector), fallo de red al validar (permitir reintentar o configurar con selector), monitor duplicado (mismo `user_id`, `url` y `css_selector`: se avisa y no se guarda, `DEC-060`).
 
 **Regla de atomicidad:** el alta del monitor, el historial inicial y el respeto de cuota se completan en una transacción mediante la RPC `create_monitor`; el cliente no puede insertar directamente en `monitors` ni en `history`.
 

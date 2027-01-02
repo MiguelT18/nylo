@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tienda de ejemplo</title>
+    <style>
+      body { max-width: 62rem; margin: 0 auto; padding: 1.5rem; font: 1rem/1.5 Georgia, serif; color: #222; background: #fff; }
+      .product { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 2rem; }
+      .photo { min-height: 20rem; display: grid; place-items: center; background: #dbe7ea; }
+      .price { font-size: 2rem; }
+      .price small { font-size: 1.1rem; }
+      .related { display: flex; flex-wrap: wrap; gap: 1rem; padding: 0; list-style: none; }
+      .related li { flex: 1 9rem; padding: 1rem; background: #f2f2f2; }
+      button { font: inherit; padding: 0.7rem 1.2rem; }
+    </style>
+  </head>
+  <body>
+    <p>Ejemplo: esta tienda no existe. Sirve para probar el selector.</p>
+    <main class="product">
+      <div class="photo">Foto de ejemplo</div>
+      <div>
+        <h1>Ejemplo: teclado mecánico K2</h1>
+        <p class="price"><del>114,00 €</del> <span class="price-now"><span>89</span><small>,90</small> <small>€</small></span></p>
+        <p class="stock in-stock">En stock</p>
+        <p class="delivery">Entrega el martes</p>
+        <p>En otra tienda: <b class="other">$15<sup>99</sup></b></p>
+        <p>Talla grande: <button class="size" disabled>Agotado</button></p>
+        <p><a class="cart" href="#comprado">Añadir al carrito por 89,90 €</a></p>
+      </div>
+    </main>
+    <h2>También te puede gustar</h2>
+    <ul class="related">
+      <li>Ejemplo: ratón <p class="price-now">29,90 €</p></li>
+      <li>Ejemplo: alfombrilla <p class="price-now">12,50 €</p></li>
+      <li>Ejemplo: soporte <p class="price-now">1.299,00 €</p></li>
+    </ul>
+    <script type="module" src="./tienda.ts"></script>
+  </body>
+</html>

@@ -87,11 +87,10 @@ dashboard/src/i18n/
 | `monitors.deleteConfirm` | ¿Eliminar este monitor y su historial? | Delete this monitor and its history? |
 | `monitors.reselect` | Volver a seleccionar elemento | Select element again |
 | `monitors.shopifyDetected` | Tienda Shopify detectada | Shopify store detected |
-| `monitors.selector.title` | Selecciona el precio o stock | Select the price or stock |
-| `monitors.selector.hint` | Haz clic en el elemento que quieres vigilar. Pulsa Esc para cancelar. | Click the element you want to watch. Press Esc to cancel. |
-| `monitors.selector.confirm` | Usar este valor | Use this value |
+| `monitors.selector.title` | Elige el precio o el stock | Choose the price or the stock |
+| `monitors.selector.hint` | Haz clic en lo que quieres vigilar | Click what you want to watch |
+| `monitors.selector.watchPrice` | Vigilar este precio | Watch this price |
 | `monitors.selector.cancel` | Cancelar | Cancel |
-| `monitors.selector.initialValue` | Valor detectado | Detected value |
 | `status.ACTIVE` | Activo | Active |
 | `status.PAUSED` | Pausado | Paused |
 | `status.ERROR` | Error | Error |

@@ -103,7 +103,7 @@ function Access({ t, language, client, session, firstPending, returning, onSessi
     }
   };
 
-  if (session) return <Home t={t} client={client} onLanguage={onLanguage} onSignOut={signOut} />;
+  if (session) return <Home t={t} language={language} client={client} onLanguage={onLanguage} onSignOut={signOut} />;
   if (problem === 'loading') return returning ? <HomeSkeleton t={t} /> : <FormSkeleton t={t} />;
   if (problem === 'offline') {
     return (

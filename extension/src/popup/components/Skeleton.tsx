@@ -49,6 +49,7 @@ export function SlotsSkeleton({ t }: { t: Translate }) {
         <span className="bone bone-line bone-short usage" />
         <span className="bone bone-title" />
         <span className="bone bone-line" />
+        <span className="bone bone-button" />
       </section>
     </>
   );

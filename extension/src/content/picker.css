@@ -1,0 +1,441 @@
+/* Medidas en px: `rem` depende de la letra de cada tienda. */
+:host {
+  all: initial;
+  position: fixed;
+  inset: 0;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  overflow: visible;
+  pointer-events: none;
+  color-scheme: light;
+  color: #1b1620;
+  font:
+    15px/1.4 system-ui,
+    sans-serif;
+  --coral: #ff8a5c;
+  --paper: #fffdfa;
+  --ink: #1b1620;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+h2,
+p,
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+h2:focus-visible {
+  outline: none;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Recibe el ratón en lugar de la tienda. */
+.shield {
+  position: fixed;
+  inset: 0;
+  pointer-events: auto;
+  cursor: crosshair;
+}
+
+.frame {
+  position: fixed;
+  inset: 0 auto auto 0;
+  border: 3px dashed var(--ink);
+  border-radius: 8px;
+  /* Un filo claro para que se vea también sobre fondos oscuros. */
+  box-shadow: 0 0 0 2px var(--paper);
+}
+
+.frame.known {
+  border-style: solid;
+  border-color: var(--coral);
+  box-shadow:
+    0 0 0 2px var(--ink),
+    0 0 0 9999px #1b162033;
+}
+
+/* La etiqueta de precio que cuelga de lo señalado. */
+.label {
+  position: fixed;
+  inset: 0 auto auto 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(320px, calc(100vw - 16px));
+  padding: 10px 14px;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: var(--paper);
+  font-weight: 600;
+}
+
+.label.known {
+  background: var(--coral);
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.label::before {
+  position: absolute;
+  inset-block-end: 100%;
+  inset-inline-start: calc(50% - 1px);
+  width: 2px;
+  height: 18px;
+  background: var(--ink);
+  box-shadow: 0 0 0 1px var(--paper);
+  content: '';
+}
+
+.label.above::before {
+  inset-block: 100% auto;
+}
+
+svg {
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bar {
+  position: fixed;
+  inset: auto 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  width: fit-content;
+  max-width: calc(100vw - 24px);
+  margin-inline: auto;
+  padding: 12px 12px 12px 20px;
+  border: 2px solid var(--paper);
+  border-radius: 18px;
+  background: var(--ink);
+  box-shadow: 0 12px 32px #0006;
+  color: #fff8f0;
+  pointer-events: auto;
+}
+
+.bar h2 {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.bar p {
+  color: #c9c0cf;
+  font-size: 13px;
+}
+
+.bar :focus-visible {
+  outline-color: var(--coral);
+}
+
+.cancel {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 11px;
+  background: #3a3142;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cancel:hover {
+  background: #4d4257;
+}
+
+kbd {
+  padding: 1px 6px;
+  border: 1px solid #c9c0cf;
+  border-radius: 5px;
+  font: 600 12px/1.4 system-ui, sans-serif;
+}
+
+/* Lo elegido, en una etiqueta colgada del borde de la ventana. */
+.card {
+  position: fixed;
+  inset: 0 24px auto auto;
+  isolation: isolate;
+  display: grid;
+  gap: 12px;
+  width: min(340px, calc(100vw - 24px));
+  max-height: 100vh;
+  overflow-y: auto;
+  padding: 104px 24px 20px;
+  pointer-events: auto;
+  filter: drop-shadow(0 10px 22px #0005);
+  transform-origin: 50% 0;
+  animation: hang 0.9s var(--ease);
+}
+
+.card::before {
+  position: absolute;
+  z-index: -1;
+  inset: 28px 0 0;
+  border-radius: 0 0 16px 16px;
+  background: radial-gradient(circle at 50% 30px, var(--paper) 8px, var(--ink) 9px 11px, var(--coral) 12px);
+  clip-path: polygon(0 38px, 24% 0, 76% 0, 100% 38px, 100% 100%, 0 100%);
+  content: '';
+}
+
+/* El hilo, del borde de la ventana al agujero. */
+.card::after {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: calc(50% - 1px);
+  width: 2px;
+  height: 52px;
+  background: var(--ink);
+  content: '';
+}
+
+.card h2 {
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+
+.raw {
+  overflow-wrap: anywhere;
+}
+
+.warning,
+.problem {
+  display: flex;
+  gap: 8px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.problem:empty {
+  display: none;
+}
+
+form {
+  display: grid;
+  gap: 14px;
+}
+
+.field {
+  display: grid;
+  gap: 5px;
+}
+
+.field label,
+legend {
+  padding: 0;
+  font-weight: 700;
+}
+
+.field input {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 12px;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.options {
+  display: flex;
+  gap: 4px;
+  margin-block-start: 5px;
+  padding: 3px;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+}
+
+.options label {
+  position: relative;
+  flex: 1;
+  cursor: pointer;
+}
+
+.options input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.options span {
+  display: grid;
+  place-items: center;
+  min-height: 36px;
+  border-radius: 6px;
+  font-weight: 700;
+}
+
+.options label:hover span {
+  background: #1b16201f;
+}
+
+.options :checked + span {
+  background: var(--ink) !important;
+  color: #fff8f0;
+}
+
+.options :focus-visible + span {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.button {
+  min-height: 48px;
+  padding: 0 20px;
+  border: 2px solid var(--ink);
+  border-radius: 11px;
+  background: var(--ink);
+  color: #fff8f0;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: #3a3142;
+}
+
+.button[aria-disabled='true'] {
+  border-style: dashed;
+  background: transparent;
+  color: var(--ink);
+  cursor: default;
+}
+
+.link {
+  min-height: 36px;
+  border: 0;
+  background: none;
+  font-weight: 600;
+  text-decoration: underline 2px;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.done {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+@keyframes hang {
+  0% {
+    transform: translateY(-60%) rotate(-3deg);
+  }
+  45% {
+    transform: rotate(2deg);
+  }
+  75% {
+    transform: rotate(-0.8deg);
+  }
+}
+
+@keyframes refuse {
+  25%,
+  75% {
+    transform: translateX(-5px);
+  }
+  50% {
+    transform: translateX(5px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .refused {
+    animation: refuse 0.25s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    animation: none;
+  }
+}
+
+/* En una ventana baja, la etiqueta se acorta para que quepa el botón. */
+@media (max-height: 560px) {
+  .card {
+    padding-block-start: 80px;
+  }
+
+  .card::before {
+    inset-block-start: 6px;
+  }
+
+  .card::after {
+    height: 30px;
+  }
+}
+
+@media (max-width: 480px) {
+  .card {
+    inset-inline: 12px;
+    width: auto;
+  }
+}
+
+/* En alto contraste no hay fondos: el borde dibuja la etiqueta. */
+@media (forced-colors: active) {
+  .card::before {
+    border: 2px solid CanvasText;
+    background: Canvas;
+    clip-path: none;
+  }
+
+  .options :checked + span {
+    forced-color-adjust: none;
+    background: Highlight !important;
+    color: HighlightText;
+  }
+}

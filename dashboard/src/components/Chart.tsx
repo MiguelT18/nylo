@@ -1,6 +1,6 @@
-import type { Locale } from '@nylo/shared';
+import { formatMoney, type Locale } from '@nylo/shared';
 import type { Translate } from '../i18n/index.ts';
-import { formatDay, formatMoney } from '../lib/format.ts';
+import { formatDay } from '../lib/format.ts';
 import type { Segment } from '../lib/series.ts';
 import { Pointed, usePointed } from './Pointed.tsx';
 import { priceScale, ValueLine } from './ValueLine.tsx';

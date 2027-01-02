@@ -32,8 +32,8 @@ monitor.is_shopify == true:
 
 - La extracción devuelve `null`/vacío o el elemento no existe en el DOM.
 - El monitor pasa a `ERROR`; `last_value` se conserva íntegro.
-- En el popup y en el panel se muestra el botón **«Volver a seleccionar elemento»**, que abre la URL del monitor en una pestaña y reactiva el content script de selección.
-- Tras guardar el nuevo selector y el valor visible, el monitor vuelve a `ACTIVE` y se actualiza `last_checked_at`.
+- En el popup y en el panel se muestra el botón **«Volver a seleccionar elemento»**, que abre la URL del monitor en una pestaña y reactiva el content script de selección. Hoy se hace desde el popup, con la página del producto abierta («Volver a elegir»); el botón del panel está pendiente.
+- Tras guardar el nuevo selector y el valor visible (RPC `reselect_monitor`), el monitor vuelve a `ACTIVE` y se actualiza `last_checked_at`.
 - Si la tienda migró a Shopify (o ya expone `.json`), ofrecer «Reintentar detección automática».
 
 ### Desarrollo del caso 3 — Webhooks duplicados del MoR
@@ -64,8 +64,8 @@ monitor.is_shopify == true:
 | D12 | Borrado del monitor durante revisión | El update posterior del motor no debe resucitarlo; verificar existencia y abortar silenciosamente |
 | D13 | Sesión caducada en la extensión | Refrescar token; si falla, pedir login sin perder el formulario |
 | D14 | Cambio de idioma | Actualizar `users.language` y recargar diccionario; las alertas siguientes usan el nuevo idioma |
-| D15 | Selector elige un contenedor grande | Advertir en UI si el texto capturado es muy largo o contiene varios precios; pedir seleccionar el elemento más específico |
-| D16 | Mismo monitor duplicado | Evitar duplicados por `(user_id, url)`; advertir al usuario |
+| D15 | Selector elige un contenedor grande | La etiqueta dice que es demasiado texto o que hay varios precios, y el clic no lo elige (`DEC-059`) |
+| D16 | Mismo monitor duplicado | No se repite el mismo dato de la misma página; el popup avisa si la página ya se vigila y deja vigilar otro dato (`DEC-060`) |
 | D17 | Tienda con precio en varias monedas/geolocalización | MVP asume moneda única por URL; documentar limitación |
 | D18 | Límite de tamaño de mensaje de Telegram | Truncar título/URL si excede; los campos de la alerta son cortos |
 | D19 | Firma de webhook inválida | Rechazar con `401`/`400` sin registrar efecto |

@@ -37,16 +37,24 @@ extension/
 | Archivo | Propósito |
 |---|---|
 | `src/popup/components/MonitorList.tsx` | Lista con estado, última revisión y acciones |
-| `src/popup/components/AddMonitorForm.tsx` | URL, regla y frecuencia |
-| `src/content/selector.ts` | Resaltado y captura de selector CSS único |
-| `src/content/extractor.ts` | Lectura del valor según selector |
-| `src/background/service-worker.ts` | Mensajería y coordinación |
+
+## El selector visual
+
+| Archivo | Propósito |
+|---|---|
+| `src/popup/components/PickHere.tsx`, `src/lib/page.ts` | Qué se puede hacer con la página abierta; pone `selector.js` en ella |
+| `src/content/main.ts` | Recibe la orden del popup y descarta Shopify |
+| `src/content/picker.ts`, `card.ts` | Señalar con ratón o teclado, y la etiqueta para confirmar |
+| `src/content/reading.ts` | Qué dice lo señalado, y por qué no se entiende |
+| `src/content/selector.ts` | Selector CSS único y estable |
+| `src/background/service-worker.ts`, `src/lib/monitors.ts` | Guardan con la sesión, que la página nunca ve |
+| `dev/tienda.html` | Tienda de ejemplo: `pnpm dev:extension` y <http://localhost:5181/dev/tienda.html>. Admite `?lang=en`, `?plan=FREE`, `?reselect` y `?fail`; no entra en el build |
 
 ## Configuración
 
 - `package.json` con React, TypeScript, Vite y `@supabase/supabase-js`.
-- `vite.config.ts` sirve el popup en el puerto `5181` y genera `dist/`. El build multi-entrada incluye el popup y `auth.html`; background y content se añadirán cuando existan.
-- `public/manifest.json` es un Manifest V3 mínimo con el popup, los iconos y el permiso `storage`. Su `key` fija el identificador de la extensión en desarrollo, y `auth.html` es lo único accesible desde la web (`DEC-036`).
+- `vite.config.ts` sirve el popup en el puerto `5181` y genera `dist/`. El build incluye el popup, `auth.html` y `background.js`; `vite.content.config.ts` genera aparte `selector.js`, en un solo archivo.
+- `public/manifest.json` es un Manifest V3 con el popup, los iconos, el service worker y los permisos `storage`, `activeTab` y `scripting`. Su `key` fija el identificador de la extensión en desarrollo, y `auth.html` es lo único accesible desde la web (`DEC-036`).
 - `pnpm dev:extension` (desde la raíz) sirve una vista previa web en `http://localhost:5181`; para cargar la extensión, ejecuta `pnpm build` y carga `extension/dist` en Chrome, Brave u Opera.
 - Variables de entorno públicas: `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` (ver `.env.example` raíz). Sin ellas, el popup avisa de que el acceso no está disponible. Para probar el acceso en local, ver [`supabase/README.md`](../supabase/README.md#probar-el-inicio-de-sesión).
 
@@ -55,8 +63,7 @@ extension/
 - `manifest_version: 3`.
 - `action.default_popup`: popup React.
 - `background.service_worker` con `type: "module"`.
-- `content_scripts` en `<all_urls>` para el selector visual (inyección bajo interacción del usuario).
-- Permisos mínimos: `storage`, `activeTab`, `scripting`, `alarms`; `host_permissions: ["<all_urls>"]` para consultar tiendas.
+- Permisos mínimos: `storage`, `activeTab` y `scripting`. Nylo solo entra en la página en la que se pulsa (`DEC-058`).
 - Sin scripts remotos; CSP de MV3.
 
 ## Reglas de implementación

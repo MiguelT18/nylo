@@ -4,7 +4,7 @@
 
 ## Fase actual
 
-**Fundaciones documentales completadas; T-000 a T-003 aprobadas; T-004 en revisión.** El repositorio contiene la documentación técnica derivada del PDF fuente, el árbol de directorios del MVP, la migración inicial de Supabase, los diccionarios i18n base y la ficha de verificación documental. `main` y `dev` están publicadas en `origin` (`git@github.com:MiguelT18/nylo.git`), con hooks y CI. Existe `package.json` raíz con workspaces y un scaffold Vite + React + TypeScript del panel y del popup de la extensión; hay lint, pruebas y versión `0.1.0`. La landing de lista de espera está programada en `landing/` y en revisión (T-011); está publicada en <https://nylo.vercel.app>. La extensión ya permite entrar con un enlace por correo; aún no vigila productos.
+**Fundaciones documentales completadas; T-000 a T-003 aprobadas; T-004 en revisión.** El repositorio contiene la documentación técnica derivada del PDF fuente, el árbol de directorios del MVP, la migración inicial de Supabase, los diccionarios i18n base y la ficha de verificación documental. `main` y `dev` están publicadas en `origin` (`git@github.com:MiguelT18/nylo.git`), con hooks y CI. Existe `package.json` raíz con workspaces y un scaffold Vite + React + TypeScript del panel y del popup de la extensión; hay lint, pruebas y versión `0.1.0`. La landing de lista de espera está programada en `landing/` y en revisión (T-011); está publicada en <https://nylo.vercel.app>. La extensión ya permite entrar con un enlace por correo y elegir qué vigilar en una tienda que no sea Shopify; todavía nadie lo revisa.
 
 ## Fuente de verdad
 
@@ -19,27 +19,27 @@
 |---|---|
 | Documentación (`docs/01`–`14`, ADRs, trazabilidad, proceso) | Completa para el MVP |
 | Árbol de directorios (`extension/`, `dashboard/`, `packages/shared/`, `supabase/`, `scripts/`, `.github/`) | Creado con READMEs de módulo y `.gitkeep` |
-| Esquema SQL y RLS (`supabase/migrations/0001` a `0008`) | Probado con PGlite (`pnpm test`) y en Supabase local (`pnpm test:db`). **`0007` y `0008` no están en producción:** esperan la autorización de Miguel y deben aplicarse antes de desplegar el panel |
+| Esquema SQL y RLS (`supabase/migrations/0001` a `0009`) | Probado con PGlite (`pnpm test`) y en Supabase local (`pnpm test:db`). **`0007`, `0008` y `0009` no están en producción:** esperan la autorización de Miguel y deben aplicarse antes de desplegar el panel o la extensión |
 | Diccionarios i18n `es`/`en` en extensión y panel | Creados, con paridad verificada; la extensión ya cambia de idioma |
 | Script de verificación documental (`scripts/verify-docs.py`) | Creado y ejecutado |
 | Repositorio Git (`.git`, `main`, `dev`) | Publicado en `origin`; hooks en `.githooks/`, hook Stop en `.claude/settings.json` y CI en `.github/workflows/ci.yml` |
 | `package.json` raíz, workspaces y scaffold Vite/TypeScript | Creado: scripts `dev`, `dev:extension`, `build`, `typecheck`, `test` (Vitest) y `lint` (oxlint); panel en `:5180` y popup en `:5181` |
 | Dominio compartido (`packages/shared`) | Precios, alertas, planes y Shopify con pruebas (T-003); stock en ocho idiomas y «no lo sé» ante la duda (T-013, en revisión); la extensión usa los límites de plan |
 | Landing (`landing/`, Astro) | Página `es`/`en`, formulario y lista de espera en la base; con arte, animaciones, página de gracias, política de privacidad fechada sola y pie de contacto; publicada en Vercel desde `main` |
-| Extensión | Inicio de sesión con enlace mágico, sesión, idioma y pantalla de cuenta (T-004, en revisión); el popup muestra esqueletos mientras carga (`DEC-041`) |
+| Extensión | Inicio de sesión con enlace mágico, sesión, idioma y pantalla de cuenta (T-004, en revisión); el popup muestra esqueletos mientras carga (`DEC-041`). Selector visual: se elige el precio o el stock en la página y se guarda (T-005.1, en revisión); falta el motor que lo revise (T-006) |
 | Panel | Lista y detalle programados con el estilo de la landing, que a Miguel le gusta (`DEC-043` a `DEC-057`); «Tus productos» separa en marcha, con error y en pausa, y permite poner foto, editar, pausar, reanudar y eliminar desde un menú de tres puntos. «Revisar ahora» solo aparece con los datos de ejemplo hasta que exista el motor (T-006). Se entra con enlace mágico y el plan de la cabecera abre la cuenta, el idioma y la salida (T-007, en revisión) |
 | Edge Functions | Pendientes (T-006, T-008) |
 
 ## Siguiente paso
 
-1. Revisar T-004 (inicio de sesión), T-007 (panel), T-011 (landing), T-013 (lectura de stock) y T-014 (20 tiendas) en otra sesión.
-2. Decisión de Miguel sobre el selector visual, con el [resultado de T-014](11-pruebas-y-validacion.md#prueba-con-20-tiendas-que-no-son-shopify-t-014): precio en 18 de 20 tiendas y stock en 15.
-3. Autorización de Miguel para aplicar `0007` y `0008` en producción, antes de desplegar el panel.
+1. Revisar T-004 (inicio de sesión), T-005.1 (selector visual), T-007 (panel), T-011 (landing), T-013 (lectura de stock) y T-014 (20 tiendas) en otra sesión.
+2. Motor de revisión (T-006): es lo que da uso a lo que se elige con el selector. En la [prueba de T-014](11-pruebas-y-validacion.md#prueba-con-20-tiendas-que-no-son-shopify-t-014) se leyó el precio en 18 de 20 tiendas.
+3. Autorización de Miguel para aplicar `0007`, `0008` y `0009` en producción, antes de desplegar el panel o la extensión.
 4. **Respuesta de Shopify**, que bloquea T-005: la autorización se pidió el 2026-12-31 y no hay plazo ([riesgo](03-arquitectura.md#lectura-automática-de-tiendas-shopify)). Mientras tanto, **ninguna petición a tiendas Shopify, tampoco de prueba**. T-012 (botón de Google) espera las credenciales de Miguel.
 
 ## Pendientes
 
-- Implementar alta de monitores, motor de revisión, alertas y webhook MoR (T-005, T-006 y T-008).
+- Implementar alta en Shopify, motor de revisión, alertas y webhook MoR (T-005, T-006 y T-008).
 - Preparar Auth en producción antes de usar la extensión o el panel con él: dirección de vuelta, plantillas y SMTP ([`12`](12-despliegue-y-operacion.md#1-supabase)).
 - Landing: dominio propio (T-011).
 - Validación con 10 tiendas Shopify y 5 no Shopify; envío a Chrome Web Store (T-009).

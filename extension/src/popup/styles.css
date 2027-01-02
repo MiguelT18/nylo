@@ -365,11 +365,17 @@ p {
 }
 
 /* Fuera de la etiqueta el botón toma el color de la marca. */
+.button-coral,
 .notice .button {
   background: var(--coral);
   color: var(--ink);
 }
 
+.button-coral:hover {
+  background: #ffa27c;
+}
+
+.button-coral:focus-visible,
 .notice .button:focus-visible {
   outline-color: var(--text);
 }
@@ -386,6 +392,38 @@ p {
 
 .slots h1 + p {
   color: var(--muted);
+}
+
+.slots .button,
+.slots .bone-button {
+  margin-block-start: 0.65rem;
+}
+
+.slots .error {
+  margin-block-start: 0.5rem;
+  color: var(--danger);
+}
+
+/* Lo que ya se vigila en la página abierta. */
+.watched {
+  list-style: none;
+}
+
+.watched li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.watched span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.watched .link {
+  flex: none;
 }
 
 /* La barra de la que cuelgan las etiquetas del plan. */

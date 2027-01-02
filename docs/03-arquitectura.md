@@ -111,13 +111,13 @@ flowchart TB
 | Componente | Responsabilidad | Requisitos |
 |---|---|---|
 | **Popup** (`src/popup/`) | Login (Google/Magic Link), formulario «Añadir monitor», lista de monitores con estado y última revisión, acciones pausar/reanudar/eliminar/editar frecuencia, botón «Revisar ahora», selector de idioma | RF-01, RF-04, RF-06, RNF-02, RNF-03 |
-| **Content Script** (`src/content/`) | Selector visual con resaltado y captura de selector CSS único; extracción de valor para tiendas no Shopify; mensaje al Service Worker | RF-03 |
+| **Content Script** (`src/content/`) | Selector visual: resalta, lee el valor, crea el selector CSS único y pide confirmar. Vive en una raíz cerrada (shadow DOM) y solo entra en la página cuando la persona lo pide (`DEC-058`) | RF-03 |
 | **Página de acceso** (`auth.html`, `src/auth/`) | Recibe el enlace del correo, canjea el código (PKCE) y guarda la sesión en `chrome.storage.local`. Es el único archivo accesible desde la web, y no se puede incrustar (`DEC-036`) | RF-01 |
-| **Service Worker** (`src/background/`) | Mensajería entre popup y content script, programación de recordatorios locales y coordinación de revisión manual | RF-01, RF-04 |
+| **Service Worker** (`src/background/`) | Guarda lo elegido con la sesión de la persona: la página nunca la ve, y solo se acepta la dirección de la pestaña que lo envía | RF-01, RF-04 |
 | **i18n** (`src/i18n/`) | Diccionarios JSON `es.json` y `en.json` | RNF-03 |
 | **lib** (`src/lib/`) | Cliente Supabase, almacenamiento de la sesión, helpers de mensajería y URL | RNF-01 |
 
-**Manifest V3 (MVP):** `manifest_version: 3`, `action.default_popup`, `background.service_worker` (ES module), `content_scripts` en `<all_urls>` para el selector, permisos `storage`, `activeTab`, `scripting`, `alarms` y `host_permissions: ["<all_urls>"]` para consultar tiendas. Sin scripts remotos (CSP de MV3).
+**Manifest V3 (MVP):** `manifest_version: 3`, `action.default_popup`, `background.service_worker` (ES module) y permisos `storage`, `activeTab` y `scripting`. Sin `host_permissions` ni `content_scripts`: el selector se pone con `scripting.executeScript` en la pestaña abierta (`DEC-058`). Sin scripts remotos (CSP de MV3).
 
 ### 2. Dominio compartido (`packages/shared/`)
 
@@ -125,6 +125,8 @@ Lógica pura y sin dependencias del navegador, reutilizada por extensión, panel
 
 - `pricing/normalize-price.ts` — normalización de precios internacionales.
 - `alerts/evaluate-alert.ts` — reglas `ANY`, `PRICE_DROP`, `STOCK`.
+- `readings/element-text.ts` — el texto de un elemento, igual al elegirlo que al revisarlo; separa los céntimos sueltos (`DEC-059`).
+- `readings/page-url.ts` — la dirección que se guarda, sin fragmento ni parámetros de campaña.
 - `readings/read-value.ts` — qué dice un valor guardado: precio, stock o «no lo sé» (`DEC-039`).
 - `plans/limits.ts` — límites de monitores y frecuencia por plan.
 - `shopify/detect.ts` — normalización de URL, detección y parseo de producto.

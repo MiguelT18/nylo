@@ -1,6 +1,7 @@
+import { formatMoney } from '@nylo/shared';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { describe, expect, it, vi } from 'vitest';
-import { formatMoney, formatMove, timeAgo, timeUntil } from '../src/lib/format.ts';
+import { formatMove, timeAgo, timeUntil } from '../src/lib/format.ts';
 import { loadHistory, loadMonitor } from '../src/lib/monitors.ts';
 import { problemOf } from '../src/lib/problem.ts';
 import { parseRoute } from '../src/lib/route.ts';

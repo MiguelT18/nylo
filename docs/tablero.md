@@ -13,7 +13,7 @@
 | ID | Tarea | RF/RNF | Dependencias |
 |---|---|---|---|
 | T-012 | Botón «Continuar con Google» en la extensión con `chrome.identity`. **Necesita de Miguel** las credenciales de Google OAuth en Supabase | RF-01 | T-004 |
-| T-006 | Motor de revisión (`check-monitors`) + alertas Telegram/Resend + «Última revisión» y «Revisar ahora». Al recuperar un monitor en `ERROR` con el cupo lleno, guardar la lectura con `status = 'PAUSED'` ([`05`](05-procesos-de-negocio.md#p2--evaluación-periódica-y-disparo-de-alertas-cron)) y probarlo | RF-04, RF-05, RNF-02, RNF-04 | T-002, T-003, T-004 |
+| T-006 | Motor de revisión (`check-monitors`), que lee con `elementText` el `css_selector` que guarda T-005.1, + alertas Telegram/Resend + «Última revisión» y «Revisar ahora». Al recuperar un monitor en `ERROR` con el cupo lleno, guardar la lectura con `status = 'PAUSED'` ([`05`](05-procesos-de-negocio.md#p2--evaluación-periódica-y-disparo-de-alertas-cron)) y probarlo | RF-04, RF-05, RNF-02, RNF-04 | T-002, T-003, T-004 |
 | T-007.4 | Panel: conectar «Revisar ahora» al motor de T-006, con la función `check` de `dashboard/src/lib/manage.ts`. El botón y sus avisos ya están hechos y probados con productos de ejemplo; sin `check` no se muestran. Lo demás (nombre, frecuencia, pausar, reanudar y eliminar) ya está en T-007 | RF-04, RF-06 | T-007.2 |
 | T-007.5 | Panel: enlace a la facturación y despliegue en Vercel, con autorización de Miguel | RF-06 | T-007.3, T-008 |
 | T-008 | Cobros MoR: checkout, webhook idempotente y cambio de `plan_tier` | RF-06 | T-002, T-007.3 |
@@ -25,6 +25,25 @@
 Nada.
 
 ## En revisión
+
+### T-005.1 — Selector visual
+
+- **Fecha de paso a revisión:** 2027-01-02
+- **Agente:** sesión Claude Code.
+- **Requisitos:** RF-03. Separada de T-005, que sigue bloqueada por Shopify; Miguel pidió construirla el 2027-01-02.
+- **Qué se hizo:**
+  - El popup mira la página abierta: «Elegir en la página», «Volver a elegir» si ya se vigila, cupo lleno, página que no es de una tienda y Shopify.
+  - En la página, una capa recibe el ratón sin pulsar nada de la tienda. Lo señalado se enmarca y cuelga una etiqueta con lo que Nylo entiende, o por qué no lo entiende. También con teclado.
+  - Una etiqueta enseña el valor antes de guardar, con nombre, regla y frecuencia. `Esc` cancela sin guardar.
+  - El selector evita clases generadas y las que cambian con el dato, como `in-stock`.
+  - Migración `0009`: RPC `reselect_monitor`, sin duplicados y con tope de tamaño.
+- **Decisiones:** `DEC-058` a `DEC-060`.
+- **Commits:** `feat(supabase): volver a elegir el dato de un monitor` y `feat(extension): elegir en la página el precio o el stock`.
+- **Comandos para comprobarlo:** `pnpm test`, `pnpm lint`, `pnpm typecheck`, `pnpm build`, `pnpm test:db` y `pnpm dev:extension`, que sirve una tienda de ejemplo en <http://localhost:5181/dev/tienda.html>.
+- **Resultados obtenidos (2027-01-02):** pasan todas. Con la extensión cargada en Edge sin ventana y Supabase local: alta, duplicado, volver a elegir, cupo lleno, Shopify y sesión perdida, en una página con CSP estricta. Visto a 320, 390 y 1280 px.
+- **Sin probar:** tiendas reales, el clic en el icono de la barra (en la prueba se sustituyó `activeTab` por un permiso para `localhost`), Chrome, Brave, Opera y lector de pantalla.
+- **Límites conocidos:** no llega a lo que está dentro de un `iframe` o de un componente cerrado de la tienda. Que el servidor encuentre el mismo dato sin ejecutar el JavaScript de la página se comprueba en T-006.
+- **Revisor:** pendiente (otra sesión).
 
 ### T-007 — Panel web
 
@@ -51,7 +70,6 @@ Nada.
 - **Resultado:** precio en 18 de 20, stock en 15 y los dos en 14. Informe, límites y reparto de las 145 tiendas en [`11`](11-pruebas-y-validacion.md#prueba-con-20-tiendas-que-no-son-shopify-t-014).
 - **Commits:** `docs(tablero): registrar el resultado de las 20 tiendas`.
 - **Comprobar:** las lecturas y los scripts están en el equipo de Miguel, en `Downloads/nylo-t014`, fuera del repositorio; `node final.mjs` recalcula el resultado sin visitar ninguna tienda.
-- **Espera:** la decisión de Miguel sobre el selector visual.
 - **Revisor:** pendiente (otra sesión).
 
 ### T-013 — Lectura de stock en varios idiomas y precio «379€95»
@@ -94,14 +112,14 @@ Nada.
 
 ## Bloqueado
 
-### T-005 — Alta de monitor
+### T-005 — Alta de monitor en Shopify
 
 - **Fecha de inicio:** 2026-12-31
 - **Agente:** sesión Claude Code.
 - **Requisitos:** RF-02, RF-03. Depende de T-004, que sigue en revisión.
-- **Alcance:** Alta de monitor: detección Shopify (`/products/[handle].json`) + selector visual y extracción inicial. Antes, comparar `/products/[handle].js` y `.json` en varias tiendas reales: cuál incluye `available` por producto y variante, y en qué formato da cada uno el precio (puede cambiar entre los dos). Resolver el respaldo del caso borde 1 (un monitor Shopify no tiene `css_selector`). Definir la RPC para reseleccionar el elemento. La URL canónica descarta `?variant=` y se lee la primera variante: avisar si el usuario estaba viendo otra. Si el texto elegido da `INVALID_PRICE`, mostrar el motivo y dejar reseleccionar solo el precio (`DEC-021`); avisar también si captura texto además del precio
+- **Alcance:** detección Shopify (`/products/[handle].json`) y extracción inicial; el selector visual y la RPC para volver a elegir están en T-005.1. Antes, comparar `/products/[handle].js` y `.json` en varias tiendas reales: cuál incluye `available` por producto y variante, y en qué formato da cada uno el precio (puede cambiar entre los dos). Resolver el respaldo del caso borde 1 (un monitor Shopify no tiene `css_selector`). La URL canónica descarta `?variant=` y se lee la primera variante: avisar si el usuario estaba viendo otra
 - **Motivo del bloqueo (2026-12-31):** Shopify limita y restringe la lectura automática de sus tiendas ([riesgo](03-arquitectura.md#lectura-automática-de-tiendas-shopify)). Afecta también a T-006.
-- **Qué falta:** la respuesta de Shopify a la autorización pedida el 2026-12-31 (`IDEA-015`); hasta tenerla, ninguna petición a sus tiendas. El selector visual (RF-03) no depende de esa decisión.
+- **Qué falta:** la respuesta de Shopify a la autorización pedida el 2026-12-31 (`IDEA-015`); hasta tenerla, ninguna petición a sus tiendas.
 - **Comparación de `.js` y `.json`:** sin hacer en tiendas reales; todas respondieron 429, también de una en una y con la identidad de Nylo. La documentación oficial de `.js` muestra `available` en producto y variantes, y un precio entero (`12900`), al parecer en céntimos. Falta comprobar `.json`.
 
 ## Hecho
