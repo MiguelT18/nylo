@@ -1,15 +1,14 @@
 import { getPlanLimits, type Locale } from '@nylo/shared';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { Translate } from '../../i18n/index.ts';
 import { loadAccount, type Account } from '@nylo/session';
 import { loadWatched, type WatchedHere } from '../../lib/monitors.ts';
 import { readPage, type Page } from '../../lib/page.ts';
 import { ErrorMessage } from './ErrorMessage.tsx';
+import { Icon } from './Icon.tsx';
 import { PickHere } from './PickHere.tsx';
-import { SlotsSkeleton, WhoSkeleton } from './Skeleton.tsx';
-
-const SHOWN_TAGS = 3;
+import { HomeSkeleton } from './Skeleton.tsx';
 
 interface Props {
   t: Translate;
@@ -51,11 +50,13 @@ export function Home({ t, language, client, onLanguage, onSignOut }: Props) {
   );
 
   useEffect(() => void load(), [load]);
-  const account = loaded?.account;
 
+  if (!loaded && !failed) return <HomeSkeleton t={t} />;
   return (
-    <>
-      {failed && (
+    <div className="home">
+      {loaded ? (
+        <PickHere t={t} language={language} {...loaded} />
+      ) : (
         <section className="notice">
           <ErrorMessage text={t('common.error')} />
           <button className="button" type="button" onClick={load}>
@@ -63,51 +64,43 @@ export function Home({ t, language, client, onLanguage, onSignOut }: Props) {
           </button>
         </section>
       )}
-      {!account && !failed && <SlotsSkeleton t={t} />}
-      {loaded && (
-        <Slots t={t} account={loaded.account}>
-          <PickHere t={t} language={language} {...loaded} />
-        </Slots>
-      )}
-      <footer className="account">
+      <footer className={loaded ? 'account' : undefined}>
+        {loaded && <Usage t={t} account={loaded.account} />}
         <div className="who">
-          {!account && !failed && <WhoSkeleton />}
-          {account && (
-            <>
-              <strong title={account.email}>{account.email}</strong>
-              <span>{t('home.plan', { plan: t(`plans.name.${account.plan}`) })}</span>
-            </>
-          )}
+          {loaded && <span title={loaded.account.email}>{loaded.account.email}</span>}
+          <button
+            className="link"
+            type="button"
+            onClick={() => {
+              setSignOutFailed(false);
+              onSignOut().catch(() => setSignOutFailed(true));
+            }}
+          >
+            <Icon name="leave" />
+            {t('auth.signOut')}
+          </button>
         </div>
-        <button
-          className="link"
-          type="button"
-          onClick={() => {
-            setSignOutFailed(false);
-            onSignOut().catch(() => setSignOutFailed(true));
-          }}
-        >
-          {t('auth.signOut')}
-        </button>
         {signOutFailed && <ErrorMessage text={t('common.error')} />}
       </footer>
-    </>
+    </div>
   );
 }
 
-/** Cada producto vigilado es una etiqueta colgada; las libres están sin escribir. */
-function Slots({ t, account, children }: { t: Translate; account: Account; children: ReactNode }) {
-  const max = getPlanLimits(account.plan).maxActiveMonitors;
-  const usage = t('home.usage', { count: account.activeMonitors, max });
+const PLAN_ICONS = { FREE: 'sprout', PRO: 'bolt', AGENCY: 'layers' } as const;
+
+/** El plan, con su color, y cuánto queda de él. */
+function Usage({ t, account: { plan, activeMonitors } }: { t: Translate; account: Account }) {
+  const max = getPlanLimits(plan).maxActiveMonitors;
   return (
-    <section className="slots">
-      <ul className="rail" aria-hidden="true">
-        {Array.from({ length: SHOWN_TAGS }, (_, index) => (
-          <li key={index} className={index < account.activeMonitors ? 'slot slot-used' : 'slot'} />
-        ))}
-      </ul>
-      <p className="usage">{usage}</p>
-      {children}
-    </section>
+    <div className={`usage plan-${plan}`}>
+      <p className="plan">
+        <Icon name={PLAN_ICONS[plan]} />
+        {t('home.plan', { plan: t(`plans.name.${plan}`) })}
+      </p>
+      <p>{t('home.usage', { count: activeMonitors, max })}</p>
+      <div className="meter" aria-hidden="true">
+        <i style={{ width: `${Math.min(100, (100 * activeMonitors) / max)}%` }} />
+      </div>
+    </div>
   );
 }

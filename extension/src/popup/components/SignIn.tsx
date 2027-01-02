@@ -4,9 +4,10 @@ import { useRef, useState, type SyntheticEvent } from 'react';
 import type { Key, Translate } from '../../i18n/index.ts';
 import { checkEmail, readPendingLink, sendMagicLink, startGoogle, type PendingLink } from '../../lib/auth.ts';
 import { openPage } from '../../lib/page.ts';
-import { hasGoogle } from '../../lib/supabase.ts';
+import { canUseGoogle } from '../../lib/supabase.ts';
 import google from '../../assets/logos/google.svg';
 import { ErrorMessage } from './ErrorMessage.tsx';
+import { Tag } from './Tag.tsx';
 
 interface Props {
   t: Translate;
@@ -41,50 +42,57 @@ export function SignIn({ t, language, client, expired, initialEmail, onSent }: P
   };
 
   const enterWithGoogle = async () => {
+    if (sending) return;
     setError(null);
-    const url = await startGoogle(client, language).catch(() => null);
-    if (url) openPage(url);
-    else setError('auth.googleFailed');
+    setSending(true);
+    try {
+      const url = (await canUseGoogle()) ? await startGoogle(client, language) : null;
+      if (url) openPage(url);
+      else setError('auth.googleOff');
+    } catch {
+      setError('auth.googleFailed');
+    }
+    setSending(false);
   };
 
   return (
-    <form className="tag tag-coral" noValidate onSubmit={submit}>
-      <h1>{t(hasGoogle ? 'auth.titleAny' : 'auth.title')}</h1>
-      {expired ? <ErrorMessage text={t('errors.UNAUTHORIZED')} /> : <p>{t(hasGoogle ? 'auth.noPasswordAny' : 'auth.noPassword')}</p>}
-      {hasGoogle && (
-        <>
-          <button className="button button-google" type="button" onClick={enterWithGoogle}>
+    <>
+      <div className="intro">
+        <h1>{t('auth.titleAny')}</h1>
+        {expired ? <ErrorMessage text={t('errors.UNAUTHORIZED')} /> : <p>{t('auth.noPasswordAny')}</p>}
+      </div>
+      <Tag side="front">
+        <form noValidate onSubmit={submit}>
+          <button className="button button-google" type="button" aria-disabled={sending} onClick={enterWithGoogle}>
             <img src={google} alt="" width={20} height={20} />
             {t('auth.signInGoogle')}
           </button>
           <p className="or">{t('auth.orEmail')}</p>
-        </>
-      )}
-      <div className="field">
-        <label htmlFor="email">{t('auth.emailLabel')}</label>
-        <input
-          ref={input}
-          id="email"
-          name="email"
-          type="email"
-          required
-          autoComplete="email"
-          autoCapitalize="none"
-          spellCheck={false}
-          enterKeyHint="send"
-          value={email}
-          aria-invalid={error !== null && error !== 'auth.googleFailed'}
-          aria-describedby={error ? 'email-error' : undefined}
-          onChange={(event) => {
-            setEmail(event.target.value);
-            setError(null);
-          }}
-        />
-        {error && <ErrorMessage id="email-error" text={t(error)} />}
-      </div>
-      <button className="button" type="submit" aria-disabled={sending}>
-        {t(sending ? 'auth.sending' : 'auth.magicLink')}
-      </button>
-    </form>
+          <label htmlFor="email">{t('auth.emailLabel')}</label>
+          <input
+            ref={input}
+            id="email"
+            name="email"
+            type="email"
+            required
+            autoComplete="email"
+            autoCapitalize="none"
+            spellCheck={false}
+            enterKeyHint="send"
+            value={email}
+            aria-invalid={error !== null && !error.startsWith('auth.google')}
+            aria-describedby={error ? 'email-error' : undefined}
+            onChange={(event) => {
+              setEmail(event.target.value);
+              setError(null);
+            }}
+          />
+          {error && <ErrorMessage id="email-error" text={t(error)} />}
+          <button className="button button-ink" type="submit" aria-disabled={sending}>
+            {t(sending ? 'auth.sending' : 'auth.magicLink')}
+          </button>
+        </form>
+      </Tag>
+    </>
   );
 }

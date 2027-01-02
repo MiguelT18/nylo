@@ -42,12 +42,24 @@ Nada.
 - **Fecha de paso a revisión:** 2027-01-02
 - **Agente:** sesión Claude Code.
 - **Requisitos:** RF-01. Miguel la pidió el 2027-01-02 y se hizo en la extensión y en el panel.
-- **Qué se hizo:** botón en las dos entradas, vuelta por la misma página que el enlace del correo (`DEC-061`), aviso propio si se cancela y el inglés se conserva en una cuenta nueva. Oculto hasta que Google esté activado (`DEC-062`).
+- **Qué se hizo:** botón en las dos entradas, vuelta por la misma página que el enlace del correo (`DEC-061`), aviso propio si se cancela y el inglés se conserva en una cuenta nueva. En el panel, oculto hasta que Google esté activado (`DEC-062`); en la extensión, a la vista (`DEC-069`).
 - **Commits:** `feat(auth): continuar con Google en la extensión y el panel`.
 - **Comandos para comprobarlo:** `pnpm test`, `pnpm lint`, `pnpm typecheck` y `pnpm build`. En `pnpm dev`, el botón «dev» enseña «entrar» y «falla Google».
 - **Resultados obtenidos (2027-01-02):** pasan todas. Con Auth local y una credencial inventada, la petición llega a la dirección de Google con la vuelta correcta; no se visitó Google. Visto a 320, 360, 390 y 1280 px, en claro y oscuro.
 - **Falta de Miguel:** crear las credenciales y seguir los pasos de [`12`](12-despliegue-y-operacion.md#1-supabase). En producción, Google sigue desactivado.
 - **Sin probar:** entrar con una cuenta de Google de verdad.
+- **Revisor:** pendiente (otra sesión).
+
+### T-016 — Rediseño de la extensión
+
+- **Fecha de paso a revisión:** 2027-01-02
+- **Agente:** sesión Claude Code.
+- **Requisitos:** RF-01, RF-03 y RNF-02. Pedida por Miguel el 2027-01-02.
+- **Qué se hizo:** popup, página de vuelta del enlace y selector en la tienda con el estilo de la landing y el panel (`DEC-070`); un solo esqueleto con la sesión abierta; botón de Google siempre visible (`DEC-069`); cada producto vigilado enseña su valor, su estado y su última revisión.
+- **Commits:** `refactor(shared): compartir la hora relativa`, `feat(extension): dar al selector el estilo del panel` y `feat(extension): rediseñar el popup y enseñar Google`.
+- **Comandos para comprobarlo:** `pnpm test`, `pnpm lint`, `pnpm typecheck` y `pnpm build`. Todas las pantallas, en `pnpm dev:extension` y <http://localhost:5181/dev/popup.html>.
+- **Resultados obtenidos (2027-01-02):** pasan todas. Visto a 320 y 360 px, en claro y oscuro, y el selector a 360 y 1000 px. Con la extensión compilada en Edge: primer pintado con y sin sesión, salida, sin red, Google apagado (con la base de producción) y encendido (simulado).
+- **Sin probar:** entrar con una cuenta de Google, el popup desde el icono de la barra, Chrome, Brave y Opera, y lector de pantalla.
 - **Revisor:** pendiente (otra sesión).
 
 ### T-005.1 — Selector visual

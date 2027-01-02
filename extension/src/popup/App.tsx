@@ -4,19 +4,20 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { saveLanguage, translator, type Translate } from '../i18n/index.ts';
 import { saveAccountLanguage } from '@nylo/session';
 import { forgetPendingLink, restoreSession, type PendingLink, type Restored } from '../lib/auth.ts';
+import { rememberSession } from '../lib/first-paint.ts';
 import { SESSION_KEY } from '../lib/supabase.ts';
 import { CheckEmail } from './components/CheckEmail.tsx';
 import { ErrorMessage } from './components/ErrorMessage.tsx';
 import { Frame } from './components/Frame.tsx';
 import { Home } from './components/Home.tsx';
 import { SignIn } from './components/SignIn.tsx';
-import { FormSkeleton, HomeSkeleton } from './components/Skeleton.tsx';
+import { HomeSkeleton } from './components/Skeleton.tsx';
 
 /** Lo que se lee antes de pintar. La sesión puede tardar y se pide después. */
 export interface Start {
   language: Locale;
   pending: PendingLink | null;
-  /** Hay una sesión guardada: decide la forma del esqueleto. */
+  /** Hay una sesión guardada que comprobar. Sin ella no se espera nada: sale el formulario. */
   returning: boolean;
 }
 
@@ -72,7 +73,7 @@ interface AccessProps {
 function Access({ t, language, client, session, firstPending, returning, onSession, onLanguage }: AccessProps) {
   const [pending, setPending] = useState(firstPending);
   const [email, setEmail] = useState('');
-  const [problem, setProblem] = useState<Restored['problem'] | 'loading'>('loading');
+  const [problem, setProblem] = useState<Restored['problem'] | 'loading'>(returning ? 'loading' : null);
   const leaving = useRef(false);
 
   // También avisa si el enlace se abre en otra pestaña con el popup abierto.
@@ -82,6 +83,7 @@ function Access({ t, language, client, session, firstPending, returning, onSessi
       if (event === 'SIGNED_OUT') setProblem(leaving.current ? null : 'expired');
       if (event === 'SIGNED_IN') setPending(null);
       onSession(next);
+      rememberSession(next !== null);
     });
     return () => data.subscription.unsubscribe();
   }, [client, onSession]);
@@ -89,6 +91,7 @@ function Access({ t, language, client, session, firstPending, returning, onSessi
   useEffect(() => {
     void restoreSession(client, SESSION_KEY).then((restored) => {
       onSession(restored.session);
+      rememberSession(restored.session !== null);
       setProblem(restored.problem);
     });
   }, [client, onSession]);
@@ -104,7 +107,7 @@ function Access({ t, language, client, session, firstPending, returning, onSessi
   };
 
   if (session) return <Home t={t} language={language} client={client} onLanguage={onLanguage} onSignOut={signOut} />;
-  if (problem === 'loading') return returning ? <HomeSkeleton t={t} /> : <FormSkeleton t={t} />;
+  if (problem === 'loading') return <HomeSkeleton t={t} />;
   if (problem === 'offline') {
     return (
       <section className="notice">

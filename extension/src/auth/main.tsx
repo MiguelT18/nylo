@@ -5,6 +5,8 @@ import { type Key, readLanguage, saveLanguage, translator } from '../i18n/index.
 import { finishSignIn } from '../lib/auth.ts';
 import { supabase } from '../lib/supabase.ts';
 import { Frame } from '../popup/components/Frame.tsx';
+import { Icon } from '../popup/components/Icon.tsx';
+import { Tag } from '../popup/components/Tag.tsx';
 import '../popup/styles.css';
 
 const rootElement = document.getElementById('root');
@@ -36,13 +38,18 @@ function LinkResult() {
         void saveLanguage(next);
       }}
     >
-      <section className={result === 'entered' ? 'tag tag-coral' : 'tag tag-paper'} aria-live="polite">
+      <div className="intro" aria-live="polite">
         <h1>{t(title)}</h1>
         <p>{t(help)}</p>
-        <button className="button" type="button" onClick={() => window.close()}>
+      </div>
+      <Tag side={result === 'entered' ? 'front' : 'back'}>
+        <span className="stamp">
+          <Icon name={result === 'entered' ? 'ok' : 'error'} />
+        </span>
+        <button className="button button-ink" type="button" onClick={() => window.close()}>
           {t('auth.closeTab')}
         </button>
-      </section>
+      </Tag>
     </Frame>
   );
 }

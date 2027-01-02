@@ -1,3 +1,4 @@
+import { isGoogleOn } from '@nylo/session';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { storage } from './storage.ts';
 
@@ -15,5 +16,4 @@ export const supabase: SupabaseClient | null =
       })
     : null;
 
-/** El botón solo sale si el proyecto de Supabase tiene Google activado. */
-export const hasGoogle = import.meta.env.VITE_GOOGLE_SIGN_IN === 'true';
+export const canUseGoogle = (): Promise<boolean> => isGoogleOn(url ?? '', key ?? '');

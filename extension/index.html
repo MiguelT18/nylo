@@ -7,23 +7,32 @@
     <title>Nylo</title>
     <link rel="icon" href="/icons/icon16.png" sizes="16x16" type="image/png" />
     <link rel="icon" href="/icons/icon32.png" sizes="32x32" type="image/png" />
+    <script src="/first-paint.js"></script>
     <link rel="stylesheet" href="/src/popup/styles.css" />
   </head>
   <body>
     <div id="root">
-      <!-- Esqueleto hasta que React pinta. La misma forma que `FormSkeleton`. -->
-      <div class="shell" aria-hidden="true">
+      <!-- Hasta que React pinta: la cabecera y, con la sesión abierta, lo mismo que `HomeSkeleton`. -->
+      <div class="shell first-paint" aria-hidden="true">
         <header class="bar">
           <img class="logo" src="/src/assets/logos/nylo-logo-auto.svg" alt="" width="1319" height="436" />
           <span class="bone bone-switch"></span>
         </header>
-        <div class="tag tag-coral tag-still">
-          <span class="bone bone-title"></span>
-          <span class="bone bone-line"></span>
-          <span class="bone bone-line bone-short"></span>
-          <span class="bone bone-google" data-google="%VITE_GOOGLE_SIGN_IN%"></span>
-          <span class="bone bone-field"></span>
+        <div class="home">
+          <div class="here">
+            <div class="intro">
+              <span class="bone bone-title"></span>
+              <span class="bone bone-title bone-short"></span>
+              <span class="bone bone-text"></span>
+            </div>
+            <span class="bone bone-tag"></span>
+          </div>
           <span class="bone bone-button"></span>
+          <div class="account">
+            <span class="bone bone-text"></span>
+            <span class="bone bone-meter"></span>
+            <span class="bone bone-text bone-who"></span>
+          </div>
         </div>
       </div>
     </div>

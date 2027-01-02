@@ -1,22 +1,26 @@
-import { toPageUrl } from '@nylo/shared';
+import { type AlertRule, type Reading, readValue, toPageUrl } from '@nylo/shared';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Choice, SaveReply } from './messages.ts';
 
 export interface WatchedHere {
   id: string;
   title: string;
+  status: 'ACTIVE' | 'PAUSED' | 'ERROR';
+  reading: Reading;
+  lastCheckedAt: string | null;
 }
 
 /** Lo que ya se vigila en esta página; RLS solo deja ver lo propio. */
 export async function loadWatched(client: SupabaseClient, url: string): Promise<WatchedHere[]> {
   const { data } = await client
     .from('monitors')
-    .select('id, title')
+    .select('id, title, status, rule:alert_rule, value:last_value, lastCheckedAt:last_checked_at')
     .eq('url', url)
     .eq('is_shopify', false)
     .order('created_at')
+    .overrideTypes<(Omit<WatchedHere, 'reading'> & { rule: AlertRule; value: string })[], { merge: false }>()
     .throwOnError();
-  return data;
+  return data.map(({ rule, value, ...rest }) => ({ ...rest, reading: readValue(rule, value) }));
 }
 
 const KNOWN = [

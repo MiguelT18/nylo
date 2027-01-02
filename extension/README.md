@@ -4,7 +4,7 @@ Extensión de navegador construida con **React + TypeScript + Vite** en Manifest
 
 ## Responsabilidades
 
-- Login con Magic Link y con Google, si está activado (RF-01).
+- Login con Magic Link y con Google (RF-01). Si Google no está activado en Supabase, lo dice al pulsarlo (`DEC-069`).
 - Alta de monitores: detección Shopify o selector visual (RF-02, RF-03).
 - Lista y gestión de monitores: pausar, reanudar, eliminar, editar frecuencia, «Revisar ahora» (RF-04).
 - Mostrar estado (`ACTIVE`/`PAUSED`/`ERROR`) y `last_checked_at` (RNF-02).
@@ -55,8 +55,8 @@ extension/
 - `package.json` con React, TypeScript, Vite y `@supabase/supabase-js`.
 - `vite.config.ts` sirve el popup en el puerto `5181` y genera `dist/`. El build incluye el popup, `auth.html` y `background.js`; `vite.content.config.ts` genera aparte `selector.js`, en un solo archivo.
 - `public/manifest.json` es un Manifest V3 con el popup, los iconos, el service worker y los permisos `storage`, `activeTab` y `scripting`. Su `key` fija el identificador de la extensión en desarrollo, y `auth.html` es lo único accesible desde la web (`DEC-036`).
-- `pnpm dev:extension` (desde la raíz) sirve una vista previa web en `http://localhost:5181`; para cargar la extensión, ejecuta `pnpm build` y carga `extension/dist` en Chrome, Brave u Opera.
-- Variables de entorno públicas: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` y `VITE_GOOGLE_SIGN_IN` (ver `.env.example` raíz). Sin ellas, el popup avisa de que el acceso no está disponible. Para probar el acceso en local, ver [`supabase/README.md`](../supabase/README.md#probar-el-inicio-de-sesión).
+- `pnpm dev:extension` (desde la raíz) sirve una vista previa web en `http://localhost:5181`, y todas las pantallas con datos de ejemplo en <http://localhost:5181/dev/popup.html> (admite `?screen=` y `?lang=en`; no entra en el build); para cargar la extensión, ejecuta `pnpm build` y carga `extension/dist` en Chrome, Brave u Opera.
+- Variables de entorno públicas: `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` (ver `.env.example` raíz). Sin ellas, el popup avisa de que el acceso no está disponible. Para probar el acceso en local, ver [`supabase/README.md`](../supabase/README.md#probar-el-inicio-de-sesión).
 
 ## Manifest V3 (base)
 
