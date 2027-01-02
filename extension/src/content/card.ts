@@ -1,5 +1,6 @@
-import { formatMoney, getPlanLimits, type AlertRule, type IntervalHours, type Locale, type PlanTier, type Reading } from '@nylo/shared';
+import { getPlanLimits, type AlertRule, type IntervalHours, type Locale, type PlanTier } from '@nylo/shared';
 import type { Translate } from '../i18n/index.ts';
+import { describe } from '../lib/format.ts';
 import type { SaveReply } from '../lib/messages.ts';
 import { h, icon } from './dom.ts';
 import type { Target } from './reading.ts';
@@ -22,11 +23,6 @@ interface Props {
   onSave: (draft: Draft) => Promise<SaveReply>;
   onAnother: (title: string) => void;
   onClose: () => void;
-}
-
-export function describe(t: Translate, language: Locale, reading: Reading): string {
-  if (reading.kind === 'price') return formatMoney(reading.amount, reading.currency, language);
-  return reading.kind === 'stock' ? t(`stock.${reading.state}`) : '';
 }
 
 function options<Value extends string | number>(legend: string, name: string, chosen: Value, values: [Value, string][]) {
@@ -83,9 +79,11 @@ export function createCard(props: Props): HTMLElement {
 
   const fail = (message: string) => problem.replaceChildren(icon('alert'), message);
 
+  const paper = h('span', { class: 'paper', 'aria-hidden': 'true' });
   const card = h(
     'section',
     { class: 'card', role: 'dialog', 'aria-labelledby': 'value' },
+    paper,
     heading,
     // Solo si la tienda lo escribe de otra forma: repetirlo no dice nada.
     text.replace(/\s+/g, ' ') !== value.replace(/\s+/g, ' ') &&
@@ -125,7 +123,7 @@ export function createCard(props: Props): HTMLElement {
       const close = h('button', { class: 'button', type: 'button' }, t('monitors.selector.close'));
       close.addEventListener('click', onClose);
       const done = h('p', { class: 'done', role: 'status' }, icon('ok'), t(isReplacing ? 'monitors.selector.replaced' : 'monitors.selector.saved'));
-      card.replaceChildren(heading, title && !isReplacing ? h('p', { class: 'raw' }, title) : '', done, close);
+      card.replaceChildren(paper, heading, title && !isReplacing ? h('p', { class: 'raw' }, title) : '', done, close);
       close.focus();
     });
   });

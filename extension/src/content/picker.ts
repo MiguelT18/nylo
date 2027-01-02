@@ -1,7 +1,8 @@
 import type { Locale, PlanTier } from '@nylo/shared';
 import type { Translate } from '../i18n/index.ts';
+import { describe } from '../lib/format.ts';
 import type { Choice, SaveReply } from '../lib/messages.ts';
-import { createCard, describe } from './card.ts';
+import { createCard } from './card.ts';
 import { h, icon } from './dom.ts';
 import css from './picker.css?inline';
 import { guessTitle, readElement, resolveTarget, type Target } from './reading.ts';

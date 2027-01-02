@@ -17,7 +17,8 @@
     15px/1.4 system-ui,
     sans-serif;
   --coral: #ff8a5c;
-  --paper: #fffdfa;
+  --paper: #fff8f0;
+  --volume: linear-gradient(#ffac8a, #ff8a5c 55%, #f4794a);
   --ink: #1b1620;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -100,13 +101,14 @@ h2:focus-visible {
   max-width: min(320px, calc(100vw - 16px));
   padding: 10px 14px;
   border: 2px solid var(--ink);
-  border-radius: 10px;
+  border-radius: 14px;
   background: var(--paper);
+  box-shadow: 0 6px 16px #0003;
   font-weight: 600;
 }
 
 .label.known {
-  background: var(--coral);
+  background: var(--volume);
   font-size: 20px;
   font-weight: 800;
 }
@@ -137,38 +139,37 @@ svg {
   stroke-linejoin: round;
 }
 
+/* La píldora clara de la cabecera, con contorno para que se vea sobre cualquier tienda. */
 .bar {
   position: fixed;
   inset: auto 0 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  gap: 16px;
   width: fit-content;
   max-width: calc(100vw - 24px);
   margin-inline: auto;
-  padding: 12px 12px 12px 20px;
-  border: 2px solid var(--paper);
-  border-radius: 18px;
-  background: var(--ink);
-  box-shadow: 0 12px 32px #0006;
-  color: #fff8f0;
+  padding: 8px 8px 8px 24px;
+  border: 2px solid var(--ink);
+  border-radius: 99px;
+  background: radial-gradient(260px 70px at 30% 0, #ffdccb, #fff0) var(--paper);
+  box-shadow:
+    0 0 0 2px var(--paper),
+    0 12px 32px #0005;
   pointer-events: auto;
 }
 
 .bar h2 {
   font-size: 17px;
-  font-weight: 700;
+  font-weight: 750;
+  letter-spacing: -0.01em;
   line-height: 1.25;
 }
 
 .bar p {
-  color: #c9c0cf;
+  color: #5b5263;
   font-size: 13px;
-}
-
-.bar :focus-visible {
-  outline-color: var(--coral);
 }
 
 .cancel {
@@ -177,16 +178,17 @@ svg {
   align-items: center;
   gap: 8px;
   min-height: 44px;
-  padding: 0 14px;
+  padding: 0 16px;
   border: 0;
-  border-radius: 11px;
-  background: #3a3142;
+  border-radius: 99px;
+  background: var(--ink);
+  color: var(--paper);
   font-weight: 700;
   cursor: pointer;
 }
 
 .cancel:hover {
-  background: #4d4257;
+  background: #3a3145;
 }
 
 kbd {
@@ -206,20 +208,31 @@ kbd {
   width: min(340px, calc(100vw - 24px));
   max-height: 100vh;
   overflow-y: auto;
-  padding: 104px 24px 20px;
+  /* El hueco de los lados es para el contorno y la sombra. */
+  padding: 104px 28px 78px;
   pointer-events: auto;
-  filter: drop-shadow(0 10px 22px #0005);
   transform-origin: 50% 0;
   animation: hang 0.9s var(--ease);
 }
 
-.card::before {
+/* La etiqueta de precio del panel, con su contorno. */
+.paper {
   position: absolute;
   z-index: -1;
-  inset: 28px 0 0;
-  border-radius: 0 0 16px 16px;
-  background: radial-gradient(circle at 50% 30px, var(--paper) 8px, var(--ink) 9px 11px, var(--coral) 12px);
-  clip-path: polygon(0 38px, 24% 0, 76% 0, 100% 38px, 100% 100%, 0 100%);
+  inset: 24px 6px 16px;
+  filter: drop-shadow(1.5px 0 var(--ink)) drop-shadow(-1.5px 0 var(--ink)) drop-shadow(0 1.5px var(--ink))
+    drop-shadow(0 -1.5px var(--ink)) drop-shadow(0 6px 6px #0004);
+}
+
+.paper::before {
+  position: absolute;
+  inset: 0;
+  border-radius: 0 0 22px 22px;
+  background:
+    repeating-linear-gradient(90deg, var(--ink) 0 3px, #0000 3px 7px, var(--ink) 7px 8px, #0000 8px 13px) 50%
+      calc(100% - 16px) / 130px 24px no-repeat,
+    radial-gradient(circle at 50% 36px, var(--paper) 8px, var(--ink) 9px 11px, var(--coral) 12px);
+  clip-path: polygon(0 44px, 50% 0, 100% 44px, 100% 100%, 0 100%);
   content: '';
 }
 
@@ -229,7 +242,7 @@ kbd {
   inset-block-start: 0;
   inset-inline-start: calc(50% - 1px);
   width: 2px;
-  height: 52px;
+  height: 54px;
   background: var(--ink);
   content: '';
 }
@@ -277,11 +290,19 @@ legend {
 .field input {
   width: 100%;
   min-height: 46px;
-  padding: 0 12px;
+  padding: 0 14px;
   border: 2px solid var(--ink);
-  border-radius: 10px;
+  border-radius: 14px;
+  /* No se ve, salvo en alto contraste: ahí el sistema quita las sombras. */
+  outline: 2px solid #0000;
+  outline-offset: 0;
   background: var(--paper);
+  box-shadow: 0 0 0 0 var(--ink);
   color: var(--ink);
+}
+
+.field input:focus {
+  box-shadow: 0 0 0 3px var(--ink);
 }
 
 .options {
@@ -290,7 +311,7 @@ legend {
   margin-block-start: 5px;
   padding: 3px;
   border: 2px solid var(--ink);
-  border-radius: 10px;
+  border-radius: 14px;
 }
 
 .options label {
@@ -311,7 +332,7 @@ legend {
   display: grid;
   place-items: center;
   min-height: 36px;
-  border-radius: 6px;
+  border-radius: 9px;
   font-weight: 700;
 }
 
@@ -333,7 +354,7 @@ legend {
   min-height: 48px;
   padding: 0 20px;
   border: 2px solid var(--ink);
-  border-radius: 11px;
+  border-radius: 14px;
   background: var(--ink);
   color: #fff8f0;
   font-weight: 700;
@@ -395,6 +416,20 @@ legend {
   .refused {
     animation: refuse 0.25s;
   }
+
+  .field input {
+    transition: box-shadow 0.2s var(--ease);
+  }
+
+  .button,
+  .cancel {
+    transition: scale 0.2s var(--ease);
+  }
+
+  .button:active:not([aria-disabled='true']),
+  .cancel:active {
+    scale: 0.96;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -404,21 +439,33 @@ legend {
 }
 
 /* En una ventana baja, la etiqueta se acorta para que quepa el botón. */
-@media (max-height: 560px) {
+@media (max-height: 600px) {
   .card {
-    padding-block-start: 80px;
+    gap: 9px;
+    padding-block: 78px 56px;
   }
 
-  .card::before {
-    inset-block-start: 6px;
+  .paper {
+    inset-block: 4px 10px;
+  }
+
+  .paper::before {
+    background-size:
+      130px 16px,
+      auto;
   }
 
   .card::after {
-    height: 30px;
+    height: 34px;
   }
 }
 
 @media (max-width: 480px) {
+  .bar {
+    padding-inline-start: 20px;
+    border-radius: 30px;
+  }
+
   .card {
     inset-inline: 12px;
     width: auto;
@@ -427,7 +474,7 @@ legend {
 
 /* En alto contraste no hay fondos: el borde dibuja la etiqueta. */
 @media (forced-colors: active) {
-  .card::before {
+  .paper::before {
     border: 2px solid CanvasText;
     background: Canvas;
     clip-path: none;
