@@ -4,6 +4,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
+    <!-- El tema elegido, antes de pintar (lib/theme.ts). -->
+    <script>
+      const theme = localStorage.getItem('nylo-theme');
+      if (theme) document.querySelector('meta[name="color-scheme"]').content = theme;
+    </script>
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />

@@ -6,7 +6,7 @@ import { showWhereItWent } from './landing.ts';
 import { type Actions, manageProblem } from './manage.ts';
 import type { Monitor } from './monitors.ts';
 
-const RESULT_ICONS = { ok: 'ok', failed: 'error', wait: 'pending', paused: 'paused' } as const;
+const RESULT_ICONS = { ok: 'ok', failed: 'error', blocked: 'error', wait: 'pending', paused: 'paused' } as const;
 
 /** Lo que se hace con un producto sin abrir nada: revisarlo, pausarlo o reanudarlo. Cuenta el resultado en un aviso. */
 export function useProductAction(t: Translate, monitor: Monitor, actions: Actions, button: string) {

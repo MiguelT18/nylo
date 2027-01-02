@@ -21,6 +21,8 @@ export interface Notice {
   previous: string;
   /** El valor nuevo; `null` si el aviso es que ya no se puede leer. */
   next: string | null;
+  /** No se puede leer porque la tienda no deja a los robots. */
+  blocked: boolean;
   at: Date;
   /** El producto en el panel; sin él, no se enlaza. */
   panelUrl: string | null;
@@ -42,18 +44,19 @@ function show(rule: AlertRule, raw: string, language: Locale): string {
 const button = (url: string, label: string) =>
   `<a href="${escape(url)}" style="display: inline-block; padding: 14px 24px; border-radius: 12px; background: #ff8a5c; color: #1b1620; font-size: 16px; font-weight: 700; text-decoration: none">${escape(label)}</a>`;
 
-export function buildMessage({ title: rawTitle, url, rule, previous, next, at, panelUrl }: Notice, language: Locale): Message {
+export function buildMessage({ title: rawTitle, url, rule, previous, next, blocked, at, panelUrl }: Notice, language: Locale): Message {
   const texts = TEXTS[language];
   const title = oneLine(rawTitle);
   const before = show(rule, previous, language);
   const after = next === null ? null : show(rule, next, language);
+  const failure = texts[blocked ? 'failure.blocked' : 'failure.body'];
   const ruleName = texts[RULES[rule]];
   const date = `${new Intl.DateTimeFormat(language, { dateStyle: 'long', timeStyle: 'short', timeZone: 'UTC' }).format(at)} UTC`;
   const subject = texts[after === null ? 'failure.emailSubject' : 'alert.emailSubject'].replace('{title}', () => title);
 
   const lines =
     after === null
-      ? [texts['failure.body'], '', `${texts['alert.product']}: ${title}`, `${texts['failure.lastValue']}: ${before}`]
+      ? [failure, '', `${texts['alert.product']}: ${title}`, `${texts['failure.lastValue']}: ${before}`]
       : [
           `${texts['alert.product']}: ${title}`,
           `${texts['alert.before']}: ${before}`,
@@ -69,7 +72,7 @@ export function buildMessage({ title: rawTitle, url, rule, previous, next, at, p
 
   const main =
     after === null
-      ? `<p style="margin: 0 0 24px; font-size: 16px; line-height: 1.5">${escape(texts['failure.body'])}</p>
+      ? `<p style="margin: 0 0 24px; font-size: 16px; line-height: 1.5">${escape(failure)}</p>
       <p style="margin: 0 0 24px; color: #5b5263; font-size: 16px">${escape(texts['failure.lastValue'])}: ${escape(before)}</p>`
       : `<p style="margin: 0 0 4px; color: #5b5263; font-size: 16px">${escape(texts['alert.before'])}: ${escape(before)}</p>
       <p style="margin: 0 0 24px; font-size: 32px; line-height: 1.2; font-weight: 700">${escape(texts['alert.after'])}: ${escape(after)}</p>`;

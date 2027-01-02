@@ -1,5 +1,6 @@
 import { isShopifyHost } from '../../../../packages/shared/src/index.ts';
 import { isPublicAddress, isPublicUrl } from './address.ts';
+import { isAllowed } from './robots.ts';
 
 /** Por qué no se pudo leer. Con `final`, volver a intentarlo no serviría de nada. */
 export class ReadError extends Error {
@@ -62,42 +63,63 @@ async function assertAllowed(url: string, network: Network): Promise<void> {
   if (!addresses.every(isPublicAddress)) throw new ReadError('ADDRESS_NOT_ALLOWED', true);
 }
 
-/** El HTML de una página pública. Sigue las redirecciones comprobando cada salto. */
-export async function fetchPage(url: string, network: Network): Promise<string> {
-  const signal = AbortSignal.timeout(network.timeoutMs);
+/** Abre una dirección y sigue sus redirecciones, comprobando cada salto antes de darlo. */
+async function open(url: string, accept: string, network: Network, signal: AbortSignal, check: (url: string) => Promise<void>) {
   let current = url;
+  for (let hop = 0; hop <= MAX_REDIRECTS; hop += 1) {
+    // oxlint-disable-next-line no-await-in-loop
+    await check(current);
+    // oxlint-disable-next-line no-await-in-loop
+    const response = await network.fetch(current, {
+      headers: { 'user-agent': USER_AGENT, accept },
+      redirect: 'manual',
+      signal,
+    });
+    const location = response.headers.get('location');
+    if (response.status < 300 || response.status >= 400 || !location) return { response, url: current };
+    // oxlint-disable-next-line no-await-in-loop
+    await response.body?.cancel();
+    current = URL.parse(location, current)?.href ?? '';
+  }
+  throw new ReadError('TOO_MANY_REDIRECTS');
+}
+
+/** El `robots.txt` de cada tienda ya consultado: se pide una vez por lote. */
+export type Robots = Map<string, Promise<string>>;
+
+/** Sin archivo no hay límites. Si la tienda falla al darlo, no se sabe qué permite y no se lee. */
+async function fetchRobots(origin: string, network: Network, signal: AbortSignal): Promise<string> {
+  const { response } = await open(`${origin}/robots.txt`, 'text/plain', network, signal, (url) => assertAllowed(url, network));
+  if (!response.ok) {
+    await response.body?.cancel();
+    if (response.status >= 400 && response.status < 500 && response.status !== 429) return '';
+    throw new ReadError(`ROBOTS_HTTP_${response.status}`);
+  }
+  return new TextDecoder().decode(await readBody(response));
+}
+
+/** El HTML de una página pública que la tienda deja leer a los robots. */
+export async function fetchPage(url: string, network: Network, robots: Robots = new Map()): Promise<string> {
+  const signal = AbortSignal.timeout(network.timeoutMs);
   try {
-    for (let hop = 0; hop <= MAX_REDIRECTS; hop += 1) {
-      // oxlint-disable-next-line no-await-in-loop
-      await assertAllowed(current, network);
-      // oxlint-disable-next-line no-await-in-loop
-      const response = await network.fetch(current, {
-        headers: { 'user-agent': USER_AGENT, accept: 'text/html,application/xhtml+xml' },
-        redirect: 'manual',
-        signal,
-      });
-      const location = response.headers.get('location');
-      if (response.status >= 300 && response.status < 400 && location) {
-        // oxlint-disable-next-line no-await-in-loop
-        await response.body?.cancel();
-        current = URL.parse(location, current)?.href ?? '';
-        continue;
-      }
-      if (!response.ok) {
-        // oxlint-disable-next-line no-await-in-loop
-        await response.body?.cancel();
-        throw new ReadError(`HTTP_${response.status}`);
-      }
-      // Muchas tiendas mandan a la portada lo que ya no venden: ese precio es de otra cosa.
-      if (new URL(current).pathname === '/' && new URL(url).pathname !== '/') throw new ReadError('PRODUCT_GONE');
-      const contentType = response.headers.get('content-type') ?? '';
-      if (!/html/i.test(contentType)) throw new ReadError('NOT_HTML');
-      // oxlint-disable-next-line no-await-in-loop
-      return decode(await readBody(response), contentType);
+    const { response, url: final } = await open(url, 'text/html,application/xhtml+xml', network, signal, async (next) => {
+      await assertAllowed(next, network);
+      const { origin } = new URL(next);
+      const rules = robots.get(origin) ?? fetchRobots(origin, network, signal);
+      robots.set(origin, rules);
+      if (!isAllowed(await rules, next)) throw new ReadError('ROBOTS_NOT_ALLOWED', true);
+    });
+    if (!response.ok) {
+      await response.body?.cancel();
+      throw new ReadError(`HTTP_${response.status}`);
     }
+    // Muchas tiendas mandan a la portada lo que ya no venden: ese precio es de otra cosa.
+    if (new URL(final).pathname === '/' && new URL(url).pathname !== '/') throw new ReadError('PRODUCT_GONE');
+    const contentType = response.headers.get('content-type') ?? '';
+    if (!/html/i.test(contentType)) throw new ReadError('NOT_HTML');
+    return decode(await readBody(response), contentType);
   } catch (error) {
     if (error instanceof ReadError) throw error;
     throw new ReadError(signal.aborted ? 'TIMEOUT' : 'NETWORK');
   }
-  throw new ReadError('TOO_MANY_REDIRECTS');
 }

@@ -26,6 +26,10 @@ const PATHS = {
   back: 'M19 12H5M11 6l-6 6 6 6',
   open: 'M6 9l6 6 6-6',
   user: 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c0-4 3.5-6 8-6s8 2 8 6',
+  bubbles: 'M9 10a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM17 4a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM8 3.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z',
+  sun: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.500 17.5L5 19',
+  moon: 'M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z',
+  globe: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',
   leave: 'M14 4h5v16h-5M10 8l-4 4 4 4M6 12h9',
   out: 'M9 5H5v14h14v-4M13 5h6v6M19 5l-9 9',
   edit: 'M4 20l1-4L16 5l3 3L8 19zM13.5 7.5l3 3',
@@ -34,7 +38,7 @@ const PATHS = {
 
 export type IconName = keyof typeof PATHS;
 
-/** Siempre acompaña a un texto: por eso no se anuncia. */
+/** No se anuncia: lo acompaña un texto o el botón lleva su nombre. */
 export function Icon({ name, spin = false }: { name: IconName; spin?: boolean }) {
   return (
     <svg className={spin ? 'icon spin' : 'icon'} viewBox="0 0 24 24" aria-hidden="true">

@@ -102,6 +102,7 @@ Ver la matriz completa en [Planes y cuotas](08-planes-y-cuotas.md#pruebas-de-cuo
 | T-EDGE-08 | Dirección interna, también por redirección o DNS | No se abre ni se reintenta |
 | T-EDGE-09 | Tienda Shopify | Ninguna petición; si la página resulta serlo, no se reintenta |
 | T-EDGE-10 | Cambia la moneda, hay varios valores o el producto lleva a la portada | Lectura fallida; conserva `last_value` y no avisa |
+| T-EDGE-11 | El `robots.txt` de la tienda no permite la página | No se abre ni se reintenta; un solo aviso con el motivo |
 
 ## Casos de prueba — RLS y seguridad
 

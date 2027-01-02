@@ -183,5 +183,10 @@
   "auth.spam": "¿No llega? Mira en el correo no deseado.",
   "auth.expiredTitle": "Tu sesión caducó",
   "auth.expiredHelp": "Entra otra vez y volverás a donde estabas.",
-  "nav.account": "Tu cuenta"
+  "nav.account": "Tu cuenta",
+  "settings.theme.light": "Cambiar a tema claro",
+  "settings.theme.dark": "Cambiar a tema oscuro",
+  "settings.language.to.es": "Cambiar a español",
+  "settings.language.to.en": "Cambiar a inglés",
+  "nav.profile": "Tus datos"
 }

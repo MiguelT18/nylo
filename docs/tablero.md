@@ -29,8 +29,8 @@ Nada.
 - **Fecha de paso a revisión:** 2027-01-02
 - **Agente:** sesión Claude Code.
 - **Requisitos:** RF-04, RF-05, RNF-02 y RNF-04.
-- **Qué se hizo:** la función `check-monitors` reserva los monitores que tocan, lee su página, guarda la lectura y avisa por correo y, en los planes de pago, por Telegram. «Revisar ahora» del panel usa el mismo camino. Migración `0010` (`DEC-063` a `DEC-065`).
-- **Commits:** `feat(supabase): repartir y guardar las revisiones`, `feat(motor): revisar las tiendas y avisar de los cambios` y `feat(dashboard): revisar un producto al momento`.
+- **Qué se hizo:** la función `check-monitors` reserva los monitores que tocan, lee su página, guarda la lectura y avisa por correo y, en los planes de pago, por Telegram. «Revisar ahora» del panel usa el mismo camino. Respeta el `robots.txt` de cada tienda. Migración `0010` (`DEC-063` a `DEC-065` y `DEC-067`).
+- **Commits:** `feat(supabase): repartir y guardar las revisiones`, `feat(motor): revisar las tiendas y avisar de los cambios`, `feat(dashboard): revisar un producto al momento` y `feat(motor): respetar el robots.txt de cada tienda`.
 - **Comandos para comprobarlo:** `pnpm test`, `pnpm lint`, `pnpm typecheck`, `pnpm build`, `pnpm test:db` y `pnpm dlx deno@2 check supabase/functions/check-monitors/index.ts`.
 - **Resultados obtenidos (2027-01-02):** pasan todos. Con Deno, Supabase local, una tienda inventada y buzones de mentira: 12 productos en tres lotes, una bajada avisada por los dos canales, un 403 con reintento y una dirección interna rechazada. En el panel, con Edge: revisado, espera y fallo.
 - **Fuera de esta tarea:** Shopify (T-005, bloqueada; T-EDGE-01 y T-EDGE-02 van con ella), vincular Telegram (T-015) y «Revisar ahora» en la extensión, que aún no tiene lista de productos.
@@ -78,7 +78,7 @@ Nada.
   - **T-007.1, sesión:** enlace mágico, vuelta a la página pedida, enlace usado, sesión caducada, sin conexión, idioma guardado en la cuenta y cierre de sesión (`DEC-040`, `DEC-057`).
   - **T-007.2, lista:** Novedades y «Tus productos», con cuotas, estados, foto, edición, pausa, borrado y frecuencia de todos a la vez (`DEC-043` a `DEC-056`).
   - **T-007.3, detalle:** historial, gráfica y CSV; los 30 días de `FREE` los limita la base (`DEC-042`).
-- **Migraciones:** `0007` y `0008`, probadas en local. **No están en producción:** esperan la autorización de Miguel.
+- **Migraciones:** `0007` y `0008`, probadas en local y en producción desde el 2027-01-02.
 - **Commits:** los de ámbito `dashboard` desde `3e42385`, `refactor(auth): compartir el acceso entre la extensión y el panel`, `feat(supabase): guardar la foto de cada producto` y `fix(auth): reconocer siempre una sesión caducada`.
 - **Comandos para comprobarlo:** `pnpm test`, `pnpm lint`, `pnpm typecheck`, `pnpm build`, `python scripts/verify-docs.py` y, con Supabase local, `pnpm test:db`. `pnpm dev` muestra el panel con ejemplos; el botón «dev» enseña cada estado, también los de la entrada.
 - **Resultados obtenidos (2027-01-02):** pasan todas. Compilado contra Supabase local, con los correos en Mailpit: pedir el enlace, abrirlo en otra pestaña, volver a la página pedida, cambiar de idioma, salir en dos pestañas a la vez, enlace usado y sesión rechazada por el servidor. Visto a 320, 390 y 1280 px, en claro y oscuro.

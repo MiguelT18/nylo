@@ -14,7 +14,7 @@ Funciones serverless de Supabase (Deno/TypeScript). Se despliegan con `supabase 
 | `database.ts` | Las llamadas a la base (migración `0010`) |
 
 - **Cron:** `POST` con `x-cron-secret`; responde `202` y sigue en segundo plano.
-- **Revisar ahora:** `POST {"monitor_id": "…"}` con la sesión; responde `{"result": "ok" | "failed" | "wait" | "paused"}`.
+- **Revisar ahora:** `POST {"monitor_id": "…"}` con la sesión; responde `{"result": "ok" | "failed" | "blocked" | "wait" | "paused"}`.
 - **Reglas:** [`docs/05`](../../docs/05-procesos-de-negocio.md#p2--evaluación-periódica-y-disparo-de-alertas-cron). Shopify no recibe ninguna petición hasta tener autorización.
 - **Registro:** `check`, `batch` y `alert`, con `error_code` y sin correos ni secretos.
 - **Comprobar los tipos en Deno:** `pnpm dlx deno@2 check supabase/functions/check-monitors/index.ts`. Las versiones de `deno.json` deben coincidir con las del `package.json` raíz, que usan las pruebas.
@@ -33,7 +33,7 @@ Funciones serverless de Supabase (Deno/TypeScript). Se despliegan con `supabase 
 |---|---|
 | `alerts/` | `message.ts` (asunto, texto y HTML) y `send.ts` (Resend y Telegram, con reintentos) |
 | `i18n/` | Textos de los avisos en `es` y `en` |
-| `store/` | `address.ts` (qué direcciones se pueden abrir), `fetch-page.ts` y `read-page.ts` |
+| `store/` | `address.ts` (qué direcciones se pueden abrir), `robots.ts` (qué permite cada tienda), `fetch-page.ts` y `read-page.ts` |
 | `shopify/` | Pendiente (T-005) |
 
 La lógica de negocio pura (normalización de precios, reglas, cuotas) se importa de `packages/shared`.

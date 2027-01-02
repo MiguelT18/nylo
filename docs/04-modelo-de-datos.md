@@ -158,8 +158,8 @@ El esquema completo, enums, índices, trigger de alta de usuario, trigger de cuo
 - [`supabase/migrations/0001_init.sql`](../supabase/migrations/0001_init.sql)
 - [`supabase/migrations/0002_harden_quotas_and_permissions.sql`](../supabase/migrations/0002_harden_quotas_and_permissions.sql): cuotas, permisos, reintentos y RPC
 - [`supabase/migrations/0003_tune_policies_and_functions.sql`](../supabase/migrations/0003_tune_policies_and_functions.sql): RLS que resuelve el usuario una vez por consulta (`(select auth.uid())`) y `search_path` fijo en todas las funciones. Las políticas y funciones nuevas siguen la misma forma; una prueba lo comprueba
-- [`supabase/migrations/0007_limit_free_history.sql`](../supabase/migrations/0007_limit_free_history.sql): historial visible según el plan (`DEC-042`). **Probada en local; en producción, pendiente de que Miguel la autorice**
-- [`supabase/migrations/0008_add_monitor_photo.sql`](../supabase/migrations/0008_add_monitor_photo.sql): foto del producto (`DEC-048`). **Mismo estado que la `0007`**
+- [`supabase/migrations/0007_limit_free_history.sql`](../supabase/migrations/0007_limit_free_history.sql): historial visible según el plan (`DEC-042`).
+- [`supabase/migrations/0008_add_monitor_photo.sql`](../supabase/migrations/0008_add_monitor_photo.sql): foto del producto (`DEC-048`).
 
 ### Historial visible
 

@@ -4,11 +4,13 @@ import { buildMessage, type Notice } from '../functions/_shared/alerts/message.t
 import en from '../functions/_shared/i18n/en.json' with { type: 'json' };
 import es from '../functions/_shared/i18n/es.json' with { type: 'json' };
 import { isPublicAddress, isPublicUrl } from '../functions/_shared/store/address.ts';
+import { isAllowed } from '../functions/_shared/store/robots.ts';
 import type { Claimed, Database, Recipient } from '../functions/check-monitors/database.ts';
 import { createHandler, type Service } from '../functions/check-monitors/handler.ts';
 
 // Tiendas y personas de ejemplo: ninguna prueba sale a la red.
 const URL_A = 'https://tienda-ejemplo.com/p/1';
+const ROBOTS = 'https://tienda-ejemplo.com/robots.txt';
 const ID = '00000000-0000-4000-8000-000000000001';
 const USER = '00000000-0000-4000-8000-00000000000a';
 const SECRET = 'secreto-de-prueba';
@@ -62,6 +64,7 @@ function setup({
   pauseMs = 0,
 }: Options) {
   const visits: string[] = [];
+  const robots: string[] = [];
   const times: number[] = [];
   const sent: { url: string; headers: Record<string, string>; body: Record<string, unknown> }[] = [];
   const logs: Record<string, unknown>[] = [];
@@ -78,8 +81,12 @@ function setup({
     recipient: async () => ({ email: 'ana@ejemplo.test', language: 'es', plan_tier: 'FREE', telegram_chat_id: null, ...person }),
   };
   const shop = (async (url: string, init?: RequestInit) => {
-    visits.push(url);
-    times.push(performance.now());
+    if (url.endsWith('/robots.txt')) {
+      robots.push(url);
+    } else {
+      visits.push(url);
+      times.push(performance.now());
+    }
     const signal = init?.signal;
     return Promise.race([
       pages[url]?.() ?? page('', undefined, 404),
@@ -124,6 +131,7 @@ function setup({
   };
   return {
     visits,
+    robots,
     times,
     sent,
     logs,
@@ -221,6 +229,7 @@ describe('revisión programada', () => {
     const test = setup({ due: many, pages: { [URL_A]: () => page(price('19,99 €')) } });
     await test.cron();
     expect(test.visits).toEqual([URL_A]);
+    expect(test.robots).toEqual([ROBOTS]);
     expect(test.readings).toHaveLength(5);
     expect(test.batches()).toBe(1);
     await test.cron();
@@ -259,7 +268,7 @@ const failing = async (options: Options, due: Partial<Claimed> = {}) => {
   await test.cron();
   expect(test.readings).toEqual([]);
   expect(test.sent).toEqual([]);
-  return { code: test.codes()[0], final: test.failures[0]?.[1], visits: test.visits };
+  return { code: test.codes()[0], final: test.failures[0]?.[1], visits: test.visits, robots: test.robots };
 };
 
 describe('qué se lee de una tienda', () => {
@@ -284,8 +293,8 @@ describe('qué se lee de una tienda', () => {
 
   it('una tienda Shopify no recibe ninguna petición, y si resulta serlo, ni una más', async () => {
     const final = { code: 'SHOPIFY_NOT_ALLOWED', final: true };
-    expect(await failing({}, { is_shopify: true })).toEqual({ ...final, visits: [] });
-    expect(await failing({}, { url: 'https://x.myshopify.com/products/a' })).toEqual({ ...final, visits: [] });
+    expect(await failing({}, { is_shopify: true })).toEqual({ ...final, visits: [], robots: [] });
+    expect(await failing({}, { url: 'https://x.myshopify.com/products/a' })).toEqual({ ...final, visits: [], robots: [] });
     const pages = { [URL_A]: () => page(html('<p id="price">9 €</p>', '<script src="https://cdn.shopify.com/a.js"></script>')) };
     expect(await failing({ pages })).toMatchObject(final);
   });
@@ -293,14 +302,14 @@ describe('qué se lee de una tienda', () => {
   it.each(['http://localhost/p', 'http://127.0.0.1/p', 'http://[::1]/p', 'http://2130706433/p', 'https://tienda.com:8443/p', 'http://kong.internal/p', 'file:///etc/passwd'])(
     'no abre %s',
     async (url) => {
-      expect(await failing({}, { url })).toEqual({ code: 'ADDRESS_NOT_ALLOWED', final: true, visits: [] });
+      expect(await failing({}, { url })).toEqual({ code: 'ADDRESS_NOT_ALLOWED', final: true, visits: [], robots: [] });
     },
   );
 
   it('tampoco llega a la red interna por una redirección o por el DNS', async () => {
     const pages = { [URL_A]: () => redirect('http://169.254.169.254/latest/meta-data') };
-    expect(await failing({ pages })).toEqual({ code: 'ADDRESS_NOT_ALLOWED', final: true, visits: [URL_A] });
-    expect(await failing({ addresses: ['93.184.216.34', '10.0.0.5'] })).toMatchObject({ code: 'ADDRESS_NOT_ALLOWED', visits: [] });
+    expect(await failing({ pages })).toEqual({ code: 'ADDRESS_NOT_ALLOWED', final: true, visits: [URL_A], robots: [ROBOTS] });
+    expect(await failing({ addresses: ['93.184.216.34', '10.0.0.5'] })).toMatchObject({ code: 'ADDRESS_NOT_ALLOWED', visits: [], robots: [] });
   });
 
   it('sigue una redirección normal y entiende otra codificación', async () => {
@@ -309,6 +318,74 @@ describe('qué se lee de una tienda', () => {
     const test = setup({ pages: { [URL_A]: () => redirect(moved), [moved]: () => page(latin, 'text/html; charset=windows-1252') } });
     await test.cron();
     expect(test.readings).toEqual([[ID, '17,50 €']]);
+  });
+});
+
+const rules = (text: string) => () => page(text, 'text/plain');
+const ok = () => page(price('19,99 €'));
+
+describe('robots.txt', () => {
+  it('T-EDGE-11: si la tienda no lo permite, no abre la página, no insiste y dice por qué', async () => {
+    const options = { pages: { [ROBOTS]: rules('User-agent: *\nDisallow: /p/'), [URL_A]: ok }, givesUp: true };
+    const test = setup(options);
+    await test.cron();
+    expect(test.visits).toEqual([]);
+    expect(test.failures).toEqual([[ID, true, false]]);
+    expect(test.sent[0]?.body['text']).toContain(es['failure.blocked']);
+    expect(await setup(options).manual()).toEqual({ result: 'blocked' });
+  });
+
+  it.each([404, 403])('con un %i no hay límites', async (status) => {
+    const test = setup({ pages: { [ROBOTS]: () => page('', undefined, status), [URL_A]: ok } });
+    await test.cron();
+    expect(test.readings).toEqual([[ID, null]]);
+  });
+
+  it.each([
+    ['ROBOTS_HTTP_503', () => page('', undefined, 503)],
+    ['ROBOTS_HTTP_429', () => page('', undefined, 429)],
+    ['NETWORK', () => Promise.reject(new TypeError('sin red'))],
+    ['TIMEOUT', () => new Promise<Response>(() => undefined)],
+  ])('%s: sin saber qué permite, no lee y lo reintenta', async (code, answer) => {
+    expect(await failing({ pages: { [ROBOTS]: answer, [URL_A]: ok }, timeoutMs: 50 })).toMatchObject({ code, final: false, visits: [] });
+  });
+
+  it('una redirección a otra tienda se rige por las reglas de la otra', async () => {
+    const pages = {
+      [URL_A]: () => redirect('https://otra-ejemplo.com/p/1'),
+      'https://otra-ejemplo.com/robots.txt': rules('User-agent: NyloBot\nDisallow: /'),
+      'https://otra-ejemplo.com/p/1': ok,
+    };
+    expect(await failing({ pages })).toMatchObject({ code: 'ROBOTS_NOT_ALLOWED', visits: [URL_A] });
+  });
+
+  it.each([
+    ['', '/p', true],
+    ['<html>No existe</html>', '/p', true],
+    ['User-agent: *\nDisallow:', '/p', true],
+    ['User-agent: *\nDisallow: /', '/p', false],
+    ['User-agent: otro\nDisallow: /', '/p', true],
+    // Las reglas con nombre sustituyen a las generales.
+    ['User-agent: *\nDisallow: /\n\nUser-agent: nylobot/1.0\nDisallow: /cart', '/p', true],
+    ['User-agent: NyloBot\nDisallow: /p\nUser-agent: *\nAllow: /', '/p', false],
+    ['User-agent: NyloBot\n\nUser-agent: otro\nDisallow: /p # comentario', '/p', false],
+    ['User-agent: *\nDisallow: /a\nUser-agent: otro\nDisallow: /\nUser-agent: *\nDisallow: /p', '/p', false],
+    // Gana la más larga y, si empatan, la que permite.
+    ['User-agent: *\nDisallow: /\nAllow: /p/', '/p/1', true],
+    ['User-agent: *\nAllow: /p\nDisallow: /p', '/p', true],
+    ['User-agent: *\nDisallow: /*?sort=', '/p?a=1&sort=2', true],
+    ['User-agent: *\nDisallow: /*sort=', '/p?a=1&sort=2', false],
+    ['User-agent: *\nDisallow: /*.php$', '/p.php', false],
+    ['User-agent: *\nDisallow: /*.php$', '/p.php?a=1', true],
+    ['User-agent: *\nDisallow: /p$', '/p/1', true],
+    ['User-agent: *\nDisallow: /p$', '/p', false],
+    ['User-agent: *\nDisallow: /ab*ba$', '/aba', true],
+    ['User-agent: *\r\nDisallow: /café', '/caf%c3%a9/1', false],
+    ['User-agent: *\nDisallow: /\uD800p', '/p', false],
+    ['User-agent: *\nDisallow: /%7Eana', '/~ana', false],
+    ['User-agent: *\nDisallow: /P', '/p', true],
+  ])('%j con %s → %s', (text, path, expected) => {
+    expect(isAllowed(text, `https://tienda-ejemplo.com${path}`)).toBe(expected);
   });
 });
 
@@ -361,6 +438,7 @@ describe('mensajes', () => {
     rule: 'PRICE_DROP',
     previous: 'PVP:\n1.299,50 €',
     next: '999 €',
+    blocked: false,
     at: new Date('2027-01-02T10:00:00Z'),
     panelUrl: 'https://panel.ejemplo.test/monitors/1',
   };

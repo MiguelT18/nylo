@@ -99,6 +99,7 @@ CADA 1 hora (ejecución programada del sistema):
    - Shopify: no se hace ninguna petición hasta tener su autorización (`IDEA-015`, T-005). Si una página resulta ser de Shopify, no se vuelve a abrir. Después: `GET {url}.json`; variante principal; precio y `available`.
    - No Shopify: `GET {url}` y aplicar `css_selector`. Es un fallo que el elemento no exista, esté vacío, haya varios con valores distintos, la tienda redirija a su portada o el precio venga en otra moneda (`DEC-065`).
    - Solo se abren páginas públicas: cada dirección y cada redirección se comprueban, por nombre y por IP (`DEC-064`).
+   - Antes de abrir una página se consulta el `robots.txt` de su tienda, una vez por lote, también tras una redirección. Si no la permite, no se abre ni se reintenta, y el aviso dice el motivo (`DEC-067`).
 4. **Fallo de extracción:** `status = 'ERROR'`; **no** se actualiza `last_value`, **no** se inserta historial y se conserva `last_checked_at` previo. Se suma 1 a `failed_attempts`:
    - fallos 1 a 3: `retry_at = NOW() + 1 hora`; el estado `ERROR` ya es visible, pero todavía no se envía aviso;
    - fallo 4: `retry_at = NULL`, se avisa al usuario y no se vuelve a intentar hasta que actúe.

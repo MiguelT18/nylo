@@ -12,8 +12,8 @@ export interface Patch {
   photo?: string | null;
 }
 
-/** `wait`: se revisó hace menos de un minuto. `paused`: se lee, pero ya no cabe entre los activos del plan. */
-export type CheckResult = 'ok' | 'failed' | 'wait' | 'paused';
+/** `blocked`: la tienda no deja que la lean los robots. `wait`: se revisó hace menos de un minuto. `paused`: se lee, pero ya no cabe entre los activos del plan. */
+export type CheckResult = 'ok' | 'failed' | 'blocked' | 'wait' | 'paused';
 
 /** Lo que se puede hacer con un producto. Falla si la base no lo acepta. */
 export interface Actions {

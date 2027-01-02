@@ -183,5 +183,10 @@
   "auth.spam": "Nothing yet? Check your spam folder.",
   "auth.expiredTitle": "Your session expired",
   "auth.expiredHelp": "Sign in again and you'll be back where you were.",
-  "nav.account": "Your account"
+  "nav.account": "Your account",
+  "settings.theme.light": "Switch to light theme",
+  "settings.theme.dark": "Switch to dark theme",
+  "settings.language.to.es": "Switch to Spanish",
+  "settings.language.to.en": "Switch to English",
+  "nav.profile": "Your details"
 }

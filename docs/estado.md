@@ -19,7 +19,7 @@
 |---|---|
 | Documentación (`docs/01`–`14`, ADRs, trazabilidad, proceso) | Completa para el MVP |
 | Árbol de directorios (`extension/`, `dashboard/`, `packages/shared/`, `supabase/`, `scripts/`, `.github/`) | Creado con READMEs de módulo y `.gitkeep` |
-| Esquema SQL y RLS (`supabase/migrations/0001` a `0010`) | Probado con PGlite (`pnpm test`) y en Supabase local (`pnpm test:db`). **De `0007` a `0010` no están en producción:** esperan la autorización de Miguel y deben aplicarse antes de desplegar el panel o la extensión |
+| Esquema SQL y RLS (`supabase/migrations/0001` a `0010`) | Probado con PGlite (`pnpm test`) y en Supabase local (`pnpm test:db`). Todas están en producción desde el 2027-01-02 |
 | Diccionarios i18n `es`/`en` en extensión y panel | Creados, con paridad verificada; la extensión ya cambia de idioma |
 | Script de verificación documental (`scripts/verify-docs.py`) | Creado y ejecutado |
 | Repositorio Git (`.git`, `main`, `dev`) | Publicado en `origin`; hooks en `.githooks/`, hook Stop en `.claude/settings.json` y CI en `.github/workflows/ci.yml` |
@@ -33,14 +33,12 @@
 ## Siguiente paso
 
 1. Revisar T-004 (inicio de sesión), T-005.1 (selector visual), T-006 (motor), T-007 (panel), T-011 (landing), T-013 (lectura de stock) y T-014 (20 tiendas) en otra sesión.
-2. Desplegar el motor, con autorización de Miguel: migraciones, secretos, función y cron ([pasos](12-despliegue-y-operacion.md#3-programación-del-motor-de-revisión)). Necesita su cuenta de Resend y, para Telegram, un bot y T-015. En la [prueba de T-014](11-pruebas-y-validacion.md#prueba-con-20-tiendas-que-no-son-shopify-t-014) se leyó el precio en 18 de 20 tiendas.
-3. Autorización de Miguel para aplicar de `0007` a `0010` en producción, antes de desplegar el panel o la extensión.
-4. **Respuesta de Shopify**, que bloquea T-005: la autorización se pidió el 2026-12-31 y no hay plazo ([riesgo](03-arquitectura.md#lectura-automática-de-tiendas-shopify)). Mientras tanto, **ninguna petición a tiendas Shopify, tampoco de prueba**. El botón de Google (T-012, en revisión) está hecho y oculto: falta que Miguel cree las credenciales ([pasos](12-despliegue-y-operacion.md#1-supabase)).
+2. Desplegar el motor, con autorización de Miguel: secretos, función y cron ([pasos](12-despliegue-y-operacion.md#3-programación-del-motor-de-revisión)). Necesita su cuenta de Resend y, para Telegram, un bot y T-015. En la [prueba de T-014](11-pruebas-y-validacion.md#prueba-con-20-tiendas-que-no-son-shopify-t-014) se leyó el precio en 18 de 20 tiendas.
+3. **Respuesta de Shopify**, que bloquea T-005: la autorización se pidió el 2026-12-31 y no hay plazo ([riesgo](03-arquitectura.md#lectura-automática-de-tiendas-shopify)). Mientras tanto, **ninguna petición a tiendas Shopify, tampoco de prueba**. El botón de Google (T-012, en revisión) está hecho y oculto: falta que Miguel cree las credenciales ([pasos](12-despliegue-y-operacion.md#1-supabase)).
 
 ## Pendientes
 
 - Implementar alta en Shopify, webhook MoR y vinculación de Telegram (T-005, T-008 y T-015).
-- Decidir si el motor consulta el `robots.txt` de cada tienda antes de leerla; hoy no lo hace.
 - Preparar Auth en producción antes de usar la extensión o el panel con él: dirección de vuelta, plantillas y SMTP ([`12`](12-despliegue-y-operacion.md#1-supabase)).
 - Landing: dominio propio (T-011).
 - Validación con 10 tiendas Shopify y 5 no Shopify; envío a Chrome Web Store (T-009).

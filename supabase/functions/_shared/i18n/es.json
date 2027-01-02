@@ -10,6 +10,7 @@
   "alert.openPanel": "Ver el historial",
   "failure.emailSubject": "No podemos leer: {title}",
   "failure.body": "Lo hemos intentado varias veces y no hay manera, así que hemos dejado de revisarlo. Abre la tienda y vuelve a elegir el dato con la extensión.",
+  "failure.blocked": "Esta tienda no deja que los robots lean la página, así que hemos dejado de revisarla.",
   "failure.lastValue": "Último valor",
   "monitors.rule.any": "Cualquier cambio",
   "monitors.rule.priceDrop": "Bajada de precio",

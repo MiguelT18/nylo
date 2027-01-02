@@ -10,6 +10,7 @@
   "alert.openPanel": "View history",
   "failure.emailSubject": "We can't read: {title}",
   "failure.body": "We tried several times without luck, so we've stopped checking it. Open the store and choose the value again with the extension.",
+  "failure.blocked": "This store doesn't let robots read the page, so we've stopped checking it.",
   "failure.lastValue": "Last value",
   "monitors.rule.any": "Any change",
   "monitors.rule.priceDrop": "Price drop",

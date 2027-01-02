@@ -33,6 +33,15 @@
   --swing: linear(0, 0.1, 0.36, 0.7, 1.02, 1.24, 1.32, 1.28, 1.15, 0.99, 0.87, 0.82, 0.84, 0.91, 0.99, 1.05, 1.07, 1.06, 1.03, 1, 0.98, 0.98, 0.99, 1);
 }
 
+/* El tema elegido a mano; sin elegir, el del sistema. */
+:root:has(> head > meta[name='color-scheme'][content='dark']) {
+  color-scheme: dark;
+}
+
+:root:has(> head > meta[name='color-scheme'][content='light']) {
+  color-scheme: light;
+}
+
 /* Cuánto contorno del campo está ya dibujado. */
 @property --sweep {
   syntax: '<percentage>';
@@ -351,64 +360,185 @@ h1:focus {
   outline-offset: 1px;
 }
 
-/* El plan abre la cuenta. */
-.who {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  min-height: 2.75rem;
-  margin-inline-end: -0.6rem;
-  padding: 0 0.6rem;
-  border: 0;
-  border-radius: 0.9rem;
-  background: none;
-  color: var(--text);
+/* La cuenta: un botón fijo en la esquina y sus burbujas, que suben rebotando. */
+.orb {
+  position: fixed;
+  inset: auto 0.75rem 0.75rem auto;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 2px solid var(--cream);
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 0.4rem 1.2rem #00000040;
+  color: var(--cream);
   font: inherit;
+  font-size: 1.15rem;
   cursor: pointer;
 }
 
-.who > .icon:last-child {
-  color: var(--muted);
-  font-size: 0.95rem;
+.orb > .icon {
+  grid-area: 1 / 1;
 }
 
-.who:hover > .icon:last-child {
-  color: var(--text);
+.orb > .icon:last-child,
+.orb:has(+ :popover-open) > .icon:first-child {
+  opacity: 0;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .who > .icon:last-child {
-    transition: rotate 0.25s var(--ease);
-  }
+.orb:has(+ :popover-open) > .icon:last-child {
+  opacity: 1;
 }
 
-.who:has(+ :popover-open) > .icon:last-child {
-  rotate: 180deg;
+.bubbles {
+  position: fixed;
+  inset: auto 0.75rem 4rem auto;
+  margin: 0;
+  padding: 0.25rem;
+  overflow: visible;
+  border: 0;
+  background: none;
 }
 
-.account p,
-.account > div {
-  display: flex;
-  align-items: center;
+.bubbles ul {
+  display: grid;
   gap: 0.6rem;
-  padding: 0.5rem 0.6rem;
 }
 
-.account p .icon {
-  color: var(--muted);
+.bubble {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  background: var(--card);
+  box-shadow: var(--lift);
+  color: var(--text);
+  font: inherit;
+  font-size: 1.2rem;
+  cursor: pointer;
 }
 
-.account strong {
+.bubble:hover,
+.bubble:has(+ :popover-open) {
+  border-color: transparent;
+  background: var(--volume);
+  box-shadow: var(--relief);
+  color: var(--ink);
+}
+
+.bubble.leave {
+  color: var(--danger);
+}
+
+.bubble.leave:hover {
+  background: var(--danger);
+  color: var(--card);
+}
+
+.code {
+  position: absolute;
+  inset: auto -0.25rem -0.15rem auto;
+  padding: 0 0.25rem;
+  border-radius: 99rem;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 0.6rem;
+  font-weight: 750;
+}
+
+/* Quién eres, en otra burbuja al lado. */
+.card-bubble {
+  position: fixed;
+  inset: auto 4.25rem 4rem auto;
+  margin: 0;
+  max-width: min(18rem, calc(100vw - 5.5rem));
+  padding: 0.7rem 1rem;
+  border: 1px solid var(--rule);
+  border-radius: 1.4rem;
+  background: var(--card);
+  box-shadow: var(--lift);
+  color: var(--text);
   overflow-wrap: anywhere;
 }
 
-.account > div {
-  justify-content: space-between;
-  min-height: 3rem;
-  border-block: 1px solid var(--rule);
-  margin-block: 0.2rem 0.3rem;
-  color: var(--muted);
-  font-weight: 600;
+.card-bubble:popover-open {
+  display: grid;
+  gap: 0.2rem;
+}
+
+@supports (position-area: inline-start) {
+  .card-bubble {
+    inset: auto;
+    margin-inline-end: 0.6rem;
+    position-area: inline-start;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .orb {
+    transition: scale 0.5s var(--swing);
+  }
+
+  .orb:active {
+    scale: 0.85;
+  }
+
+  .orb > .icon {
+    transition: opacity 0.2s, rotate 0.3s var(--ease);
+  }
+
+  .orb:has(+ :popover-open) > .icon:last-child {
+    rotate: 90deg;
+  }
+
+  .bubbles:popover-open li {
+    animation: bubble-up 0.7s linear(0, 0.45 15%, 1.18 32%, 0.92 48%, 1.06 64%, 0.98 80%, 1) both;
+    animation-delay: calc(var(--order) * 55ms);
+  }
+
+  .card-bubble:popover-open {
+    animation: bubble-pop 0.5s linear(0, 0.5 18%, 1.12 38%, 0.96 58%, 1.02 76%, 1) both;
+  }
+
+  .bubble {
+    transition: scale 0.4s var(--swing);
+  }
+
+  .bubble:active {
+    scale: 0.85;
+  }
+}
+
+@keyframes bubble-up {
+  from {
+    opacity: 0;
+    scale: 0.2;
+    translate: 0 calc((var(--order) + 1) * 3.35rem);
+  }
+}
+
+@keyframes bubble-pop {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+
+/* En el móvil, por encima del menú de abajo. */
+@media (width < 44rem) {
+  .orb {
+    inset-block-end: calc(5rem + env(safe-area-inset-bottom));
+  }
+
+  .bubbles {
+    inset-block-end: calc(8.25rem + env(safe-area-inset-bottom));
+  }
 }
 
 /* La entrada: una etiqueta grande que cuelga de la cabecera y se da la vuelta al enviar el enlace. */
@@ -715,7 +845,7 @@ h1:focus {
 /* En el móvil, el menú baja a donde llega el pulgar. */
 @media (width < 44rem) {
   .shell {
-    padding-block-end: 7.5rem;
+    padding-block-end: 9rem;
   }
 
   .bar nav {
@@ -2095,7 +2225,7 @@ h3 {
 
 @media (width < 44rem) {
   .toaster {
-    inset-block-end: calc(5rem + env(safe-area-inset-bottom));
+    inset-block-end: calc(8.25rem + env(safe-area-inset-bottom));
   }
 }
 

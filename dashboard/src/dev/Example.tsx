@@ -118,7 +118,7 @@ export default function Example() {
     ...PLANS.map((value) => [value, plan === value, () => setPlan(value)] as const),
     ...LANGUAGES.map((value) => [value, language === value, () => setLanguage(value)] as const),
     ...THEMES.map(
-      (value) => [value, null, () => document.documentElement.style.setProperty('color-scheme', value)] as const,
+      (value) => [value, null, () => document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', value)] as const,
     ),
     ...ACCESS.map(
       (value) =>

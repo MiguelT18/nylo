@@ -1,7 +1,7 @@
 import { type AlertRule, evaluateAlert, getPlanLimits, readValue } from '../../../packages/shared/src/index.ts';
 import { buildMessage } from '../_shared/alerts/message.ts';
 import { type Channels, sendEmail, sendTelegram } from '../_shared/alerts/send.ts';
-import { fetchPage, type Network, ReadError } from '../_shared/store/fetch-page.ts';
+import { fetchPage, type Network, ReadError, type Robots } from '../_shared/store/fetch-page.ts';
 import { type Page, parsePage } from '../_shared/store/read-page.ts';
 import type { Claimed, Database } from './database.ts';
 
@@ -17,13 +17,18 @@ export interface Engine {
   log(entry: Record<string, unknown>): void;
 }
 
-export type Outcome = 'ok' | 'failed' | 'wait' | 'paused';
+/** `blocked`: la tienda no deja que los robots lean esa página. */
+export type Outcome = 'ok' | 'failed' | 'blocked' | 'wait' | 'paused';
 
-export type Pages = Map<string, Promise<Page>>;
+/** Lo ya pedido en un lote, para no pedirlo dos veces. */
+class Visited {
+  readonly pages = new Map<string, Promise<Page>>();
+  readonly robots: Robots = new Map();
+}
 
 /** Quien vigila el precio y el stock de un producto solo abre su página una vez. */
-function openPage(url: string, pages: Pages, { network }: Engine): Promise<Page> {
-  const open = pages.get(url) ?? fetchPage(url, network).then(parsePage);
+function openPage(url: string, { pages, robots }: Visited, { network }: Engine): Promise<Page> {
+  const open = pages.get(url) ?? fetchPage(url, network, robots).then(parsePage);
   pages.set(url, open);
   return open;
 }
@@ -37,10 +42,10 @@ function changedCurrency(rule: AlertRule, previous: string, next: string): boole
   );
 }
 
-async function read(monitor: Claimed, pages: Pages, engine: Engine): Promise<string> {
+async function read(monitor: Claimed, visited: Visited, engine: Engine): Promise<string> {
   if (monitor.is_shopify) throw new ReadError('SHOPIFY_NOT_ALLOWED', true);
   if (!monitor.css_selector) throw new ReadError('SELECTOR_NOT_ALLOWED', true);
-  const value = (await openPage(monitor.url, pages, engine))(monitor.css_selector);
+  const value = (await openPage(monitor.url, visited, engine))(monitor.css_selector);
   // «No lo sé» no es un valor nuevo (DEC-039): se conserva el último bueno.
   if (readValue(monitor.alert_rule, value).kind === 'unknown') throw new ReadError('VALUE_NOT_CLEAR');
   if (changedCurrency(monitor.alert_rule, monitor.last_value, value)) throw new ReadError('CURRENCY_CHANGED');
@@ -48,7 +53,7 @@ async function read(monitor: Claimed, pages: Pages, engine: Engine): Promise<str
 }
 
 /** Avisa a su dueño. Un envío que falla se anota y no deshace nada. */
-async function notify(monitor: Claimed, next: string | null, { database, channels, panelUrl, log }: Engine): Promise<void> {
+async function notify(monitor: Claimed, next: string | null, blocked: boolean, { database, channels, panelUrl, log }: Engine): Promise<void> {
   const entry = { event: 'alert', monitor_id: monitor.id, user_id: monitor.user_id };
   try {
     const person = await database.recipient(monitor.user_id);
@@ -60,6 +65,7 @@ async function notify(monitor: Claimed, next: string | null, { database, channel
         rule: monitor.alert_rule,
         previous: monitor.last_value,
         next,
+        blocked,
         at: new Date(monitor.attempted_at),
         panelUrl: panelUrl ? `${panelUrl.replace(/\/+$/, '')}/monitors/${monitor.id}` : null,
       },
@@ -80,7 +86,7 @@ async function notify(monitor: Claimed, next: string | null, { database, channel
 }
 
 /** Revisa un monitor ya reservado. No lanza por un fallo de la tienda: lo anota. */
-export async function review(monitor: Claimed, engine: Engine, { manual = false, pages = new Map() as Pages } = {}): Promise<Outcome> {
+export async function review(monitor: Claimed, engine: Engine, { manual = false, visited = new Visited() } = {}): Promise<Outcome> {
   const { database, later, log } = engine;
   const started = Date.now();
   const finish = (outcome: Outcome | 'stale', error_code?: string) =>
@@ -95,13 +101,14 @@ export async function review(monitor: Claimed, engine: Engine, { manual = false,
 
   let value: string;
   try {
-    value = await read(monitor, pages, engine);
+    value = await read(monitor, visited, engine);
   } catch (error) {
     const { code, final } = error instanceof ReadError ? error : new ReadError('UNEXPECTED');
+    const blocked = code === 'ROBOTS_NOT_ALLOWED';
     const gaveUp = await database.saveFailure(monitor, final, manual);
-    if (gaveUp) later(notify(monitor, null, engine));
+    if (gaveUp) later(notify(monitor, null, blocked, engine));
     finish(gaveUp === null ? 'stale' : 'failed', code);
-    return gaveUp === null ? 'wait' : 'failed';
+    return gaveUp === null ? 'wait' : blocked ? 'blocked' : 'failed';
   }
 
   const alert = evaluateAlert({ rule: monitor.alert_rule, previousValue: monitor.last_value, nextValue: value });
@@ -112,7 +119,7 @@ export async function review(monitor: Claimed, engine: Engine, { manual = false,
     return 'wait';
   }
   // Se avisa con el valor ya guardado: un envío fallido no repite el aviso para siempre.
-  if (alert.notify) later(notify(monitor, value, engine));
+  if (alert.notify) later(notify(monitor, value, false, engine));
   const outcome = status === 'PAUSED' ? 'paused' : 'ok';
   finish(outcome, alert.error ?? undefined);
   return outcome;
@@ -122,20 +129,20 @@ export async function review(monitor: Claimed, engine: Engine, { manual = false,
 export async function reviewDue(limit: number, engine: Engine): Promise<number> {
   const due = await engine.database.claimDue(limit);
   const stores = Map.groupBy(due, ({ url }) => URL.parse(url)?.hostname ?? '');
-  const pages: Pages = new Map();
+  const visited = new Visited();
 
   await Promise.all(
     [...stores.values()].map(async (monitors) => {
       let previousUrl: string | undefined;
       for (const monitor of monitors) {
-        if (previousUrl !== undefined && !pages.has(monitor.url)) {
+        if (previousUrl !== undefined && !visited.pages.has(monitor.url)) {
           // oxlint-disable-next-line no-await-in-loop
           await new Promise((resolve) => setTimeout(resolve, engine.pauseMs));
         }
         previousUrl = monitor.url;
         try {
           // oxlint-disable-next-line no-await-in-loop
-          await review(monitor, engine, { pages });
+          await review(monitor, engine, { visited });
         } catch {
           // Un fallo de la base con uno no detiene a los demás.
           engine.log({ event: 'check', monitor_id: monitor.id, user_id: monitor.user_id, error_code: 'NOT_SAVED' });

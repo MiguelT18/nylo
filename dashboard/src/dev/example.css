@@ -2,7 +2,8 @@
 .example {
   position: fixed;
   z-index: 1;
-  inset: auto 0.75rem 0.75rem auto;
+  /* A la izquierda del botón de la cuenta. */
+  inset: auto 4.1rem 0.75rem auto;
   color: #fff8f0;
   font-size: 0.8rem;
 }
