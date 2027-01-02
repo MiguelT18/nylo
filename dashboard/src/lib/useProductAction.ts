@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { toast } from '../components/Toast.tsx';
 import type { Translate } from '../i18n/index.ts';
 import { restoreFocus } from './focus.ts';
+import { showWhereItWent } from './landing.ts';
 import { type Actions, manageProblem } from './manage.ts';
 import type { Monitor } from './monitors.ts';
 
@@ -17,11 +18,13 @@ export function useProductAction(t: Translate, monitor: Monitor, actions: Action
     try {
       await work();
       await actions.refresh();
+      if (kind === 'status') showWhereItWent(monitor.id);
     } catch (error) {
       toast(t(manageProblem(error)), 'error');
     }
     setBusy(null);
-    restoreFocus(button);
+    // Si la fila se fue a otro grupo, la página ya va hacia ella con suavidad.
+    restoreFocus(button, { preventScroll: kind === 'status' });
   };
 
   const { check } = actions;
