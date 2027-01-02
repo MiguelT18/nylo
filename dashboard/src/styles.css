@@ -82,6 +82,14 @@ html {
   scroll-padding-top: 6rem;
 }
 
+/* En portátil y escritorio todo va un punto más pequeño; en porcentaje, para respetar
+   el tamaño de letra elegido en el navegador. */
+@media (width >= 44rem) {
+  html {
+    font-size: 93.75%;
+  }
+}
+
 ::selection {
   background: var(--coral);
   color: var(--ink);
@@ -633,7 +641,7 @@ a.bubble {
 
 .access h1 {
   max-width: 12ch;
-  font-size: clamp(2.35rem, 1.5rem + 4vw, 4.75rem);
+  font-size: clamp(2.35rem, 1.5rem + 2.75vw, 3.75rem);
 }
 
 .gate {
@@ -1075,7 +1083,7 @@ img.photo {
 
 .overview:not(.products) .intro h1 {
   max-width: 20ch;
-  font-size: clamp(2.35rem, 1.5rem + 4vw, 4.75rem);
+  font-size: clamp(2.35rem, 1.5rem + 2.75vw, 3.75rem);
 }
 
 .intro p {
@@ -3157,13 +3165,13 @@ td small {
 
 .overview:not(.products) .intro .bone-title {
   width: min(34rem, 90%);
-  height: calc(2.04 * clamp(2.35rem, 1.5rem + 4vw, 4.75rem));
+  height: calc(2.04 * clamp(2.35rem, 1.5rem + 2.75vw, 3.75rem));
 }
 
 @media (width < 44rem) {
   .overview:not(.products) .intro .bone-title {
     --lines: 3;
-    height: calc(3.06 * clamp(2.35rem, 1.5rem + 4vw, 4.75rem));
+    height: calc(3.06 * clamp(2.35rem, 1.5rem + 2.75vw, 3.75rem));
   }
 
   .product .bone-title {
