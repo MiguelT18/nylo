@@ -561,6 +561,38 @@ h1:focus {
   opacity: 1;
 }
 
+/* Google pide su logo en color sobre un fondo claro. */
+.gate .button-google {
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 3.4rem;
+  padding-inline: 0.5rem;
+  border: 2px solid var(--ink);
+  background: #fff;
+  box-shadow: none;
+  color: var(--ink);
+  font-size: 1.1rem;
+}
+
+.gate .button-google:hover {
+  background: #fff1e8;
+  filter: none;
+}
+
+.gate .or {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.gate .or::before,
+.gate .or::after {
+  flex: 1;
+  height: 2px;
+  background: #1b162033;
+  content: '';
+}
+
 .gate .to {
   font-weight: 600;
 }

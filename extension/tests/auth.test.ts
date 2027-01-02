@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   checkEmail,
   finishSignIn,
+  startGoogle,
   readPendingLink,
   restoreSession,
   secondsToResend,
@@ -104,20 +105,74 @@ describe('finishSignIn', () => {
   it('canjea el código y olvida el envío', async () => {
     await sendMagicLink(sending(null).client, 'ana@tienda.com', 'es');
     const { result, exchangeCodeForSession } = finish('https://x.test/auth.html?code=abc', {}, null);
-    expect(await result).toBe(true);
+    expect(await result).toBe('entered');
     expect(exchangeCodeForSession).toHaveBeenCalledWith('abc');
     expect(await readPendingLink()).toBeNull();
   });
 
   it('T-AUTH-01: un enlace caducado o usado se rechaza', async () => {
     const { result, exchangeCodeForSession } = finish('https://x.test/auth.html?error_code=otp_expired', null, null);
-    expect(await result).toBe(false);
+    expect(await result).toBe('badLink');
     expect(exchangeCodeForSession).not.toHaveBeenCalled();
-    expect(await finish('https://x.test/auth.html?code=usado', null, null).result).toBe(false);
+    expect(await finish('https://x.test/auth.html?code=usado', null, null).result).toBe('badLink');
   });
 
   it('un enlace usado no molesta a quien ya entró', async () => {
-    expect(await finish('https://x.test/auth.html?code=usado', null, {}).result).toBe(true);
+    expect(await finish('https://x.test/auth.html?code=usado', null, {}).result).toBe('entered');
+  });
+});
+
+const going = (error: object | null = null) => {
+  const signInWithOAuth = vi.fn<() => Promise<unknown>>(async () => ({ data: { url: 'https://g.test' }, error }));
+  return { client: clientWith({ signInWithOAuth }), signInWithOAuth };
+};
+const back = async (created: string) => {
+  const session = { user: { id: '7', created_at: created, last_sign_in_at: '2027-01-02T10:00:01Z' } };
+  const eq = vi.fn<() => object>(() => ({ throwOnError: async () => ({}) }));
+  const update = vi.fn<(values: object) => object>(() => ({ eq }));
+  const client = {
+    from: () => ({ update }),
+    auth: {
+      exchangeCodeForSession: async () => ({ data: { session } }),
+      updateUser: async () => ({ error: null }),
+    },
+  } as unknown as SupabaseClient;
+  return { result: await finishSignIn(client, new URL('https://x.test/auth.html?code=abc')), update };
+};
+
+describe('Google', () => {
+  it('vuelve a la misma página que el enlace y deja elegir la cuenta', async () => {
+    const { client, signInWithOAuth } = going();
+    expect(await startGoogle(client, 'en')).toBe('https://g.test');
+    expect(signInWithOAuth).toHaveBeenCalledWith({
+      provider: 'google',
+      options: {
+        redirectTo: 'chrome-extension://nylo/auth.html',
+        skipBrowserRedirect: true,
+        queryParams: { prompt: 'select_account' },
+      },
+    });
+  });
+
+  it('una cuenta nueva conserva el inglés; una que ya existía, su idioma', async () => {
+    await startGoogle(going().client, 'en');
+    const fresh = await back('2027-01-02T10:00:00Z');
+    expect(fresh.result).toBe('entered');
+    expect(fresh.update).toHaveBeenCalledWith({ language: 'en' });
+    await startGoogle(going().client, 'en');
+    expect((await back('2026-12-01T10:00:00Z')).update).not.toHaveBeenCalled();
+  });
+
+  it('T-AUTH-03: si se cancela, lo dice y no habla de un enlace', async () => {
+    await startGoogle(going().client, 'es');
+    const cancelled = 'https://x.test/auth.html?error=access_denied';
+    expect(await finish(cancelled, null, null).result).toBe('googleFailed');
+    expect(await finish(cancelled, null, null).result).toBe('badLink');
+  });
+
+  it('si no se pudo ir, no queda nada a medias', async () => {
+    expect(await startGoogle(going({}).client, 'es')).toBeNull();
+    expect(saved.size).toBe(0);
   });
 });
 

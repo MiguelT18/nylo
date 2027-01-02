@@ -59,7 +59,7 @@ const PLANS: PlanTier[] = ['FREE', 'PRO', 'AGENCY'];
 const LANGUAGES: Locale[] = ['es', 'en'];
 const THEMES = ['light', 'dark'];
 const EMAIL = 'ejemplo@tienda.test';
-const ACCESS = ['entrar', 'enviado', 'caducada', 'enlace usado'] as const;
+const ACCESS = ['entrar', 'enviado', 'caducada', 'enlace usado', 'falla Google'] as const;
 
 export default function Example() {
   const route = parseRoute(usePath());
@@ -171,12 +171,16 @@ export default function Example() {
           <Access
             key={access}
             t={t}
-            reason={access === 'caducada' ? 'expired' : access === 'enlace usado' ? 'badLink' : null}
+            reason={access === 'caducada' ? 'expired' : access === 'enlace usado' ? 'badLink' : access === 'falla Google' ? 'googleFailed' : null}
             pending={pending}
             // No envía nada: solo enseña qué se ve después.
             send={async (email) => {
               await new Promise((resolve) => setTimeout(resolve, 700));
               setPending({ email, sentAt: Date.now() });
+              return null;
+            }}
+            enterWithGoogle={async () => {
+              setAccess(null);
               return null;
             }}
             onChangeEmail={() => setPending(null)}

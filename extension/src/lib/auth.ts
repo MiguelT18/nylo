@@ -3,7 +3,7 @@ import { storage } from './storage.ts';
 
 export { checkEmail, secondsToResend, type PendingLink, type Restored } from '@nylo/session';
 
-export const { sendMagicLink, readPendingLink, forgetPendingLink, restoreSession, finishSignIn } = createAuth(
+export const { sendMagicLink, startGoogle, readPendingLink, forgetPendingLink, restoreSession, finishSignIn } = createAuth(
   storage,
   '/auth.html',
 );

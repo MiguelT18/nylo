@@ -2,7 +2,10 @@ import type { Locale } from '@nylo/shared';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useRef, useState, type SyntheticEvent } from 'react';
 import type { Key, Translate } from '../../i18n/index.ts';
-import { checkEmail, readPendingLink, sendMagicLink, type PendingLink } from '../../lib/auth.ts';
+import { checkEmail, readPendingLink, sendMagicLink, startGoogle, type PendingLink } from '../../lib/auth.ts';
+import { openPage } from '../../lib/page.ts';
+import { hasGoogle } from '../../lib/supabase.ts';
+import google from '../../assets/logos/google.svg';
 import { ErrorMessage } from './ErrorMessage.tsx';
 
 interface Props {
@@ -37,10 +40,26 @@ export function SignIn({ t, language, client, expired, initialEmail, onSent }: P
     else onSent(await readPendingLink());
   };
 
+  const enterWithGoogle = async () => {
+    setError(null);
+    const url = await startGoogle(client, language).catch(() => null);
+    if (url) openPage(url);
+    else setError('auth.googleFailed');
+  };
+
   return (
     <form className="tag tag-coral" noValidate onSubmit={submit}>
-      <h1>{t('auth.title')}</h1>
-      {expired ? <ErrorMessage text={t('errors.UNAUTHORIZED')} /> : <p>{t('auth.noPassword')}</p>}
+      <h1>{t(hasGoogle ? 'auth.titleAny' : 'auth.title')}</h1>
+      {expired ? <ErrorMessage text={t('errors.UNAUTHORIZED')} /> : <p>{t(hasGoogle ? 'auth.noPasswordAny' : 'auth.noPassword')}</p>}
+      {hasGoogle && (
+        <>
+          <button className="button button-google" type="button" onClick={enterWithGoogle}>
+            <img src={google} alt="" width={20} height={20} />
+            {t('auth.signInGoogle')}
+          </button>
+          <p className="or">{t('auth.orEmail')}</p>
+        </>
+      )}
       <div className="field">
         <label htmlFor="email">{t('auth.emailLabel')}</label>
         <input
@@ -54,7 +73,7 @@ export function SignIn({ t, language, client, expired, initialEmail, onSent }: P
           spellCheck={false}
           enterKeyHint="send"
           value={email}
-          aria-invalid={error !== null}
+          aria-invalid={error !== null && error !== 'auth.googleFailed'}
           aria-describedby={error ? 'email-error' : undefined}
           onChange={(event) => {
             setEmail(event.target.value);

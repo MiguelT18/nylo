@@ -32,14 +32,14 @@ dashboard/
 
 | Archivo | Propósito |
 |---|---|
-| `src/pages/Access.tsx` | Entrada con enlace mágico (hecha); el botón de Google llega con T-012 |
+| `src/pages/Access.tsx` | Entrada con enlace mágico y con Google, si está activado (hecha) |
 | `src/pages/Settings.tsx` | Telegram y suscripción; el idioma ya está en el menú de la cuenta |
 
 ## Configuración
 
 - `package.json` con React, TypeScript y Vite; scripts `dev`, `build`, `preview` y `typecheck`.
 - `vite.config.ts` sirve el panel en el puerto `5180` y genera `dist/`; `pnpm dev` desde la raíz lo levanta en `http://localhost:5180`.
-- Variables en Vercel: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_DASHBOARD_URL`, `VITE_APP_NAME` (ver `.env.example` raíz).
+- Variables en Vercel: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_GOOGLE_SIGN_IN`, `VITE_DASHBOARD_URL`, `VITE_APP_NAME` (ver `.env.example` raíz).
 - `service_role` nunca se configura aquí.
 - Build Vite a `dist/`; framework preset Vite en Vercel.
 

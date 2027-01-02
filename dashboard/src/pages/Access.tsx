@@ -1,11 +1,12 @@
 import { type ReactNode, type SyntheticEvent, useEffect, useRef, useState } from 'react';
 import { checkEmail, type PendingLink, secondsToResend } from '@nylo/session';
+import google from '../assets/google.svg';
 import { Icon } from '../components/Icon.tsx';
 import { PageTitle } from '../components/PageTitle.tsx';
 import type { Key, Translate } from '../i18n/index.ts';
 
 /** Por qué se pide entrar, si no es la primera vez. */
-export type Reason = 'expired' | 'badLink';
+export type Reason = 'expired' | 'badLink' | 'googleFailed';
 
 interface Props {
   t: Translate;
@@ -16,20 +17,24 @@ interface Props {
   email?: string;
   /** Envía el enlace. Devuelve la clave del error, si lo hay. */
   send: (email: string) => Promise<Key | null>;
+  /** `null` si Google no está activado. */
+  enterWithGoogle: (() => Promise<Key | null>) | null;
   onChangeEmail: () => void;
 }
 
-const HEADS: Record<Reason | 'start' | 'sent', [Key, Key]> = {
+const HEADS: Record<Reason | 'start' | 'startAny' | 'sent', [Key, Key]> = {
   start: ['auth.title', 'auth.noPassword'],
+  startAny: ['auth.titleAny', 'auth.noPasswordAny'],
   sent: ['auth.magicLinkSent', 'auth.sentLead'],
   expired: ['auth.expiredTitle', 'auth.expiredHelp'],
   badLink: ['auth.linkInvalid', 'auth.linkInvalidHelp'],
+  googleFailed: ['auth.googleFailed', 'auth.googleFailedHelp'],
 };
 
 /** La entrada es una etiqueta colgada: al enviar el enlace se da la vuelta y enseña a quién se envió. */
-export function Access({ t, reason, pending, email = '', send, onChangeEmail }: Props) {
+export function Access({ t, reason, pending, email = '', send, enterWithGoogle, onChangeEmail }: Props) {
   const [last, setLast] = useState(pending?.email ?? email);
-  const head = pending ? 'sent' : (reason ?? 'start');
+  const head = pending ? 'sent' : (reason ?? (enterWithGoogle ? 'startAny' : 'start'));
   // Al abrir la página, el foco se queda como está; si cambia sola, va al título nuevo.
   const [first] = useState(head);
   const [back, setBack] = useState(false);
@@ -58,6 +63,7 @@ export function Access({ t, reason, pending, email = '', send, onChangeEmail }: 
           t={t}
           initialEmail={last}
           focus={back}
+          enterWithGoogle={enterWithGoogle}
           send={(to) => {
             setBack(false);
             return send(to);
@@ -90,12 +96,12 @@ const Problem = ({ id, text }: { id?: string; text: string | null }) => (
   </p>
 );
 
-interface SignInProps extends Pick<Props, 't' | 'send'> {
+interface SignInProps extends Pick<Props, 't' | 'send' | 'enterWithGoogle'> {
   initialEmail: string;
   focus: boolean;
 }
 
-function SignIn({ t, initialEmail, focus, send }: SignInProps) {
+function SignIn({ t, initialEmail, focus, send, enterWithGoogle }: SignInProps) {
   const [email, setEmail] = useState(initialEmail);
   const [error, setError] = useState<Key | null>(null);
   const [sending, setSending] = useState(false);
@@ -123,6 +129,22 @@ function SignIn({ t, initialEmail, focus, send }: SignInProps) {
   return (
     <Tag side="front">
       <form noValidate onSubmit={submit}>
+        {enterWithGoogle && (
+          <>
+            <button
+              className="button button-google"
+              type="button"
+              onClick={async () => {
+                setError(null);
+                setError(await enterWithGoogle());
+              }}
+            >
+              <img src={google} alt="" width={22} height={22} />
+              {t('auth.signInGoogle')}
+            </button>
+            <p className="or">{t('auth.orEmail')}</p>
+          </>
+        )}
         <label htmlFor="email">{t('auth.emailLabel')}</label>
         <input
           ref={input}
@@ -135,7 +157,7 @@ function SignIn({ t, initialEmail, focus, send }: SignInProps) {
           spellCheck={false}
           enterKeyHint="send"
           value={email}
-          aria-invalid={error !== null}
+          aria-invalid={error !== null && error !== 'auth.googleFailed'}
           aria-describedby={error ? 'email-error' : undefined}
           onChange={({ target }) => {
             setEmail(target.value);

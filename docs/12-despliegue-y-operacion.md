@@ -27,6 +27,13 @@ supabase functions deploy mor-webhook
 - Configurar las URLs de redirección permitidas:
   - panel: `https://<dominio>/auth/callback` (y previews de Vercel si aplica);
   - extensión: `chrome-extension://geaaodglplblnpekempdgbkhnhimelpe/auth.html`. El campo `key` del manifiesto fija ese identificador en desarrollo; Chrome Web Store asigna el suyo, así que al publicar (T-009) hay que quitar `key` del paquete, añadir aquí la dirección nueva y copiar al manifiesto la clave pública que dé la tienda.
+- **Google** (T-012). Las credenciales las crea Miguel; el secreto solo va en Supabase, nunca en `.env` ni en el repositorio:
+  1. En [Google Cloud](https://console.cloud.google.com/auth/overview), crear un proyecto y configurar la pantalla de consentimiento: tipo **Externo**, nombre Nylo, correo de contacto y política de privacidad. Solo los permisos `email` y `profile`.
+  2. Crear un cliente de OAuth de tipo **Aplicación web**, con `https://<PROJECT_REF>.supabase.co/auth/v1/callback` como URI de redirección autorizado.
+  3. En Supabase, *Authentication → Providers → Google*: activarlo y pegar el ID de cliente y el secreto.
+  4. Comprobar que las dos URLs de redirección de arriba están permitidas.
+  5. Poner `VITE_GOOGLE_SIGN_IN=true` en `.env` y en Vercel, y volver a compilar. Sin ella, el botón no sale (`DEC-062`).
+  6. Para que entre cualquiera, pasar la aplicación de Google de «Prueba» a «En producción»: en prueba solo entran los correos que se añadan a mano.
 - Configurar el correo de Auth: copiar [`magic-link.html`](../supabase/templates/magic-link.html) y su asunto de `supabase/config.jsonc` en las plantillas **Confirm signup** (primer acceso) y **Magic Link** (los siguientes). Configurar SMTP propio (Resend): el correo incluido en Supabase solo sirve para pruebas y envía muy pocos.
 
 ### 2. Secretos de Edge Functions
@@ -67,6 +74,7 @@ Variables de entorno en Vercel:
 |---|---|---|
 | `VITE_SUPABASE_URL` | Production / Preview / Development | URL del proyecto Supabase |
 | `VITE_SUPABASE_ANON_KEY` | idem | Clave anónima (protegida por RLS) |
+| `VITE_GOOGLE_SIGN_IN` | idem | `true` solo con Google activado en Supabase |
 | `VITE_DASHBOARD_URL` | idem | URL pública del panel (callbacks y enlaces) |
 | `VITE_APP_NAME` | idem | Nombre visible de marca |
 

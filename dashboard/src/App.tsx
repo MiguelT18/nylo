@@ -8,11 +8,11 @@ import { LanguageSwitch } from './components/LanguageSwitch.tsx';
 import { Notice } from './components/Notice.tsx';
 import { DetailSkeleton, ListSkeleton, ProductsSkeleton } from './components/Skeleton.tsx';
 import { type Key, readLanguage, saveLanguage, translator } from './i18n/index.ts';
-import { forgetPendingLink, leftOnPurpose, noteSignOut, readPendingLink, rememberPage, sendMagicLink } from './lib/auth.ts';
+import { forgetPendingLink, leftOnPurpose, noteSignOut, readPendingLink, rememberPage, sendMagicLink, startGoogle } from './lib/auth.ts';
 import { parseRoute } from './lib/route.ts';
 import { type Entry, startOnce } from './lib/start.ts';
 import { SESSION_KEY } from './lib/storage.ts';
-import { supabase } from './lib/supabase.ts';
+import { hasGoogle, supabase } from './lib/supabase.ts';
 import { Access } from './pages/Access.tsx';
 import { Panel } from './pages/Panel.tsx';
 
@@ -139,6 +139,14 @@ function Entrance({ client, language, onLanguage }: Props) {
     return null;
   };
 
+  const enterWithGoogle = async (): Promise<Key | null> => {
+    const url = await startGoogle(client, language).catch(() => null);
+    if (!url) return 'auth.googleFailed';
+    await rememberPage(location.pathname);
+    location.assign(url);
+    return null;
+  };
+
   return (
     <Frame t={t} language={language} corner={<LanguageSwitch t={t} language={language} onChange={onLanguage} />}>
       {entry.problem === 'offline' ? (
@@ -155,6 +163,7 @@ function Entrance({ client, language, onLanguage }: Props) {
           pending={entry.pending}
           email={entry.email ?? ''}
           send={send}
+          enterWithGoogle={hasGoogle ? enterWithGoogle : null}
           onChangeEmail={() => {
             void forgetPendingLink();
             setEntry({ ...entry, pending: null });

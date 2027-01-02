@@ -14,3 +14,6 @@ export const supabase: SupabaseClient | null =
         auth: { flowType: 'pkce', storage, storageKey: SESSION_KEY, detectSessionInUrl: false },
       })
     : null;
+
+/** El botón solo sale si el proyecto de Supabase tiene Google activado. */
+export const hasGoogle = import.meta.env.VITE_GOOGLE_SIGN_IN === 'true';

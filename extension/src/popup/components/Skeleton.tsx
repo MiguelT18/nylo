@@ -1,3 +1,4 @@
+import { hasGoogle } from '../../lib/supabase.ts';
 import type { Translate } from '../../i18n/index.ts';
 
 /* Formas de lo que está por llegar. Se ocultan al lector de pantalla, que oye solo «Cargando…». */
@@ -15,6 +16,7 @@ export function FormSkeleton({ t }: { t: Translate }) {
         <span className="bone bone-title" />
         <span className="bone bone-line" />
         <span className="bone bone-line bone-short" />
+        <span className="bone bone-google" data-google={String(hasGoogle)} />
         <span className="bone bone-field" />
         <span className="bone bone-button" />
       </div>

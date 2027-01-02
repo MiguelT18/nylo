@@ -1,5 +1,6 @@
 import type { Locale } from '@nylo/shared';
 import type { Session, SupabaseClient } from '@supabase/supabase-js';
+import { saveAccountLanguage } from './account.ts';
 
 /** Claves que deben existir en los diccionarios de cada aplicación. */
 export type AuthError = 'auth.emailRequired' | 'auth.emailInvalid' | 'auth.tooMany' | 'common.error';
@@ -11,6 +12,8 @@ export interface KeyValueStorage {
 }
 
 const PENDING = 'nylo-pending-link';
+/** Se fue a Google: guarda el idioma elegido, que Google no conoce. */
+const GOOGLE = 'nylo-google';
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 /** Supabase no envía otro correo a la misma dirección antes de un minuto. */
 const RESEND_AFTER_MS = 60_000;
@@ -44,11 +47,18 @@ const ERRORS: Record<string, AuthError> = {
   validation_failed: 'auth.emailInvalid',
 };
 
+/** La cuenta se acaba de crear con este mismo acceso. */
+const isNew = ({ user }: Session) =>
+  Math.abs(Date.parse(user.last_sign_in_at ?? '') - Date.parse(user.created_at)) < 10_000;
+
 export interface Restored {
   session: Session | null;
   /** Había sesión y ya no: el servidor la rechazó o no se pudo comprobar. */
   problem: 'expired' | 'offline' | null;
 }
+
+/** Cómo terminó la vuelta a `callbackPath`. */
+export type Finished = 'entered' | 'badLink' | 'googleFailed';
 
 /** `callbackPath` es la página propia a la que vuelve el enlace del correo. */
 export function createAuth(storage: KeyValueStorage, callbackPath: string) {
@@ -59,8 +69,25 @@ export function createAuth(storage: KeyValueStorage, callbackPath: string) {
       options: { emailRedirectTo: new URL(callbackPath, location.href).href, data: { language } },
     });
     if (error) return ERRORS[error.code ?? ''] ?? 'common.error';
+    await storage.removeItem(GOOGLE);
     await storage.setItem(PENDING, JSON.stringify({ email, sentAt: Date.now() } satisfies PendingLink));
     return null;
+  }
+
+  /** La dirección de Google a la que hay que ir; vuelve a la misma página que el enlace del correo. */
+  async function startGoogle(client: SupabaseClient, language: Locale): Promise<string | null> {
+    const { data, error } = await client.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: new URL(callbackPath, location.href).href,
+        skipBrowserRedirect: true,
+        // Sin esto, Google entra solo con la última cuenta usada.
+        queryParams: { prompt: 'select_account' },
+      },
+    });
+    if (error) return null;
+    await storage.setItem(GOOGLE, language);
+    return data.url;
   }
 
   async function readPendingLink(): Promise<PendingLink | null> {
@@ -84,14 +111,21 @@ export function createAuth(storage: KeyValueStorage, callbackPath: string) {
     return { session, problem: (await storage.getItem(key)) ? 'offline' : 'expired' };
   }
 
-  /** Canjea el código del enlace. Un enlace usado no molesta a quien ya tiene sesión. */
-  async function finishSignIn(client: SupabaseClient, address: URL): Promise<boolean> {
+  /** Canjea el código del enlace o de Google. Uno ya usado no molesta a quien ya tiene sesión. */
+  async function finishSignIn(client: SupabaseClient, address: URL): Promise<Finished> {
+    const googleLanguage = await storage.getItem(GOOGLE);
+    await storage.removeItem(GOOGLE);
     const code = address.searchParams.get('code');
     const result = code ? await client.auth.exchangeCodeForSession(code) : null;
     const session = result?.data.session ?? (await client.auth.getSession()).data.session;
-    if (session) await forgetPendingLink();
-    return session !== null;
+    if (!session) return googleLanguage ? 'googleFailed' : 'badLink';
+    await forgetPendingLink();
+    if (googleLanguage === 'en' && isNew(session)) {
+      // La cuenta nace en español; si esto falla, se cambia desde el menú.
+      await saveAccountLanguage(client, session.user.id, googleLanguage).catch(() => undefined);
+    }
+    return 'entered';
   }
 
-  return { sendMagicLink, readPendingLink, forgetPendingLink, restoreSession, finishSignIn };
+  return { sendMagicLink, startGoogle, readPendingLink, forgetPendingLink, restoreSession, finishSignIn };
 }

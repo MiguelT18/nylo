@@ -12,7 +12,6 @@
 
 | ID | Tarea | RF/RNF | Dependencias |
 |---|---|---|---|
-| T-012 | Botón «Continuar con Google» en la extensión con `chrome.identity`. **Necesita de Miguel** las credenciales de Google OAuth en Supabase | RF-01 | T-004 |
 | T-006 | Motor de revisión (`check-monitors`), que lee con `elementText` el `css_selector` que guarda T-005.1, + alertas Telegram/Resend + «Última revisión» y «Revisar ahora». Al recuperar un monitor en `ERROR` con el cupo lleno, guardar la lectura con `status = 'PAUSED'` ([`05`](05-procesos-de-negocio.md#p2--evaluación-periódica-y-disparo-de-alertas-cron)) y probarlo | RF-04, RF-05, RNF-02, RNF-04 | T-002, T-003, T-004 |
 | T-007.4 | Panel: conectar «Revisar ahora» al motor de T-006, con la función `check` de `dashboard/src/lib/manage.ts`. El botón y sus avisos ya están hechos y probados con productos de ejemplo; sin `check` no se muestran. Lo demás (nombre, frecuencia, pausar, reanudar y eliminar) ya está en T-007 | RF-04, RF-06 | T-007.2 |
 | T-007.5 | Panel: enlace a la facturación y despliegue en Vercel, con autorización de Miguel | RF-06 | T-007.3, T-008 |
@@ -25,6 +24,19 @@
 Nada.
 
 ## En revisión
+
+### T-012 — Continuar con Google
+
+- **Fecha de paso a revisión:** 2027-01-02
+- **Agente:** sesión Claude Code.
+- **Requisitos:** RF-01. Miguel la pidió el 2027-01-02 y se hizo en la extensión y en el panel.
+- **Qué se hizo:** botón en las dos entradas, vuelta por la misma página que el enlace del correo (`DEC-061`), aviso propio si se cancela y el inglés se conserva en una cuenta nueva. Oculto hasta que Google esté activado (`DEC-062`).
+- **Commits:** `feat(auth): continuar con Google en la extensión y el panel`.
+- **Comandos para comprobarlo:** `pnpm test`, `pnpm lint`, `pnpm typecheck` y `pnpm build`. En `pnpm dev`, el botón «dev» enseña «entrar» y «falla Google».
+- **Resultados obtenidos (2027-01-02):** pasan todas. Con Auth local y una credencial inventada, la petición llega a la dirección de Google con la vuelta correcta; no se visitó Google. Visto a 320, 360, 390 y 1280 px, en claro y oscuro.
+- **Falta de Miguel:** crear las credenciales y seguir los pasos de [`12`](12-despliegue-y-operacion.md#1-supabase). En producción, Google sigue desactivado.
+- **Sin probar:** entrar con una cuenta de Google de verdad.
+- **Revisor:** pendiente (otra sesión).
 
 ### T-005.1 — Selector visual
 

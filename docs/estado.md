@@ -35,7 +35,7 @@
 1. Revisar T-004 (inicio de sesión), T-005.1 (selector visual), T-007 (panel), T-011 (landing), T-013 (lectura de stock) y T-014 (20 tiendas) en otra sesión.
 2. Motor de revisión (T-006): es lo que da uso a lo que se elige con el selector. En la [prueba de T-014](11-pruebas-y-validacion.md#prueba-con-20-tiendas-que-no-son-shopify-t-014) se leyó el precio en 18 de 20 tiendas.
 3. Autorización de Miguel para aplicar `0007`, `0008` y `0009` en producción, antes de desplegar el panel o la extensión.
-4. **Respuesta de Shopify**, que bloquea T-005: la autorización se pidió el 2026-12-31 y no hay plazo ([riesgo](03-arquitectura.md#lectura-automática-de-tiendas-shopify)). Mientras tanto, **ninguna petición a tiendas Shopify, tampoco de prueba**. T-012 (botón de Google) espera las credenciales de Miguel.
+4. **Respuesta de Shopify**, que bloquea T-005: la autorización se pidió el 2026-12-31 y no hay plazo ([riesgo](03-arquitectura.md#lectura-automática-de-tiendas-shopify)). Mientras tanto, **ninguna petición a tiendas Shopify, tampoco de prueba**. El botón de Google (T-012, en revisión) está hecho y oculto: falta que Miguel cree las credenciales ([pasos](12-despliegue-y-operacion.md#1-supabase)).
 
 ## Pendientes
 

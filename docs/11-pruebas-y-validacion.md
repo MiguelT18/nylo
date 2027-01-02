@@ -114,6 +114,7 @@ Ver la matriz completa en [Planes y cuotas](08-planes-y-cuotas.md#pruebas-de-cuo
 | T-RLS-06 | Consulta con `service_role` del motor | Acceso permitido; RLS omitido |
 | T-AUTH-01 | Magic Link caducado o reutilizado | Rechazado; se puede solicitar otro |
 | T-AUTH-02 | Sesión expirada en extensión | Se refresca o se solicita login sin perder formulario |
+| T-AUTH-03 | Se cancela el acceso con Google | Aviso propio; se puede repetir o usar el correo |
 
 ## Validación manual con tiendas reales (Días 10–11)
 

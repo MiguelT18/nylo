@@ -3,7 +3,7 @@ import { storage } from './storage.ts';
 
 export const CALLBACK_PATH = '/auth/callback';
 
-export const { sendMagicLink, readPendingLink, forgetPendingLink, restoreSession, finishSignIn } = createAuth(
+export const { sendMagicLink, startGoogle, readPendingLink, forgetPendingLink, restoreSession, finishSignIn } = createAuth(
   storage,
   CALLBACK_PATH,
 );

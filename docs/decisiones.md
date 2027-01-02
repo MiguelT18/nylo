@@ -64,6 +64,8 @@ Registro de decisiones del proyecto en formato `DEC-XXX`. Las decisiones derivad
 | DEC-058 | 2027-01-02 | El selector entra en una página solo cuando la persona pulsa Nylo y «Elegir en la página» (`activeTab` y `scripting`), no en todas las webs | Permisos mínimos: sin el aviso de «leer todos tus datos en todos los sitios web». Sustituye a `content_scripts` en `<all_urls>`, previsto en [`03`](03-arquitectura.md) | **Decisión derivada** (T-005.1) |
 | DEC-059 | 2027-01-02 | Solo se puede vigilar un texto que Nylo entiende como un precio o un stock. Si no, dice por qué y deja señalar otro. Al apuntar a un trozo del precio se elige el precio entero, y unos céntimos sueltos (`$15` y `99`) son una duda | Aplica `DEC-039` desde el alta: un dato que no se entiende daría «no lo sé» en cada revisión | **Decisión derivada** (T-005.1) |
 | DEC-060 | 2027-01-02 | De una misma página se pueden vigilar varios datos (precio y stock), pero no el mismo dos veces. En una tienda Shopify el selector avisa y no guarda nada | Un monitor vigila un solo dato. Lo de Shopify espera su autorización (`IDEA-015`) | **Decisión derivada** (T-005.1) |
+| DEC-061 | 2027-01-02 | En la extensión, «Continuar con Google» abre una pestaña y vuelve a `auth.html`, como el enlace del correo, en lugar de usar `chrome.identity` | Un permiso menos y un solo camino de vuelta; `launchWebAuthFlow` se corta si el popup se cierra | **Decisión derivada** (T-012) |
+| DEC-062 | 2027-01-02 | El botón de Google solo se enseña con `VITE_GOOGLE_SIGN_IN=true` al compilar | Mientras Google no esté activado en Supabase, pulsarlo daría un error | **Decisión derivada** (T-012) |
 
 ## Cómo añadir una decisión
 

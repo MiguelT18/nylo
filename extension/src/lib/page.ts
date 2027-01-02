@@ -27,3 +27,9 @@ export async function startPicking(tabId: number, request: Omit<PickRequest, 'ty
     return 'blocked';
   }
 }
+
+/** Abre una dirección en una pestaña; el popup se cierra solo al perder el foco. */
+export function openPage(url: string): void {
+  if (globalThis.chrome?.tabs) void chrome.tabs.create({ url });
+  else location.assign(url);
+}
