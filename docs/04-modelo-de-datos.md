@@ -32,6 +32,7 @@ erDiagram
         monitor_status status
         int failed_attempts
         timestamptz retry_at
+        timestamptz attempted_at
         timestamptz created_at
         timestamptz updated_at
     }
@@ -90,6 +91,7 @@ erDiagram
 | `interval_hours` | `INT` | `NOT NULL`, `CHECK (interval_hours IN (1,6,24))` | Frecuencia de revisión en horas |
 | `status` | `monitor_status` | `NOT NULL`, `DEFAULT 'ACTIVE'` | Estado: `ACTIVE`, `PAUSED` o `ERROR` |
 | `failed_attempts` | `INT` | `NOT NULL`, `DEFAULT 0` | Fallos seguidos de lectura; vuelve a 0 al salir de `ERROR` (campo de soporte, DEC-017) |
+| `attempted_at` | `TIMESTAMPTZ` | `NULL` | Cuándo empezó el último intento de lectura: reserva el monitor, limita «Revisar ahora» y solo ese intento puede guardar (campo de soporte, `DEC-063`) |
 | `retry_at` | `TIMESTAMPTZ` | `NULL` | Próximo reintento automático; `NULL` en `ERROR` significa que hace falta el usuario (campo de soporte, DEC-017) |
 | `photo` | `TEXT` | `NULL`, `CHECK`: JPEG incrustado (`data:image/jpeg;base64,…`) de hasta 40 000 caracteres | Foto que sube la persona para reconocer el producto (campo de soporte, DEC-048) |
 | `created_at` | `TIMESTAMPTZ` | `NOT NULL`, `DEFAULT NOW()` | Alta del monitor (campo de soporte) |
@@ -136,7 +138,7 @@ erDiagram
 3. **Historial inmutable para el usuario:** el cliente puede leer su historial, pero solo insertan el motor (service role) y dos RPC: `create_monitor`, que guarda el monitor y su historial inicial en una transacción, y `reselect_monitor`, que cambia `css_selector`, regla y valor, reactiva el que estaba en `ERROR` (cuenta para la cuota) y anota el valor si es distinto.
 4. **Borrado en cascada:** eliminar un usuario elimina sus monitores; eliminar un monitor elimina su historial.
 5. **Idempotencia de cobros:** `webhook_events.event_id` es PK; la RPC `apply_subscription_event` registra el evento, cambia `plan_tier` y marca `processed_at` en una sola transacción.
-6. **Columnas que escribe el cliente:** en `users`, solo `language`; en `monitors`, solo `title`, `alert_rule`, `interval_hours`, `status` y `photo`. `email` se sincroniza desde Auth, `telegram_chat_id` lo escribe el servidor tras verificar el código, `plan_tier` lo cambia el webhook y las lecturas (`last_value`, `last_checked_at`, `css_selector`, reintentos) las escribe el servidor.
+6. **Columnas que escribe el cliente:** en `users`, solo `language`; en `monitors`, solo `title`, `alert_rule`, `interval_hours`, `status` y `photo`. `email` se sincroniza desde Auth, `telegram_chat_id` lo escribe el servidor tras verificar el código, `plan_tier` lo cambia el webhook y las lecturas (`last_value`, `last_checked_at`, `attempted_at`, `css_selector`, reintentos) las escribe el servidor.
 
 ## Políticas RLS
 
@@ -177,14 +179,8 @@ El esquema completo, enums, índices, trigger de alta de usuario, trigger de cuo
 ## Consultas clave
 
 ```sql
--- Monitores vencidos para el motor de revisión
-select *
-from public.monitors
-where (status = 'ACTIVE'
-       and (last_checked_at is null
-            or now() - last_checked_at >= make_interval(hours => interval_hours)))
-   or (status = 'ERROR' and retry_at <= now())
-order by last_checked_at nulls first;
+-- Monitores vencidos para el motor: claim_due_monitors, en la migración 0010
+select * from public.claim_due_monitors(5);
 
 -- Conteo de monitores activos para cuota
 select count(*)

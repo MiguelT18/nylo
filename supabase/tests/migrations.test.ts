@@ -254,6 +254,166 @@ describe('reintentos', () => {
   });
 });
 
+interface Claimed {
+  id: string;
+  attempted_at: string;
+  last_value: string;
+}
+
+// Como texto: un `Date` perdería los microsegundos.
+const claimDue = (limit = 25) =>
+  rows<Claimed>('select id, last_value, attempted_at::text from claim_due_monitors($1)', [limit]);
+
+const claimOne = (id: string, uid = A) =>
+  rows<Claimed>('select id, last_value, attempted_at::text from claim_monitor($1, $2)', [id, uid]);
+
+const saveReading = async ({ id, attempted_at, last_value }: Claimed, value: string | null = null) =>
+  (await rows<{ state: string | null }>('select save_reading($1, $2, null, $3, $4) as state', [id, attempted_at, last_value, value]))[0]
+    ?.state;
+
+const saveFailure = async ({ id, attempted_at }: Claimed, { final = false, manual = false } = {}) =>
+  (await rows<{ notify: boolean | null }>('select save_failure($1, $2, $3, $4) as notify', [id, attempted_at, final, manual]))[0]
+    ?.notify;
+
+/** Deja pasar el tiempo para todos los monitores. */
+const wait = (span: string) =>
+  db.exec(`update monitors set attempted_at = attempted_at - interval '${span}', retry_at = retry_at - interval '${span}',
+    last_checked_at = last_checked_at - interval '${span}'`);
+
+const claimed = async () => {
+  const [one] = await claimDue();
+  if (!one) throw new Error('no tocaba revisarlo');
+  return one;
+};
+
+describe('motor de revisión', () => {
+  let id: string;
+  beforeEach(async () => {
+    await as('authenticated', A);
+    id = (await create())[0]?.id ?? '';
+    await as('service_role');
+    await db.exec('update monitors set last_checked_at = null, attempted_at = null');
+  });
+
+  it('T-P2-04 y T-P2-05: toma los vencidos una sola vez, y nunca los que están en pausa', async () => {
+    expect(await claimDue()).toHaveLength(1);
+    expect(await claimDue()).toEqual([]);
+
+    await db.exec(`update monitors set attempted_at = null, last_checked_at = now() - interval '23 hours'`);
+    expect(await claimDue()).toEqual([]);
+    // El cron no sale siempre en el mismo segundo.
+    await db.exec(`update monitors set last_checked_at = now() - interval '23 hours 55 minutes'`);
+    expect(await claimDue(0)).toEqual([]);
+    expect(await claimDue()).toHaveLength(1);
+
+    await db.exec(`update monitors set status = 'PAUSED', attempted_at = null, last_checked_at = null`);
+    expect(await claimDue()).toEqual([]);
+  });
+
+  it('T-P2-01 y T-P2-02: sin cambio solo anota la revisión; con cambio, también el valor', async () => {
+    const first = await claimed();
+    expect(await saveReading(first)).toBe('ACTIVE');
+    expect(await rows('select last_value, last_checked_at is not null as checked from monitors')).toEqual([{ last_value: '19.99', checked: true }]);
+    expect(await rows('select value from history')).toHaveLength(1);
+
+    await wait('1 day');
+    expect(await saveReading(await claimed(), '17.50')).toBe('ACTIVE');
+    expect(await rows('select last_value from monitors')).toEqual([{ last_value: '17.50' }]);
+    expect(await rows('select value from history order by recorded_at, value desc')).toEqual([{ value: '19.99' }, { value: '17.50' }]);
+  });
+
+  it('una lectura que llega tarde no pisa nada', async () => {
+    const late = await claimed();
+    await wait('11 minutes');
+    const current = await claimed();
+    expect(await saveReading(late, '1.00')).toBeNull();
+    expect(await saveFailure(late)).toBeNull();
+
+    await db.exec(`update monitors set status = 'PAUSED'`);
+    expect(await saveReading(current, '1.00')).toBeNull();
+    await db.exec(`update monitors set status = 'ACTIVE', css_selector = '.otro'`);
+    expect(await saveReading(current, '1.00')).toBeNull();
+    await db.exec(`update monitors set css_selector = null, last_value = '18.00'`);
+    expect(await saveReading(current, '1.00')).toBeNull();
+    expect(await rows('select value from history')).toHaveLength(1);
+
+    await db.exec('delete from monitors');
+    expect(await saveReading(current, '1.00')).toBeNull();
+    expect(await saveFailure(current)).toBeNull();
+    expect(await rows('select id from monitors')).toEqual([]);
+  });
+
+  it('T-P2-03, T-P2-06 y T-P2-07: reintenta tres veces, avisa una y conserva el valor', async () => {
+    for (const notify of [false, false, false, true]) {
+      // oxlint-disable-next-line no-await-in-loop
+      expect(await saveFailure(await claimed())).toBe(notify);
+      // oxlint-disable-next-line no-await-in-loop
+      await wait('1 hour');
+    }
+    expect(await retryState()).toEqual([{ failed_attempts: 4, done: true }]);
+    expect(await claimDue()).toEqual([]);
+    expect(await rows('select status, last_value, last_checked_at from monitors')).toEqual([{ status: 'ERROR', last_value: '19.99', last_checked_at: null }]);
+
+    // A mano sí se puede, y no vuelve a avisar.
+    const [again] = await claimOne(id);
+    expect(again && (await saveFailure(again, { manual: true }))).toBe(false);
+    await wait('2 minutes');
+    const [good] = await claimOne(id);
+    expect(good && (await saveReading(good))).toBe('ACTIVE');
+    expect(await retryState()).toEqual([{ failed_attempts: 0, done: true }]);
+  });
+
+  it('un fallo sin arreglo avisa a la primera, e insistir a mano no gasta reintentos', async () => {
+    await saveFailure(await claimed());
+    for (let times = 0; times < 5; times += 1) {
+      // oxlint-disable-next-line no-await-in-loop
+      await wait('2 minutes');
+      // oxlint-disable-next-line no-await-in-loop
+      const [one] = await claimOne(id);
+      // oxlint-disable-next-line no-await-in-loop
+      expect(one && (await saveFailure(one, { manual: true }))).toBe(false);
+    }
+    expect(await retryState()).toEqual([{ failed_attempts: 1, done: false }]);
+    await wait('1 hour');
+    expect(await saveFailure(await claimed(), { final: true })).toBe(true);
+    expect(await retryState()).toEqual([{ failed_attempts: 2, done: true }]);
+  });
+
+  it('al recuperarse sin hueco en el plan guarda la lectura y queda en pausa', async () => {
+    await saveFailure(await claimed());
+    await as('authenticated', A);
+    for (const url of ['https://example.com/2', 'https://example.com/3', 'https://example.com/4']) {
+      // oxlint-disable-next-line no-await-in-loop
+      await create(null, url);
+    }
+    await as('service_role');
+    await wait('1 hour');
+    const mine = (await claimDue()).find((one) => one.id === id);
+    expect(mine && (await saveReading(mine, '15.00'))).toBe('PAUSED');
+    expect(await rows('select status, last_value, retry_at from monitors where id = $1', [id])).toEqual([{ status: 'PAUSED', last_value: '15.00', retry_at: null }]);
+    expect(await rows('select value from history where monitor_id = $1', [id])).toHaveLength(2);
+  });
+
+  it('T-EDGE-06: a mano, una vez por minuto y solo lo propio', async () => {
+    expect(await claimOne(id)).toHaveLength(1);
+    expect(await claimOne(id)).toEqual([]);
+    await wait('61 seconds');
+    expect(await claimOne(id)).toHaveLength(1);
+    await expect(claimOne(id, B)).rejects.toThrow('MONITOR_NOT_FOUND');
+    await db.exec(`update monitors set status = 'PAUSED', attempted_at = null`);
+    await expect(claimOne(id)).rejects.toThrow('MONITOR_NOT_FOUND');
+  });
+
+  it('un cliente no puede usar el motor ni tocar sus marcas', async () => {
+    await as('authenticated', A);
+    await expect(claimDue()).rejects.toThrow('permission denied');
+    await expect(claimOne(id)).rejects.toThrow('permission denied');
+    await expect(rows('select save_reading($1, now(), null, $2, $2)', [id, 'x'])).rejects.toThrow('permission denied');
+    await expect(rows('select save_failure($1, now(), true, true)', [id])).rejects.toThrow('permission denied');
+    await expect(db.exec('update monitors set attempted_at = null')).rejects.toThrow('permission denied');
+  });
+});
+
 const putPhoto = (photo: string | null) => rows('update monitors set photo = $1 returning photo', [photo]);
 
 describe('permisos', () => {

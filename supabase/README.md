@@ -17,14 +17,17 @@ supabase/
 │   ├── 0006_report_repeated_signup.sql         # avisa de un correo repetido
 │   ├── 0007_limit_free_history.sql            # historial de 30 días en FREE
 │   ├── 0008_add_monitor_photo.sql             # foto del producto
-│   └── 0009_visual_selector.sql               # volver a elegir el dato, sin duplicados
+│   ├── 0009_visual_selector.sql               # volver a elegir el dato, sin duplicados
+│   └── 0010_review_engine.sql                 # reparto y guardado de las revisiones
 ├── functions/
 │   ├── README.md
 │   ├── check-monitors/           # cron horario: P2 + P3
 │   ├── mor-webhook/              # webhook MoR idempotente
 │   └── _shared/
-│       ├── alerts/               # Telegram + Resend
-│       └── shopify/              # fetch JSON/HTML
+│       ├── alerts/               # mensajes, Telegram y Resend
+│       ├── i18n/                 # textos de los avisos
+│       ├── shopify/              # pendiente (T-005)
+│       └── store/                # abrir y leer la página de una tienda
 └── tests/
 ```
 
@@ -101,7 +104,7 @@ Configurar con `supabase secrets set`:
 - `TELEGRAM_BOT_TOKEN`
 - `RESEND_API_KEY`, `ALERT_EMAIL_FROM`
 - `MOR_PROVIDER`, `MOR_WEBHOOK_SECRET`
-- `REVIEW_BATCH_SIZE`, `FETCH_TIMEOUT_MS`
+- `REVIEW_BATCH_SIZE`, `FETCH_TIMEOUT_MS`, `DASHBOARD_URL`
 
 `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` están disponibles en las Edge Functions; nunca se exponen al cliente. Ver `.env.example` y [Despliegue y operación](../docs/12-despliegue-y-operacion.md#2-secretos-de-edge-functions).
 
