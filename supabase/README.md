@@ -16,7 +16,8 @@ supabase/
 │   ├── 0005_limit_waitlist_signups.sql         # límite de altas por red
 │   ├── 0006_report_repeated_signup.sql         # avisa de un correo repetido
 │   ├── 0007_limit_free_history.sql            # historial de 30 días en FREE
-│   └── 0008_add_monitor_photo.sql             # foto del producto
+│   ├── 0008_add_monitor_photo.sql             # foto del producto
+│   └── 0009_visual_selector.sql               # volver a elegir el dato, sin duplicados
 ├── functions/
 │   ├── README.md
 │   ├── check-monitors/           # cron horario: P2 + P3

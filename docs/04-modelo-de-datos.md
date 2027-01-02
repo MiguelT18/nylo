@@ -80,12 +80,12 @@ erDiagram
 |---|---|---|---|
 | `id` | `UUID` | PK, `DEFAULT gen_random_uuid()` | Identificador único del monitor |
 | `user_id` | `UUID` | FK → `users.id` `ON DELETE CASCADE`, `NOT NULL` | Propietario del monitor |
-| `url` | `TEXT` | `NOT NULL` | URL del producto competidor (normalizada, sin `.json`) |
-| `title` | `VARCHAR` | `NOT NULL` | Nombre del producto detectado |
+| `url` | `TEXT` | `NOT NULL`, hasta 2048 caracteres | URL del producto competidor (normalizada, sin `.json`) |
+| `title` | `VARCHAR` | `NOT NULL`, hasta 200 | Nombre del producto detectado |
 | `is_shopify` | `BOOLEAN` | `NOT NULL`, `DEFAULT false` | Indica uso de lectura nativa JSON en Shopify |
-| `css_selector` | `TEXT` | `NULL` | Selector CSS de respaldo para sitios no Shopify |
+| `css_selector` | `TEXT` | `NULL`, hasta 1000 | Selector CSS de respaldo para sitios no Shopify |
 | `alert_rule` | `alert_rule` | `NOT NULL` | Regla: `ANY`, `PRICE_DROP` o `STOCK` |
-| `last_value` | `VARCHAR` | `NOT NULL` | Último precio o estado de stock registrado |
+| `last_value` | `VARCHAR` | `NOT NULL`, hasta 200 | Último precio o estado de stock registrado |
 | `last_checked_at` | `TIMESTAMPTZ` | `NULL` | Fecha/hora de la última revisión exitosa |
 | `interval_hours` | `INT` | `NOT NULL`, `CHECK (interval_hours IN (1,6,24))` | Frecuencia de revisión en horas |
 | `status` | `monitor_status` | `NOT NULL`, `DEFAULT 'ACTIVE'` | Estado: `ACTIVE`, `PAUSED` o `ERROR` |
@@ -121,6 +121,7 @@ erDiagram
 | `monitors_user_id_status_idx` | `monitors(user_id, status)` | Listar monitores del usuario y contar activos para cuota |
 | `monitors_due_idx` | `monitors(status, last_checked_at)` | Motor de revisión: monitores `ACTIVE` vencidos |
 | `monitors_retry_idx` | `monitors(retry_at)` parcial | Motor de revisión: monitores en `ERROR` con reintento pendiente |
+| `monitors_no_duplicates_idx` | `monitors(user_id, md5(url, css_selector))` único parcial | El mismo dato de una página, una sola vez (`DEC-060`) |
 | `history_monitor_recorded_idx` | `history(monitor_id, recorded_at DESC)` | Historial y gráficas del panel |
 | `history_recorded_at_idx` | `history(recorded_at)` | Retención/limpieza opcional |
 
@@ -132,7 +133,7 @@ erDiagram
 
    Al cambiar `plan_tier`, el trigger `users_apply_plan_limits` ajusta la frecuencia y pausa los sobrantes.
 2. **Aislamiento multi-tenant:** `user_id` es siempre el propietario; todas las consultas de usuario filtran por `auth.uid()` vía RLS.
-3. **Historial inmutable para el usuario:** el cliente puede leer su historial, pero solo insertan el motor (service role) y la RPC `create_monitor`, que guarda el monitor y su historial inicial en una transacción.
+3. **Historial inmutable para el usuario:** el cliente puede leer su historial, pero solo insertan el motor (service role) y dos RPC: `create_monitor`, que guarda el monitor y su historial inicial en una transacción, y `reselect_monitor`, que cambia `css_selector`, regla y valor, reactiva el que estaba en `ERROR` (cuenta para la cuota) y anota el valor si es distinto.
 4. **Borrado en cascada:** eliminar un usuario elimina sus monitores; eliminar un monitor elimina su historial.
 5. **Idempotencia de cobros:** `webhook_events.event_id` es PK; la RPC `apply_subscription_event` registra el evento, cambia `plan_tier` y marca `processed_at` en una sola transacción.
 6. **Columnas que escribe el cliente:** en `users`, solo `language`; en `monitors`, solo `title`, `alert_rule`, `interval_hours`, `status` y `photo`. `email` se sincroniza desde Auth, `telegram_chat_id` lo escribe el servidor tras verificar el código, `plan_tier` lo cambia el webhook y las lecturas (`last_value`, `last_checked_at`, `css_selector`, reintentos) las escribe el servidor.

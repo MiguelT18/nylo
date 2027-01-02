@@ -134,6 +134,62 @@ describe('alta de monitores', () => {
   });
 });
 
+describe('selector visual', () => {
+  const PICK = `select * from create_monitor($1, 'Ejemplo', 'PRICE_DROP', '19,99 €', false, $2)`;
+  const RESELECT = `select status, alert_rule, last_value, css_selector from reselect_monitor($1, $2, $3, $4)`;
+  const pick = (selector: string, url = 'https://tienda.test/p') => rows<{ id: string }>(PICK, [url, selector]);
+
+  it('no repite el mismo dato de la misma página, pero sí admite otro', async () => {
+    await as('authenticated', A);
+    await pick('#precio');
+    await expect(pick('#precio')).rejects.toThrow('monitors_no_duplicates_idx');
+    await pick('#stock');
+    await pick('#precio', 'https://tienda.test/otro');
+    await as('authenticated', B);
+    await pick('#precio');
+  });
+
+  it('rechaza textos desmedidos', async () => {
+    await as('authenticated', A);
+    await expect(pick('x'.repeat(1001))).rejects.toThrow('monitors_text_length_check');
+  });
+
+  it('T-EDGE-03: volver a elegir reactiva el que tenía error y anota el valor nuevo', async () => {
+    await as('authenticated', A);
+    const [monitor] = await pick('#precio');
+    await as('service_role');
+    await db.query(`update monitors set status = 'ERROR', failed_attempts = 4 where id = $1`, [monitor?.id]);
+    await as('authenticated', A);
+    const active = { status: 'ACTIVE', css_selector: '#stock' };
+    expect(await rows(RESELECT, [monitor?.id, '#stock', ' En stock ', 'STOCK'])).toEqual([
+      { ...active, alert_rule: 'STOCK', last_value: 'En stock' },
+    ]);
+    await rows(RESELECT, [monitor?.id, '#stock', 'En stock', 'STOCK']);
+    expect(await rows('select value from history order by recorded_at')).toEqual([
+      { value: '19,99 €' },
+      { value: 'En stock' },
+    ]);
+    expect(await retryState()).toEqual([{ failed_attempts: 0, done: true }]);
+  });
+
+  it('volver a elegir respeta la pausa, la cuota y a su dueño', async () => {
+    await as('authenticated', A);
+    const [monitor] = await pick('#precio');
+    await db.query(`update monitors set status = 'PAUSED' where id = $1`, [monitor?.id]);
+    expect(await rows(RESELECT, [monitor?.id, '#b', '18 €', 'ANY'])).toMatchObject([{ status: 'PAUSED' }]);
+    for (const url of ['1', '2', '3']) await pick('#precio', `https://tienda.test/${url}`);
+    await as('service_role');
+    await db.query(`update monitors set status = 'ERROR' where id = $1`, [monitor?.id]);
+    await as('authenticated', A);
+    await expect(rows(RESELECT, [monitor?.id, '#b', '18 €', 'ANY'])).rejects.toThrow('PLAN_LIMIT_REACHED');
+    await expect(rows(RESELECT, [monitor?.id, '', '18 €', 'ANY'])).rejects.toThrow('EXTRACTION_FAILED');
+    await as('authenticated', B);
+    await expect(rows(RESELECT, [monitor?.id, '#b', '18 €', 'ANY'])).rejects.toThrow('MONITOR_NOT_FOUND');
+    await as('anon');
+    await expect(rows(RESELECT, [monitor?.id, '#b', '18 €', 'ANY'])).rejects.toThrow('permission denied');
+  });
+});
+
 describe('cuotas', () => {
   it.each(Object.entries(PLAN_LIMITS))('los límites SQL de %s coinciden con packages/shared', async (plan, limits) => {
     expect(await rows('select plan_max_monitors($1) as max, plan_min_interval_hours($1) as min', [plan])).toEqual([
