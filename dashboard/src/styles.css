@@ -1161,6 +1161,11 @@ h3 {
   border-color: color-mix(in oklab, var(--danger) 30%, #0000);
 }
 
+/* Un aviso, no un título de sección: un nivel por debajo. */
+.failing h2 {
+  font-size: 1.2rem;
+}
+
 .failing h2 button {
   display: flex;
   align-items: center;
