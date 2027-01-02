@@ -82,7 +82,12 @@ export function DetailSkeleton() {
       <div className="product">
         <div>
           <span className="bone bone-text bone-link" />
-          <span className="bone bone-title" />
+          <div className="named">
+            <span className="swap">
+              <span className="bone photo" />
+            </span>
+            <span className="bone bone-title" />
+          </div>
           <span className="bone bone-text" />
           <span className="bone bone-edit actions" />
         </div>

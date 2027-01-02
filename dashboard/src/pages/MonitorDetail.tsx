@@ -4,7 +4,7 @@ import { Chart } from '../components/Chart.tsx';
 import { Icon } from '../components/Icon.tsx';
 import { Link } from '../components/Link.tsx';
 import { PageTitle } from '../components/PageTitle.tsx';
-import { Photo } from '../components/Photo.tsx';
+import { PhotoButton } from '../components/PhotoButton.tsx';
 import { PriceTag } from '../components/PriceTag.tsx';
 import { ProductMenu } from '../components/ProductMenu.tsx';
 import { QuickAction } from '../components/QuickAction.tsx';
@@ -71,7 +71,7 @@ export function MonitorDetail({ t, language, plan, monitor, history, now, action
         <div>
           {back}
           <div className="named">
-            <Photo {...monitor} />
+            <PhotoButton t={t} plan={plan} monitor={monitor} actions={actions} />
             <PageTitle app={t('app.name')} text={monitor.title} />
           </div>
           <Status t={t} language={language} monitor={monitor} now={now} />
@@ -112,7 +112,7 @@ export function MonitorDetail({ t, language, plan, monitor, history, now, action
       <section className="ticket">
         <div className="heading">
           <h2>
-            <Icon name="list" />
+            <Icon name="history" />
             {t('detail.history')}
           </h2>
           {csvExport && !partial && (

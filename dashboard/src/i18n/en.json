@@ -165,12 +165,13 @@
   "products.photoAdd": "Upload photo",
   "products.photoChange": "Change photo",
   "products.photoRemove": "Remove photo",
-  "products.photoHelp": "Only you can see it, to spot the product at a glance.",
+  "products.photoHelp": "Click the image to choose another. Only you can see it.",
   "products.photoBad": "We couldn't open that image. Try a JPG or PNG.",
   "products.unsaved": "You have unsaved changes",
   "products.discardTitle": "Discard your changes?",
   "products.discardHelp": "What you changed on this product will be lost.",
   "products.keepEditing": "Keep editing",
   "products.discard": "Discard",
-  "products.options": "Options for"
+  "products.options": "Options for",
+  "products.photoAddHelp": "Click the icon to upload a photo. Only you can see it."
 }

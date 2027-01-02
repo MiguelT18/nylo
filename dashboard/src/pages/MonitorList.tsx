@@ -77,10 +77,7 @@ export function MonitorList({ t, language, plan, monitors, history, now, actions
       )}
       {rest.length > 0 && (
         <section className="ticket rest">
-          <h2>
-            <Icon name="list" />
-            {t('list.group.rest')}
-          </h2>
+          <h2>{t('list.group.rest')}</h2>
           <p className="hint">{t('list.lines', { days })}</p>
           <p className="columns" aria-hidden="true">
             <span>{t('list.product')}</span>

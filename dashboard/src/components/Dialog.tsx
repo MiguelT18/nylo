@@ -83,6 +83,8 @@ export function Dialog({ t, ref, labelledBy, onDismiss, onClosed, children }: Pr
         dismiss();
       }}
       onCancel={(event) => {
+        // Cerrar el explorador de archivos sin elegir nada también emite `cancel`, y sube hasta aquí.
+        if (event.target !== event.currentTarget) return;
         event.preventDefault();
         dismiss();
       }}

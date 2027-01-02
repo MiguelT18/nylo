@@ -15,6 +15,8 @@ interface Props {
   plan: string;
   monitor: Monitor;
   actions: Actions;
+  /** Abre a la vez el explorador de archivos. Solo funciona si viene de un clic. */
+  pickPhoto?: boolean;
   /** `done`: qué se hizo, o `null` si se salió sin guardar. */
   onClosed: (done: Key | null) => void;
 }
@@ -24,7 +26,7 @@ const PLANS = Object.keys(PLAN_LIMITS) as PlanTier[];
 const planWith = (hours: IntervalHours) => PLANS.find((plan) => PLAN_LIMITS[plan].allowedIntervals.includes(hours));
 
 /** El diálogo para cambiar la foto, el nombre y la frecuencia. */
-export function EditDialog({ t, plan, monitor, actions, onClosed }: Props) {
+export function EditDialog({ t, plan, monitor, actions, pickPhoto = false, onClosed }: Props) {
   const dialog = useRef<DialogHandle>(null);
   const done = useRef<Key | null>(null);
   const id = useId();
@@ -34,6 +36,13 @@ export function EditDialog({ t, plan, monitor, actions, onClosed }: Props) {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<Key | null>(null);
   const picker = useRef<HTMLInputElement>(null);
+  // Una sola vez, también con el doble efecto de StrictMode.
+  const asked = useRef(false);
+  useEffect(() => {
+    if (!pickPhoto || asked.current) return;
+    asked.current = true;
+    picker.current?.click();
+  }, [pickPhoto]);
   const [photo, setPhoto] = useState(monitor.photo);
   const allowed = getPlanLimits(plan).allowedIntervals;
   const unsaved =
@@ -106,21 +115,21 @@ export function EditDialog({ t, plan, monitor, actions, onClosed }: Props) {
           {t('products.editTitle')}
         </h1>
         <div className="picker">
-          <Photo photo={photo} alertRule={monitor.alertRule} />
+          <label className="swap">
+            <Photo photo={photo} alertRule={monitor.alertRule} />
+            <span className="veil">
+              <Icon name="camera" />
+            </span>
+            <span className="visually-hidden">{t(photo ? 'products.photoChange' : 'products.photoAdd')}</span>
+            <input className="visually-hidden" type="file" accept="image/*" ref={picker} onChange={choose} />
+          </label>
           <div>
-            <div className="picker-actions">
-              <label className="button button-quiet">
-                <Icon name="camera" />
-                {t(photo ? 'products.photoChange' : 'products.photoAdd')}
-                <input className="visually-hidden" type="file" accept="image/*" ref={picker} onChange={choose} />
-              </label>
-              {photo && (
-                <button className="link" type="button" onClick={clearPhoto}>
-                  {t('products.photoRemove')}
-                </button>
-              )}
-            </div>
-            <p>{t('products.photoHelp')}</p>
+            <p>{t(photo ? 'products.photoHelp' : 'products.photoAddHelp')}</p>
+            {photo && (
+              <button className="link" type="button" onClick={clearPhoto}>
+                {t('products.photoRemove')}
+              </button>
+            )}
           </div>
         </div>
         <label>

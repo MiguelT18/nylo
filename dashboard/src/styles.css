@@ -1691,28 +1691,20 @@ h3 {
   font-size: 0.875rem;
 }
 
-.picker > .photo {
-  width: 5.5rem;
-  height: 5.5rem;
+.picker .photo {
+  width: 6.5rem;
+  height: 6.5rem;
   border-radius: 1.1rem;
-  font-size: 1.9rem;
+  font-size: 2.1rem;
 }
 
-.picker > div {
-  display: grid;
-  gap: 0.5rem;
-}
+.picker label {
+  --edge: #0000;
 
-/* No es `.actions`: en el detalle, el diálogo se dibuja dentro de ellas y heredaría sus estilos. */
-.picker-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 0.9rem;
+  border-radius: 1.3rem;
 }
 
 .picker .link {
-  white-space: nowrap;
   min-height: 2.75rem;
   padding: 0;
   border: 0;
@@ -1724,13 +1716,54 @@ h3 {
   cursor: pointer;
 }
 
-/* Más suave que un campo: es un botón. */
-.picker label {
-  --edge: var(--rule);
+/* Una foto que se cambia al pulsarla. La cámara espera en la esquina y, al señalarla, el velo crece hasta cubrirla. */
+.swap {
+  position: relative;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: clamp(1rem, 2vw, 1.5rem);
+  background: none;
+  color: inherit;
+  cursor: pointer;
 }
 
-.picker label:hover {
-  --edge: var(--field);
+.swap .photo {
+  display: grid;
+}
+
+.veil {
+  --corner: 0.35rem;
+  display: grid;
+  position: absolute;
+  place-items: center;
+  inset: calc(100% - 2rem - var(--corner)) var(--corner) var(--corner) calc(100% - 2rem - var(--corner));
+  border-radius: 1rem;
+  background: var(--coral);
+  color: var(--ink);
+  font-size: 1rem;
+}
+
+.swap:is(:hover, :focus-visible, :has(:focus-visible)) .veil {
+  inset: 0;
+  border-radius: clamp(1rem, 2vw, 1.5rem);
+  background: #1b1620a6;
+  color: var(--cream);
+  font-size: 1.75rem;
+}
+
+/* En su página, con ratón, la foto se ve limpia hasta que se señala. */
+@media (hover: hover) {
+  .product .named > .swap:not(:hover, :focus-visible) .veil {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .veil {
+    transition: 0.35s var(--ease);
+    transition-property: inset, border-radius, background-color, color, font-size, opacity;
+  }
 }
 
 .options {
@@ -2041,11 +2074,23 @@ h3 {
   gap: clamp(0.75rem, 2vw, 1.5rem);
 }
 
-.product .named .photo {
+.product .named > .swap .photo {
   width: clamp(4.25rem, 2rem + 9vw, 9.5rem);
   height: clamp(4.25rem, 2rem + 9vw, 9.5rem);
   border-radius: clamp(1rem, 2vw, 1.5rem);
   font-size: clamp(1.75rem, 1rem + 3vw, 3.5rem);
+}
+
+[aria-hidden] .product .named {
+  width: 100%;
+}
+
+/* En el móvil, debajo: al lado, el nombre se partiría letra a letra. */
+@media (width < 30rem) {
+  .product .named {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }
 
 .detail .actions {
@@ -2220,6 +2265,7 @@ h3 {
 }
 
 .heading {
+  flex-wrap: wrap;
   display: flex;
   align-items: center;
   justify-content: space-between;
