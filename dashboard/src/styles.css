@@ -22,7 +22,8 @@
   --glow: light-dark(#ff8a5c3d, #ff8a5c26);
   --peach: light-dark(#ffe1d4, #4b2f2b);
 
-  --volume: linear-gradient(#ffac8a, var(--coral) 55%, #f4794a);
+  --press: #f4794a;
+  --volume: linear-gradient(#ffac8a, var(--coral) 55%, var(--press));
   --relief: inset 0 1px 1px #ffffffb3, inset 0 -2px 3px #9c3a1240, 0 2px 5px light-dark(#1b162040, #00000080);
   --lift: 0 1px 2px light-dark(#1b16200f, #0000004d), 0 1rem 2.5rem -0.75rem light-dark(#1b162026, #00000080);
   --radius: clamp(1.25rem, 1rem + 1vw, 1.9rem);
@@ -66,6 +67,72 @@ html {
 ::selection {
   background: var(--coral);
   color: var(--ink);
+}
+
+/* La barra de desplazamiento es una etiqueta que baja colgada de su hilo. Con ratón:
+   en pantallas táctiles queda la del sistema, que aparece y se va sola. */
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+  ::-webkit-scrollbar {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: var(--bg);
+  }
+
+  /* Sigue la luz coral del fondo, que llega hasta el borde. */
+  :root::-webkit-scrollbar-track {
+    background: radial-gradient(60rem 30rem at calc(0.5rem - 50vw) -6rem, var(--glow), #0000) no-repeat var(--bg);
+  }
+
+  /* El hilo: solo del borde de arriba a la etiqueta. */
+  ::-webkit-scrollbar-track-piece:vertical:start {
+    background: linear-gradient(var(--field), var(--field)) center / 1px 100% no-repeat;
+  }
+
+  /* El borde transparente la separa del filo; el contorno le da el contraste que el coral no tiene sobre crema. */
+  ::-webkit-scrollbar-thumb {
+    min-height: 3.5rem;
+    border: 3px solid #0000;
+    border-radius: 99rem;
+    background: var(--coral) padding-box;
+    box-shadow: inset 0 0 0 1.5px var(--ink);
+  }
+
+  /* El agujero por el que pasa el hilo. */
+  ::-webkit-scrollbar-thumb:vertical {
+    background:
+      radial-gradient(circle at 50% 5px, var(--cream) 1.25px, var(--ink) 1.75px 2.5px, #0000 3px) padding-box,
+      var(--coral) padding-box;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    border-width: 2px;
+  }
+
+  ::-webkit-scrollbar-thumb:active {
+    border-width: 2px;
+    background-color: var(--press);
+  }
+
+  .dialog::-webkit-scrollbar-track {
+    /* No se mete en las esquinas redondeadas. */
+    margin-block: 1.25rem;
+    background: none;
+  }
+}
+
+/* Firefox solo deja elegir los colores. En los demás, esto anularía lo de arriba. */
+@supports not selector(::-webkit-scrollbar) {
+  :root {
+    scrollbar-color: var(--deep) var(--bg);
+  }
+
+  .dialog {
+    scrollbar-color: var(--deep) var(--card);
+  }
 }
 
 h1 {
