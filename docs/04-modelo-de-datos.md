@@ -91,6 +91,7 @@ erDiagram
 | `status` | `monitor_status` | `NOT NULL`, `DEFAULT 'ACTIVE'` | Estado: `ACTIVE`, `PAUSED` o `ERROR` |
 | `failed_attempts` | `INT` | `NOT NULL`, `DEFAULT 0` | Fallos seguidos de lectura; vuelve a 0 al salir de `ERROR` (campo de soporte, DEC-017) |
 | `retry_at` | `TIMESTAMPTZ` | `NULL` | Próximo reintento automático; `NULL` en `ERROR` significa que hace falta el usuario (campo de soporte, DEC-017) |
+| `photo` | `TEXT` | `NULL`, `CHECK`: JPEG incrustado (`data:image/jpeg;base64,…`) de hasta 40 000 caracteres | Foto que sube la persona para reconocer el producto (campo de soporte, DEC-048) |
 | `created_at` | `TIMESTAMPTZ` | `NOT NULL`, `DEFAULT NOW()` | Alta del monitor (campo de soporte) |
 | `updated_at` | `TIMESTAMPTZ` | `NOT NULL`, `DEFAULT NOW()` | Última modificación (campo de soporte) |
 
@@ -134,14 +135,14 @@ erDiagram
 3. **Historial inmutable para el usuario:** el cliente puede leer su historial, pero solo insertan el motor (service role) y la RPC `create_monitor`, que guarda el monitor y su historial inicial en una transacción.
 4. **Borrado en cascada:** eliminar un usuario elimina sus monitores; eliminar un monitor elimina su historial.
 5. **Idempotencia de cobros:** `webhook_events.event_id` es PK; la RPC `apply_subscription_event` registra el evento, cambia `plan_tier` y marca `processed_at` en una sola transacción.
-6. **Columnas que escribe el cliente:** en `users`, solo `language`; en `monitors`, solo `title`, `alert_rule`, `interval_hours` y `status`. `email` se sincroniza desde Auth, `telegram_chat_id` lo escribe el servidor tras verificar el código, `plan_tier` lo cambia el webhook y las lecturas (`last_value`, `last_checked_at`, `css_selector`, reintentos) las escribe el servidor.
+6. **Columnas que escribe el cliente:** en `users`, solo `language`; en `monitors`, solo `title`, `alert_rule`, `interval_hours`, `status` y `photo`. `email` se sincroniza desde Auth, `telegram_chat_id` lo escribe el servidor tras verificar el código, `plan_tier` lo cambia el webhook y las lecturas (`last_value`, `last_checked_at`, `css_selector`, reintentos) las escribe el servidor.
 
 ## Políticas RLS
 
 | Tabla | SELECT | INSERT | UPDATE | DELETE |
 |---|---|---|---|---|
 | `users` | propia fila | solo trigger `handle_new_user` / service role | propia fila, solo `language` | solo service role (cascada de Auth) |
-| `monitors` | propios (`user_id = auth.uid()`) | solo RPC `create_monitor` | propios, columnas `title`, `alert_rule`, `interval_hours`, `status` | propios |
+| `monitors` | propios (`user_id = auth.uid()`) | solo RPC `create_monitor` | propios, columnas `title`, `alert_rule`, `interval_hours`, `status`, `photo` | propios |
 | `history` | historial de monitores propios; en `FREE`, los últimos 30 días | solo service role | solo service role | solo service role (o cascada) |
 | `webhook_events` | solo service role | solo service role | solo service role | solo service role |
 
@@ -155,6 +156,7 @@ El esquema completo, enums, índices, trigger de alta de usuario, trigger de cuo
 - [`supabase/migrations/0002_harden_quotas_and_permissions.sql`](../supabase/migrations/0002_harden_quotas_and_permissions.sql): cuotas, permisos, reintentos y RPC
 - [`supabase/migrations/0003_tune_policies_and_functions.sql`](../supabase/migrations/0003_tune_policies_and_functions.sql): RLS que resuelve el usuario una vez por consulta (`(select auth.uid())`) y `search_path` fijo en todas las funciones. Las políticas y funciones nuevas siguen la misma forma; una prueba lo comprueba
 - [`supabase/migrations/0007_limit_free_history.sql`](../supabase/migrations/0007_limit_free_history.sql): historial visible según el plan (`DEC-042`). **Probada en local; en producción, pendiente de que Miguel la autorice**
+- [`supabase/migrations/0008_add_monitor_photo.sql`](../supabase/migrations/0008_add_monitor_photo.sql): foto del producto (`DEC-048`). **Mismo estado que la `0007`**
 
 ### Historial visible
 

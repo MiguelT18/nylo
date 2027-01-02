@@ -109,6 +109,7 @@ Ver la matriz completa en [Planes y cuotas](08-planes-y-cuotas.md#pruebas-de-cuo
 | T-RLS-03 | Usuario A intenta actualizar `users.plan_tier` | Denegado (columna sin permiso) |
 | T-RLS-04 | Usuario A inserta `history` directamente | Denegado (solo service role) |
 | T-RLS-07 | Usuario A intenta cambiar `email`, `telegram_chat_id`, `last_checked_at` o `last_value` | Denegado (columna sin permiso) |
+| T-RLS-08 | Usuario A pone foto a un monitor propio, a uno de B, o algo que no es un JPEG pequeño incrustado | Aceptada; 0 filas; denegado por `CHECK` |
 | T-RLS-05 | Usuario A intenta leer `webhook_events` | Denegado |
 | T-RLS-06 | Consulta con `service_role` del motor | Acceso permitido; RLS omitido |
 | T-AUTH-01 | Magic Link caducado o reutilizado | Rechazado; se puede solicitar otro |

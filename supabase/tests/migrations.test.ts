@@ -198,6 +198,8 @@ describe('reintentos', () => {
   });
 });
 
+const putPhoto = (photo: string | null) => rows('update monitors set photo = $1 returning photo', [photo]);
+
 describe('permisos', () => {
   it('aísla los datos de cada usuario', async () => {
     await as('authenticated', A);
@@ -233,6 +235,28 @@ describe('permisos', () => {
     await db.exec(`update users set language = 'en'`);
     await db.exec(`update monitors set title = 'x', alert_rule = 'STOCK', interval_hours = 24, status = 'PAUSED'`);
     expect(await rows('delete from monitors returning id')).toHaveLength(1);
+  });
+
+  it('la foto de un monitor: solo la pone su dueño y solo un JPEG pequeño incrustado', async () => {
+    const photo = 'data:image/jpeg;base64,/9j/4AAQ==';
+    await as('authenticated', A);
+    await create();
+    expect(await putPhoto(photo)).toEqual([{ photo }]);
+    for (const bad of [
+      'https://e.com/a.jpg',
+      'data:image/svg+xml;base64,AAAA',
+      'data:image/jpeg;base64,AA"><script>',
+      '',
+      `data:image/jpeg;base64,${'A'.repeat(40_000)}`,
+    ]) {
+      // Dentro de una misma conexión van en fila.
+      // oxlint-disable-next-line no-await-in-loop
+      await expect(putPhoto(bad)).rejects.toThrow(/check constraint/);
+    }
+    await as('authenticated', B);
+    expect(await putPhoto(null)).toEqual([]);
+    await as('authenticated', A);
+    expect(await putPhoto(null)).toEqual([{ photo: null }]);
   });
 
   it('las políticas resuelven el usuario una vez por consulta', async () => {
