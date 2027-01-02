@@ -1,4 +1,3 @@
-import type { Account } from '@nylo/session';
 import { loadAccount } from '@nylo/session';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -7,20 +6,14 @@ import { Notice } from '../components/Notice.tsx';
 import { DetailSkeleton, ListSkeleton, ProductsSkeleton } from '../components/Skeleton.tsx';
 import { type Key, readLanguage, translator } from '../i18n/index.ts';
 import { actionsFor } from '../lib/manage.ts';
-import { type HistoryEntry, loadHistory, loadMonitor, loadMonitors, type Monitor } from '../lib/monitors.ts';
+import { type Loaded, Memory } from '../lib/memory.ts';
+import { loadHistory, loadMonitor, loadMonitors } from '../lib/monitors.ts';
 import { type LoadProblem, problemOf } from '../lib/problem.ts';
 import { parseRoute, usePath } from '../lib/route.ts';
 import { lineDays } from '../lib/series.ts';
 import { MonitorDetail } from './MonitorDetail.tsx';
 import { MonitorList } from './MonitorList.tsx';
 import { Products } from './Products.tsx';
-
-interface Loaded {
-  account: Account;
-  monitors: Monitor[];
-  history: HistoryEntry[];
-  now: number;
-}
 
 const PROBLEMS: Record<LoadProblem, Key> = {
   expired: 'errors.UNAUTHORIZED',
@@ -44,15 +37,23 @@ async function load(client: SupabaseClient, id: string | null): Promise<Loaded> 
 }
 
 export function Panel({ client }: { client: SupabaseClient }) {
+  const [memory] = useState(() => new Memory());
   const route = parseRoute(usePath());
   const products = route.page === 'products';
   const id = route.page === 'monitors' || products ? null : route.page === 'monitor' ? route.id : '';
   // Novedades y productos comparten datos: pasar de una a otra no vuelve a cargar.
-  return <Page key={id} client={client} id={id} products={products} />;
+  return <Page key={id} client={client} memory={memory} id={id} products={products} />;
 }
 
-function Page({ client, id, products }: { client: SupabaseClient; id: string | null; products: boolean }) {
-  const [loaded, setLoaded] = useState<Loaded | null>(null);
+interface PageProps {
+  client: SupabaseClient;
+  memory: Memory;
+  id: string | null;
+  products: boolean;
+}
+
+function Page({ client, memory, id, products }: PageProps) {
+  const [loaded, setLoaded] = useState(() => memory.get(id));
   const [problem, setProblem] = useState<LoadProblem | null>(null);
   const language = loaded?.account.language ?? readLanguage();
   const t = translator(language);
@@ -63,14 +64,24 @@ function Page({ client, id, products }: { client: SupabaseClient; id: string | n
       load(client, id).then(
         (next) => {
           setProblem(null);
+          memory.set(id, next);
           setLoaded(next);
         },
         (error: unknown) => setProblem(problemOf(error)),
       ),
-    [client, id],
+    [client, memory, id],
   );
   useEffect(() => void refresh(), [refresh]);
-  const actions = useMemo(() => actionsFor(client, refresh), [client, refresh]);
+  const actions = useMemo(() => {
+    const base = actionsFor(client, refresh);
+    return {
+      ...base,
+      async remove(removed: string) {
+        await base.remove(removed);
+        memory.forget(removed);
+      },
+    };
+  }, [client, memory, refresh]);
 
   return (
     <Frame t={t} language={language} account={loaded?.account}>
@@ -107,6 +118,7 @@ function Page({ client, id, products }: { client: SupabaseClient; id: string | n
           history={loaded.history}
           now={loaded.now}
           actions={actions}
+          partial={loaded.partial ?? false}
         />
       )}
     </Frame>

@@ -9,6 +9,8 @@ interface Props {
   before?: Reading | null;
   /** Acaba de cambiar: va en coral. */
   hot?: boolean;
+  /** El producto: la etiqueta viaja con él de una página a otra. */
+  id: string;
 }
 
 // Anchos de las barras del código: solo dibujo.
@@ -17,12 +19,12 @@ const BARS = [4, 2, 2, 4, 2, 2, 4, 2, 2, 4, 2, 2, 4, 2];
 const fit = (text: string, max: number) => Math.min(max, 200 / text.length);
 
 /** La etiqueta de precio de la landing, colgada de su hilo y con el valor de verdad. */
-export function PriceTag({ t, language, current, before = null, hot = false }: Props) {
+export function PriceTag({ t, language, current, before = null, hot = false, id }: Props) {
   const value = formatReading(t, language, current);
   const old = before?.kind === 'price' ? formatReading(t, language, before) : null;
   return (
     <div className={hot ? 'hang hang-hot' : 'hang'}>
-      <svg viewBox="-68 -2 136 194" aria-hidden="true">
+      <svg viewBox="-68 -2 136 194" aria-hidden="true" data-travels={`price-${id}`}>
         <path d="M-66 30 0 0 66 30V176q0 14-14 14H-52q-14 0-14-14Z" />
         <circle cy="28" r="8" />
         {old && (

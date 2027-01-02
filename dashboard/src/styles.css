@@ -703,13 +703,11 @@ h3 {
 
 .news {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: clamp(1rem, 3vw, 1.75rem);
+  grid-template-rows: auto 1fr;
   overflow: hidden;
-  padding: var(--pad);
   border: 1px solid var(--rule);
   border-radius: var(--radius);
-  background: radial-gradient(24rem 16rem at 0 0, var(--glow), #0000) var(--card);
+  background: var(--card);
   box-shadow: var(--lift);
 }
 
@@ -717,13 +715,71 @@ h3 {
   display: grid;
   align-content: start;
   gap: 0.6rem;
+  padding: clamp(1rem, 0.7rem + 1vw, 1.5rem) var(--pad) var(--pad);
 }
 
 .news h3 {
   display: -webkit-box;
   overflow: hidden;
+  font-size: clamp(1.1rem, 1rem + 0.4vw, 1.3rem);
+  letter-spacing: -0.015em;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+}
+
+/* El escaparate: la foto entera, y detrás ella misma desenfocada para llenar el ancho. */
+.stage-photo {
+  display: flex;
+  position: relative;
+  align-items: center;
+  overflow: hidden;
+  height: clamp(12.5rem, 10rem + 8vw, 17rem);
+  padding: clamp(0.9rem, 0.6rem + 1vw, 1.5rem);
+  background: radial-gradient(110% 130% at 25% 0, var(--peach), var(--quiet));
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(4rem) saturate(1.4) brightness(1.15);
+  scale: 1.8;
+}
+
+.stage-photo .photo {
+  position: relative;
+  width: auto;
+  height: 100%;
+  border-radius: 1.25rem;
+  aspect-ratio: 1;
+}
+
+.stage-photo img.photo {
+  box-shadow: 0 1rem 2rem -0.75rem #1b162073;
+}
+
+.stage-photo .tile {
+  background: color-mix(in srgb, var(--card) 55%, #0000);
+  font-size: clamp(3.5rem, 3rem + 2vw, 5rem);
+}
+
+.stage-photo .tile .icon {
+  stroke-width: 1.25;
+}
+
+/* Cuelga del borde de arriba, a un lado para no tapar el producto. */
+.stage-photo .hang {
+  --pad: 0rem;
+  --w: clamp(6.5rem, 5rem + 4vw, 8.5rem);
+  --drop: 1.5rem;
+  position: absolute;
+  inset: 0 clamp(1rem, 4vw, 2rem) auto auto;
+}
+
+.stage-photo .hang::before {
+  opacity: 0.6;
 }
 
 /* La etiqueta y su hilo, que sale del borde de la tarjeta. */
@@ -818,12 +874,6 @@ h3 {
 }
 
 @media (width >= 58rem) {
-  .changed li:first-child:nth-last-child(odd) .photo {
-    width: 4rem;
-    height: 4rem;
-    border-radius: 1.1rem;
-  }
-
   .changed ul {
     grid-template-columns: 1fr 1fr;
   }
@@ -833,19 +883,28 @@ h3 {
   }
 
   .changed li:first-child:nth-last-child(odd) .news {
-    gap: 3rem;
-    background: radial-gradient(40rem 26rem at 0 0, var(--glow), #0000) var(--card);
+    grid-template: auto / 1.15fr 1fr;
   }
 
-  .changed li:first-child:nth-last-child(odd) .hang {
+  .changed li:first-child:nth-last-child(odd) .news > div:last-child {
+    align-content: center;
+    padding: clamp(1.5rem, 3vw, 2.75rem);
+  }
+
+  .changed li:first-child:nth-last-child(odd) .stage-photo {
+    height: 25rem;
+    padding: 2rem;
+  }
+
+  .changed li:first-child:nth-last-child(odd) .stage-photo .hang {
     --w: 11rem;
-    --drop: 1.5rem;
-    margin-inline-start: 1.25rem;
+    --drop: 2.25rem;
   }
 
   .changed li:first-child:nth-last-child(odd) h3 {
-    font-size: 1.6rem;
-    letter-spacing: -0.02em;
+    font-size: 2rem;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
   }
 
   .changed li:first-child:nth-last-child(odd) .move {
@@ -991,6 +1050,14 @@ h3 {
     transition-property: translate, box-shadow, background-color, border-color;
   }
 
+  .stage-photo .photo {
+    transition: scale 0.6s var(--ease);
+  }
+
+  .changed li:hover .stage-photo .photo {
+    scale: 1.04;
+  }
+
   /* En la celda, que no se mueve: si dependiera de la tarjeta, al subir se saldría del cursor. */
   .changed li:hover .news {
     box-shadow:
@@ -1008,13 +1075,13 @@ h3 {
   }
 
   /* Cada bloque sube a su sitio, uno detrás de otro. */
-  .overview:not([aria-hidden]) > *,
-  .changed li {
+  :root:not([data-moved]) .overview:not([aria-hidden]) > *,
+  :root:not([data-moved]) .changed li {
     animation: rise 0.7s var(--ease) backwards;
   }
 
   /* La etiqueta llega balanceándose y se queda quieta; al señalar la tarjeta, se mece. */
-  .overview:not([aria-hidden]) .hang {
+  :root:not([data-moved]) .overview:not([aria-hidden]) .hang {
     animation: settle 2.2s ease-in-out backwards;
   }
 
@@ -1033,6 +1100,57 @@ h3 {
     .changed li {
       animation-delay: calc((sibling-index() - 1) * 0.08s);
     }
+  }
+}
+
+/* Cambio de página: lo de antes se apaga, lo nuevo sube y lo que está en las dos viaja.
+   Los nombres los pone `lib/transition.ts`, solo mientras dura. */
+:root[data-moving] .bar {
+  view-transition-name: bar;
+}
+
+/* El cristal no se desenfoca mientras dura: se vuelve casi opaco. */
+:root[data-moving] .bar::before {
+  background: color-mix(in srgb, var(--bg) 94%, #0000);
+}
+
+::view-transition-group(*) {
+  animation-duration: 0.5s;
+  animation-timing-function: var(--ease);
+}
+
+::view-transition-old(root) {
+  animation: 0.16s ease-in both page-out;
+}
+
+::view-transition-new(root) {
+  animation: 0.45s var(--ease) 0.06s both page-in;
+}
+
+/* Lo que no tiene sitio en la página nueva se va con la vieja. */
+::view-transition-old(*):only-child {
+  animation-duration: 0.16s;
+}
+
+/* La barra es la misma: no se funde consigo misma. */
+::view-transition-old(bar) {
+  display: none;
+}
+
+::view-transition-new(bar) {
+  animation: none;
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    translate: 0 0.75rem;
   }
 }
 
@@ -1258,16 +1376,6 @@ h3 {
   grid-area: name;
 }
 
-.products h3 a {
-  color: inherit;
-  text-decoration: none;
-}
-
-.products h3 a:hover {
-  text-decoration: underline 2px;
-  text-underline-offset: 0.2em;
-}
-
 .products .value {
   grid-area: value;
 }
@@ -1290,7 +1398,10 @@ h3 {
   font-size: 0.875rem;
 }
 
+/* Toda la fila abre el producto; los tres puntos quedan por encima. */
 .products .more {
+  position: relative;
+  z-index: 1;
   grid-area: more;
 }
 
@@ -1931,9 +2042,10 @@ h3 {
 }
 
 .product .named .photo {
-  width: clamp(3.5rem, 2.5rem + 4vw, 6rem);
-  height: clamp(3.5rem, 2.5rem + 4vw, 6rem);
-  border-radius: 1.2rem;
+  width: clamp(4.25rem, 2rem + 9vw, 9.5rem);
+  height: clamp(4.25rem, 2rem + 9vw, 9.5rem);
+  border-radius: clamp(1rem, 2vw, 1.5rem);
+  font-size: clamp(1.75rem, 1rem + 3vw, 3.5rem);
 }
 
 .detail .actions {

@@ -15,8 +15,8 @@ export function ListSkeleton() {
           {times(3).map((card) => (
             <li key={card}>
               <div className="news">
-                <div className="hang">
-                  <span className="bone bone-tag" />
+                <div className="stage-photo">
+                  <span className="bone photo" />
                 </div>
                 <div>
                   <span className="bone bone-name" />
@@ -98,13 +98,19 @@ export function DetailSkeleton() {
         <div className="heading">
           <span className="bone bone-text" />
         </div>
-        {times(4).map((row) => (
-          <div key={row} className="bone-row">
-            <span className="bone bone-text" />
-            <span className="bone bone-text" />
-          </div>
-        ))}
+        <HistorySkeleton />
       </div>
     </div>
   );
 }
+
+export const HistorySkeleton = () => (
+  <div aria-hidden="true">
+    {times(4).map((row) => (
+      <div key={row} className="bone-row">
+        <span className="bone bone-text" />
+        <span className="bone bone-text" />
+      </div>
+    ))}
+  </div>
+);

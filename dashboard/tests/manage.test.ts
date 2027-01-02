@@ -43,7 +43,7 @@ it.each([
   [100, 80, 100, 80],
   [5000, 1, 192, 1],
 ])('una foto de %i × %i se guarda a %i × %i', (width, height, w, h) => {
-  expect(fitWithin(width, height)).toEqual({ width: w, height: h });
+  expect(fitWithin(width, height, 192)).toEqual({ width: w, height: h });
 });
 
 describe('manageProblem', () => {

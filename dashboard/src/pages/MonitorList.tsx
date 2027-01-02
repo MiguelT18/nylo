@@ -183,18 +183,19 @@ function FailingCard({ t, language, row: { monitor, current }, now, actions }: R
   );
 }
 
-/** La noticia: el valor nuevo en grande, en su etiqueta de precio. */
+/** La noticia: el producto en su escaparate, con el valor nuevo en la etiqueta que cuelga. */
 function ChangedCard({ t, language, row, since, days, now }: RowProps) {
   const { monitor, current, before, changedAt } = row;
   return (
     <li className="opens">
       <article className="news">
-        <PriceTag t={t} language={language} current={current} before={before} hot />
+        <div className="stage-photo">
+          {monitor.photo && <img className="backdrop" src={monitor.photo} alt="" />}
+          <Photo {...monitor} />
+          <PriceTag t={t} language={language} current={current} before={before} hot id={monitor.id} />
+        </div>
         <div>
-          <div className="named">
-            {monitor.photo && <Photo {...monitor} />}
-            <Name monitor={monitor} />
-          </div>
+          <Name monitor={monitor} />
           <Move
             t={t}
             language={language}

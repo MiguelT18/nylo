@@ -66,7 +66,7 @@ export function Products({ t, language, plan, monitors, now, actions }: Props) {
             )}
             <ul>
               {own.map((monitor) => (
-                <li key={monitor.id}>
+                <li key={monitor.id} className="opens">
                   <Photo {...monitor} />
                   <h3>
                     <Link to={monitorPath(monitor.id)}>{monitor.title}</Link>

@@ -8,6 +8,7 @@ import { Photo } from '../components/Photo.tsx';
 import { PriceTag } from '../components/PriceTag.tsx';
 import { ProductMenu } from '../components/ProductMenu.tsx';
 import { QuickAction } from '../components/QuickAction.tsx';
+import { HistorySkeleton } from '../components/Skeleton.tsx';
 import { NextStep, Status } from '../components/Status.tsx';
 import type { Translate } from '../i18n/index.ts';
 import { csvName, historyCsv } from '../lib/csv.ts';
@@ -26,6 +27,8 @@ interface Props {
   history: HistoryEntry[];
   now: number;
   actions: Actions;
+  /** Aún falta el historial completo: lo que hay viene de la lista. */
+  partial?: boolean;
 }
 
 const PAGE = 50;
@@ -39,7 +42,7 @@ function download(name: string, text: string) {
   URL.revokeObjectURL(url);
 }
 
-export function MonitorDetail({ t, language, plan, monitor, history, now, actions }: Props) {
+export function MonitorDetail({ t, language, plan, monitor, history, now, actions, partial = false }: Props) {
   const back = (
     <Link to={PRODUCTS_PATH} className="link">
       <Icon name="back" />
@@ -68,7 +71,7 @@ export function MonitorDetail({ t, language, plan, monitor, history, now, action
         <div>
           {back}
           <div className="named">
-            {monitor.photo && <Photo {...monitor} />}
+            <Photo {...monitor} />
             <PageTitle app={t('app.name')} text={monitor.title} />
           </div>
           <Status t={t} language={language} monitor={monitor} now={now} />
@@ -89,7 +92,7 @@ export function MonitorDetail({ t, language, plan, monitor, history, now, action
             />
           </div>
         </div>
-        <PriceTag t={t} language={language} current={current} before={before} hot={group === 'changed'} />
+        <PriceTag t={t} language={language} current={current} before={before} hot={group === 'changed'} id={monitor.id} />
       </header>
       <section className="panel">
         <h2>
@@ -112,7 +115,7 @@ export function MonitorDetail({ t, language, plan, monitor, history, now, action
             <Icon name="list" />
             {t('detail.history')}
           </h2>
-          {csvExport && (
+          {csvExport && !partial && (
             <button
               className="button button-quiet"
               type="button"
@@ -123,14 +126,14 @@ export function MonitorDetail({ t, language, plan, monitor, history, now, action
             </button>
           )}
         </div>
-        <HistoryTable t={t} language={language} monitor={monitor} history={history} now={now} />
+        {partial ? <HistorySkeleton /> : <HistoryTable t={t} language={language} monitor={monitor} history={history} now={now} />}
         {historyDays !== null && <p className="hint">{t('detail.freeLimit', { days: historyDays })}</p>}
       </section>
     </div>
   );
 }
 
-function HistoryTable({ t, language, monitor, history, now }: Omit<Props, 'plan' | 'monitor' | 'actions'> & { monitor: Monitor }) {
+function HistoryTable({ t, language, monitor, history, now }: Omit<Props, 'plan' | 'monitor' | 'actions' | 'partial'> & { monitor: Monitor }) {
   const [shown, setShown] = useState(PAGE);
   if (history.length === 0) return <p className="hint">{t('history.empty')}</p>;
   return (

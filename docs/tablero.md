@@ -37,7 +37,7 @@
 - **Lista rediseñada (2027-01-01):** Miguel la vio plana y difícil de entender. Ahora tiene tres niveles: aviso de lo que no se pudo leer, etiquetas grandes con lo que cambió y el tique con lo demás (`DEC-044`).
 - **«Tus productos» (2027-01-01):** página con todos los productos y un diálogo para cambiar nombre y frecuencia, pausar, reanudar o eliminar, pedida por Miguel (`DEC-045`). Al señalar la línea pequeña se ve el valor de ese día. Probado compilado contra Supabase local, también los límites del plan y el borrado del historial.
 - **Cambios pedidos por Miguel (2027-01-01):** foto del producto (`DEC-048`, migración `0008`), aviso de errores que se despliega y se cierra, orden de los grupos, barra sin pastillas dentro, color por plan (`DEC-049`) y tarjetas que ya no parpadean al quitar el cursor.
-- **Más cambios pedidos por Miguel (2027-01-02):** barra de desplazamiento propia (`DEC-050`), menú de tres puntos por producto, aviso y pregunta antes de perder cambios (`DEC-051`) y foco animado en los campos (`DEC-052`).
+- **Más cambios pedidos por Miguel (2027-01-02):** barra de desplazamiento propia (`DEC-050`), menú de tres puntos por producto, aviso y pregunta antes de perder cambios (`DEC-051`), foco animado en los campos (`DEC-052`) y fotos grandes en «Qué cambió» que viajan al cambiar de página (`DEC-053`).
 - **Espera:** la autorización de Miguel para aplicar `0007` y `0008` en producción.
 - **Falta después:** pantallas de acceso y de sesión caducada, cambio de idioma y cierre de sesión.
 
