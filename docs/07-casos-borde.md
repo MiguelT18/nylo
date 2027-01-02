@@ -54,9 +54,9 @@ monitor.is_shopify == true:
 | D2 | Tienda devuelve 429/5xx | No modificar `last_value`; mismos reintentos que D1; no alertar como cambio |
 | D3 | Producto eliminado (404) | `status = 'ERROR'`; avisar al usuario; conservar historial |
 | D4 | URL con variantes/query (`?variant=123`) | Normalizar en la creación; conservar el `variant_id` si es la variante principal; para Shopify usar el path del producto |
-| D5 | Precio no parseable (`gratis`, `Consultar`) | `ANY` puede alertar por cambio de texto; `PRICE_DROP` no alerta y registra error de evaluación |
+| D5 | Precio no parseable (`gratis`, `Consultar`) | No es un valor nuevo con ninguna regla: cuenta como lectura fallida y se conserva el último bueno (`DEC-065`) |
 | D6 | Varias variantes en Shopify | MVP: variante principal (`variants[0]` o `selectedVariant`); documentar en `monitor_variants` como extensión |
-| D7 | Conflicto de ejecuciones del cron | `last_checked_at` se actualiza al final; usar `FOR UPDATE SKIP LOCKED` o bloqueo por monitor para evitar doble historial/alerta |
+| D7 | Conflicto de ejecuciones del cron | `FOR UPDATE SKIP LOCKED` y `attempted_at`: solo guarda y avisa el último intento |
 | D8 | Revisión manual durante cron | Mismo pipeline y bloqueo por monitor; rate limit de 1/min por monitor |
 | D9 | Telegram no vinculado | Omitir Telegram; enviar solo email (según plan) |
 | D10 | Plan `FREE` con Telegram vinculado | Omitir Telegram por cuota de plan; mantener email |
@@ -66,10 +66,12 @@ monitor.is_shopify == true:
 | D14 | Cambio de idioma | Actualizar `users.language` y recargar diccionario; las alertas siguientes usan el nuevo idioma |
 | D15 | Selector elige un contenedor grande | La etiqueta dice que es demasiado texto o que hay varios precios, y el clic no lo elige (`DEC-059`) |
 | D16 | Mismo monitor duplicado | No se repite el mismo dato de la misma página; el popup avisa si la página ya se vigila y deja vigilar otro dato (`DEC-060`) |
-| D17 | Tienda con precio en varias monedas/geolocalización | MVP asume moneda única por URL; documentar limitación |
+| D17 | Tienda con precio en varias monedas/geolocalización | Si la moneda escrita cambia, cuenta como lectura fallida: no se comparan importes de monedas distintas (`DEC-065`) |
 | D18 | Límite de tamaño de mensaje de Telegram | Truncar título/URL si excede; los campos de la alerta son cortos |
 | D19 | Firma de webhook inválida | Rechazar con `401`/`400` sin registrar efecto |
 | D20 | Evento de MoR para email sin usuario | Registrar el evento y responder `200` con alerta en logs para conciliación manual |
+| D21 | Dirección que lleva a la red interna (IP, `localhost`, redirección o DNS) | No se abre, no se reintenta y se avisa (`DEC-064`) |
+| D22 | La tienda redirige el producto retirado a su portada | Lectura fallida: el mismo selector podría señalar el precio de otra cosa |
 
 ## Criterios de aceptación de manejo de errores
 

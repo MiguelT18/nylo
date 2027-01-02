@@ -118,11 +118,5 @@
   "errors.DUPLICATE_MONITOR": "Ya vigilas este mismo dato.",
   "errors.MONITOR_NOT_FOUND": "Este producto ya no está en tu lista.",
   "errors.NOT_SAVED": "No se pudo guardar. Revisa la conexión e inténtalo de nuevo.",
-  "errors.SIGNED_OUT": "Tu sesión caducó. Pulsa Nylo en la barra, entra y vuelve a intentarlo.",
-  "alert.emailSubject": "Alerta de cambio: {title}",
-  "alert.before": "Antes",
-  "alert.after": "Ahora",
-  "alert.rule": "Regla",
-  "alert.reviewedAt": "Revisado",
-  "alert.product": "Producto"
+  "errors.SIGNED_OUT": "Tu sesión caducó. Pulsa Nylo en la barra, entra y vuelve a intentarlo."
 }

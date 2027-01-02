@@ -36,7 +36,6 @@
     ]
   },
   "ignorePatterns": [
-    "**/dist/**",
-    "supabase/functions/**"
+    "**/dist/**"
   ]
 }

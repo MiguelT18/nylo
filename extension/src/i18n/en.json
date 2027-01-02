@@ -118,11 +118,5 @@
   "errors.DUPLICATE_MONITOR": "You already watch this.",
   "errors.MONITOR_NOT_FOUND": "This product is no longer on your list.",
   "errors.NOT_SAVED": "Couldn't save. Check your connection and try again.",
-  "errors.SIGNED_OUT": "Your session expired. Click Nylo in the toolbar, sign in and try again.",
-  "alert.emailSubject": "Price alert: {title}",
-  "alert.before": "Before",
-  "alert.after": "Now",
-  "alert.rule": "Rule",
-  "alert.reviewedAt": "Checked",
-  "alert.product": "Product"
+  "errors.SIGNED_OUT": "Your session expired. Click Nylo in the toolbar, sign in and try again."
 }

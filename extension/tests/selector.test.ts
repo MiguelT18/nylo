@@ -1,5 +1,7 @@
 import { parseHTML } from 'linkedom';
 import { describe, expect, it } from 'vitest';
+import { isPlainSelector } from '../../packages/shared/src/index.ts';
+import { parsePage } from '../../supabase/functions/_shared/store/read-page.ts';
 import { guessTitle, isShopify, readElement, resolveTarget } from '../src/content/reading.ts';
 import { buildSelector } from '../src/content/selector.ts';
 
@@ -106,4 +108,19 @@ it('propone el nombre del producto', () => {
   expect(guessTitle(load('<h1> Teclado\n K2 </h1>', og))).toBe('Teclado K2');
   expect(guessTitle(load('<h1>Tienda</h1><h1>Teclado K2</h1>', og))).toBe('Teclado K2 | Tienda');
   expect(guessTitle(load('', '<title>Teclado</title>'))).toBe('Teclado');
+});
+
+it('el motor de revisión lee con cada selector el mismo dato', () => {
+  const body = `
+    <div class="main"><b class="price">10 €</b><span itemprop="price">11 €</span></div>
+    <table><tr><td>a</td><td>12 €</td></tr></table>
+    <section><p>x</p><p>13 € <!-- nota --></p></section><div class="related"><b class="price">14 €</b></div>`;
+  // El navegador añade `tbody` al escribir la tabla; linkedom, no.
+  const page = load(body.replace('<table><tr>', '<table><tbody><tr>'));
+  const read = parsePage(`<!doctype html><body>${body}</body>`);
+  for (const element of page.querySelectorAll('b, span, td, section p')) {
+    const selector = buildSelector(element) ?? '';
+    expect(isPlainSelector(selector), selector).toBe(true);
+    expect(read(selector)).toBe(element.textContent?.trim());
+  }
 });

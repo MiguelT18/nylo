@@ -3,7 +3,10 @@ export interface MarkupNode {
   readonly nodeType: number;
   readonly nodeValue: string | null;
   readonly localName?: string;
-  readonly childNodes: ArrayLike<MarkupNode>;
+  /** Como llama `domhandler` a `localName`. */
+  readonly name?: string;
+  /** El analizador de HTML no lo pone en los comentarios. */
+  readonly childNodes?: ArrayLike<MarkupNode>;
 }
 
 export interface ElementText {
@@ -39,13 +42,13 @@ export function elementText(root: MarkupNode): ElementText {
       text += piece;
       return;
     }
-    const name = node.localName ?? '';
+    const name = node.localName ?? node.name ?? '';
     if (IGNORED.has(name)) return;
     boundary = true;
     if (STRUCK.test(name)) struck = true;
     const block = BLOCK.test(name);
     if (block) text += '\n';
-    for (const child of Array.from(node.childNodes)) walk(child);
+    for (const child of Array.from(node.childNodes ?? [])) walk(child);
     if (block) text += '\n';
     boundary = true;
     if (STRUCK.test(name)) struck = true;

@@ -188,15 +188,27 @@ importers:
       '@electric-sql/pglite':
         specifier: ^0.6.4
         version: 0.6.4
+      '@supabase/supabase-js':
+        specifier: ^2.121.0
+        version: 2.121.0
       '@types/node':
         specifier: ^24.19.5
         version: 24.19.5
+      css-select:
+        specifier: ^7.0.0
+        version: 7.0.0
       linkedom:
         specifier: ^0.18.15
         version: 0.18.15
       oxlint:
         specifier: ^1.100.0
         version: 1.100.0
+      parse5:
+        specifier: ^8.1.1
+        version: 8.1.1
+      parse5-htmlparser2-tree-adapter:
+        specifier: ^8.0.2
+        version: 8.0.2
       postgres:
         specifier: ^4.4.0
         version: 4.4.0
@@ -2089,6 +2101,12 @@ packages:
 
   package-manager-detector@1.11.0:
     resolution: {integrity: sha512-HiGyGKQTLCkHDhTaAMMoxs72r4UeUPJrglRSTrj8QBCFcIQFJVU2jaEt2dMnZbiDFtg/ADjTjQRoXlX2uCrLEg==}
+
+  parse5-htmlparser2-tree-adapter@8.0.2:
+    resolution: {integrity: sha512-yI71yUFLajGC0ffjGUKuiAQR0lqG4rGhI1hUwdUOAj1SdDUR40e00tlJVD9khLMynuhR68LPGIU2aQs7sTIU5A==}
+
+  parse5@8.1.1:
+    resolution: {integrity: sha512-EcR/6WDcU7b2N3vQSxKALCk9lXGtUMQxXio008OEMBE0kavu/7JLfBEeFPzi43nMqVDSbEn3QCK+BMCc9zO//w==}
 
   path-browserify@1.0.1:
     resolution: {integrity: sha512-b7uo2UCUOYZcnF/3ID0lulOJi/bafxa1xPe7ZPsammBSpjSWQkjNxlt635YGS2MiR9GjvuXCtz2emr3jbsz98g==}
@@ -4149,6 +4167,15 @@ snapshots:
   p-queue@10.0.0: {}
 
   package-manager-detector@1.11.0: {}
+
+  parse5-htmlparser2-tree-adapter@8.0.2:
+    dependencies:
+      domhandler: 6.0.1
+      parse5: 8.1.1
+
+  parse5@8.1.1:
+    dependencies:
+      entities: 9.0.0
 
   path-browserify@1.0.1: {}
 

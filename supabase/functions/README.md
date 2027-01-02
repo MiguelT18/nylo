@@ -6,14 +6,18 @@ Funciones serverless de Supabase (Deno/TypeScript). Se despliegan con `supabase 
 
 ### `check-monitors` — Motor de revisión (P2 + P3)
 
-- **Disparo:** cron horario protegido con cabecera `x-cron-secret: <CRON_SECRET>`; también admite revisión manual de un monitor (desde la extensión/panel, autenticada con JWT de usuario).
-- **Lógica:**
-  1. Seleccionar monitores `ACTIVE` vencidos (`NOW() - last_checked_at >= interval_hours` o `last_checked_at IS NULL`) y monitores en `ERROR` con `retry_at <= NOW()`, ordenados por `last_checked_at`, límite `REVIEW_BATCH_SIZE`.
-  2. Por monitor: `is_shopify` → `GET url + ".json"`; si no → `GET` HTML + `css_selector`.
-  3. Fallo de extracción → `status = 'ERROR'`, conservar `last_value`, sumar `failed_attempts` y programar `retry_at` (+1 h). Al cuarto fallo, `retry_at = NULL` y se avisa al usuario. Continuar.
-  4. Éxito y cambio → insertar `history`, evaluar regla (`ANY`/`PRICE_DROP`/`STOCK`), disparar P3, actualizar `last_value`; siempre actualizar `last_checked_at` y `status = 'ACTIVE'`.
-- **Lotes y concurrencia:** evitar solapamientos por monitor (`FOR UPDATE SKIP LOCKED` o bloqueo lógico); timeout por fetch (`FETCH_TIMEOUT_MS`).
-- **Rate limit manual:** 1 revisión por monitor cada 60 s.
+| Archivo | Qué hace |
+|---|---|
+| `index.ts` | Lee los secretos y une las piezas con Supabase |
+| `handler.ts` | Quién puede llamar (cron con `x-cron-secret`, o una persona con su sesión) y los lotes encadenados |
+| `review.ts` | Revisa un monitor: lee, compara, guarda y avisa |
+| `database.ts` | Las llamadas a la base (migración `0010`) |
+
+- **Cron:** `POST` con `x-cron-secret`; responde `202` y sigue en segundo plano.
+- **Revisar ahora:** `POST {"monitor_id": "…"}` con la sesión; responde `{"result": "ok" | "failed" | "wait" | "paused"}`.
+- **Reglas:** [`docs/05`](../../docs/05-procesos-de-negocio.md#p2--evaluación-periódica-y-disparo-de-alertas-cron). Shopify no recibe ninguna petición hasta tener autorización.
+- **Registro:** `check`, `batch` y `alert`, con `error_code` y sin correos ni secretos.
+- **Comprobar los tipos en Deno:** `pnpm dlx deno@2 check supabase/functions/check-monitors/index.ts`. Las versiones de `deno.json` deben coincidir con las del `package.json` raíz, que usan las pruebas.
 
 ### `mor-webhook` — Webhook del Merchant of Record
 
@@ -25,12 +29,14 @@ Funciones serverless de Supabase (Deno/TypeScript). Se despliegan con `supabase 
 
 ## `_shared/`
 
-| Carpeta | Contenido previsto |
+| Carpeta | Contenido |
 |---|---|
-| `alerts/` | `telegram.ts` (envío Bot API), `email.ts` (Resend), `message.ts` (plantillas `es`/`en`) |
-| `shopify/` | `fetch.ts` (JSON/HTML con timeout), `parse.ts` (producto/variante/precio/stock), `extract.ts` (CSS selector en HTML) |
+| `alerts/` | `message.ts` (asunto, texto y HTML) y `send.ts` (Resend y Telegram, con reintentos) |
+| `i18n/` | Textos de los avisos en `es` y `en` |
+| `store/` | `address.ts` (qué direcciones se pueden abrir), `fetch-page.ts` y `read-page.ts` |
+| `shopify/` | Pendiente (T-005) |
 
-La lógica de negocio pura (normalización de precios, reglas, cuotas) se comparte con `packages/shared` y debe mantenerse sincronizada.
+La lógica de negocio pura (normalización de precios, reglas, cuotas) se importa de `packages/shared`.
 
 ## Secretos
 
@@ -40,7 +46,7 @@ Ver `.env.example` en la raíz y [Despliegue y operación](../../docs/12-desplie
 - `TELEGRAM_BOT_TOKEN`
 - `RESEND_API_KEY`, `ALERT_EMAIL_FROM`
 - `MOR_PROVIDER`, `MOR_WEBHOOK_SECRET`
-- `REVIEW_BATCH_SIZE`, `FETCH_TIMEOUT_MS`
+- `REVIEW_BATCH_SIZE`, `FETCH_TIMEOUT_MS`, `DASHBOARD_URL`
 - `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (inyectadas por Supabase)
 
 ## Reglas
@@ -52,6 +58,4 @@ Ver `.env.example` en la raíz y [Despliegue y operación](../../docs/12-desplie
 
 ## Pruebas
 
-- Simular respuestas Shopify/HTML y verificar P2/P3.
-- Probar duplicados y firmas inválidas del webhook.
-- Probar fallback y estado `ERROR` sin sobrescribir `last_value`.
+El motor se prueba entero en `supabase/tests/engine.test.ts`, sin red, y su base en `migrations.test.ts`. Faltan las del webhook (T-008).

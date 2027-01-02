@@ -93,31 +93,34 @@ CADA 1 hora (ejecución programada del sistema):
 
 ### Detalle operativo
 
-1. **Selección de vencidos:** `status = 'ACTIVE'` y (`last_checked_at IS NULL` o `NOW() - last_checked_at >= interval_hours`), más los monitores en `ERROR` con `retry_at <= NOW()` (DEC-017). Los índices `monitors_due_idx` y `monitors_retry_idx` cubren el filtro.
-2. **Lotes:** procesar como máximo `REVIEW_BATCH_SIZE` monitores por ejecución para respetar el límite de tiempo de la Edge Function; si quedan pendientes, la siguiente ejecución (o una re-invocación) los toma.
+1. **Selección de vencidos** (`claim_due_monitors`): `status = 'ACTIVE'` y (`last_checked_at IS NULL` o ya pasó `interval_hours`), más los monitores en `ERROR` con `retry_at` cumplido (DEC-017). Con 10 minutos de margen: sin él, uno de cada hora revisado a las 12:00:07 no tocaría a las 13:00:00 y esperaría dos.
+2. **Lotes:** como máximo `REVIEW_BATCH_SIZE` (5) monitores por llamada, porque cada una tiene 2 s de CPU. Si el lote sale lleno, la función se llama a sí misma y sigue con otro (`DEC-063`). Cada tienda se lee de una en una, con un segundo entre páginas, y la misma página se abre una vez por lote.
 3. **Extracción:**
-   - Shopify: `GET {url}.json`; variante principal; precio y `available`.
-   - No Shopify: `GET {url}` (o pestaña activa si el usuario lanzó revisión manual) y aplicar `css_selector`; si el elemento no existe o el resultado está vacío → fallo.
+   - Shopify: no se hace ninguna petición hasta tener su autorización (`IDEA-015`, T-005). Si una página resulta ser de Shopify, no se vuelve a abrir. Después: `GET {url}.json`; variante principal; precio y `available`.
+   - No Shopify: `GET {url}` y aplicar `css_selector`. Es un fallo que el elemento no exista, esté vacío, haya varios con valores distintos, la tienda redirija a su portada o el precio venga en otra moneda (`DEC-065`).
+   - Solo se abren páginas públicas: cada dirección y cada redirección se comprueban, por nombre y por IP (`DEC-064`).
 4. **Fallo de extracción:** `status = 'ERROR'`; **no** se actualiza `last_value`, **no** se inserta historial y se conserva `last_checked_at` previo. Se suma 1 a `failed_attempts`:
    - fallos 1 a 3: `retry_at = NOW() + 1 hora`; el estado `ERROR` ya es visible, pero todavía no se envía aviso;
    - fallo 4: `retry_at = NULL`, se avisa al usuario y no se vuelve a intentar hasta que actúe.
-5. **Lectura dudosa** (`PRICE_DROP` y `STOCK`, DEC-039): si el valor nuevo no se entiende, se registra `INVALID_PRICE` o `UNKNOWN_STOCK`, sin historial, sin aviso y sin tocar `last_value`.
+5. **Lectura dudosa** (DEC-039): si el valor nuevo no se entiende, cuenta como fallo de lectura (punto 4), con cualquier regla: sin historial, sin aviso de cambio y sin tocar `last_value`. Así el producto no dice «revisado ahora» con un precio viejo (`DEC-065`).
 6. **Cambio detectado:** se inserta historial con el valor nuevo; se evalúa la regla; si procede se dispara P3; se actualiza `last_value` y `last_checked_at` (y `status = 'ACTIVE'` si estaba en `ERROR` y la lectura tuvo éxito). Si al recuperarse la cuota ya está llena (`PLAN_LIMIT_REACHED`), se guarda la lectura y el monitor pasa a `PAUSED`.
 7. **Sin cambio:** solo se actualiza `last_checked_at` (y `status = 'ACTIVE'`).
 8. **Aislamiento de fallos:** un monitor con error no detiene el lote.
-9. **Solapamiento de ejecuciones:** usar bloqueo lógico por monitor (o `FOR UPDATE SKIP LOCKED`) para evitar alertas duplicadas si una ejecución tarda más de una hora.
+9. **Solapamiento de ejecuciones:** al tomar un monitor se anota `attempted_at`, y solo ese intento puede guardar su resultado (`save_reading` y `save_failure`). Si mientras tanto el monitor se borró, se pausó, se volvió a elegir o lo tomó otro intento, la lectura se descarta sin avisar.
 
 ### Consulta de vencidos
 
 ```sql
 select *
 from public.monitors
-where (status = 'ACTIVE'
-       and (last_checked_at is null
-            or now() - last_checked_at >= make_interval(hours => interval_hours)))
-   or (status = 'ERROR' and retry_at <= now())
-order by last_checked_at nulls first
-limit 25;
+where ((status = 'ACTIVE'
+        and (last_checked_at is null
+             or last_checked_at <= now() - make_interval(hours => interval_hours) + interval '10 minutes'))
+    or (status = 'ERROR' and retry_at <= now() + interval '10 minutes'))
+  and (attempted_at is null or attempted_at < now() - interval '10 minutes')
+order by attempted_at nulls first
+limit 5
+for update skip locked;
 ```
 
 ## P3 — Evaluación y envío de alertas
@@ -214,7 +217,7 @@ USUARIO pulsa "Revisar ahora" para un monitor:
     devolver error visible con opción "Volver a seleccionar elemento" (no Shopify)
 ```
 
-**Rate limit:** máximo 1 revisión manual por monitor cada 60 segundos (propuesto) para evitar abuso y bloqueos de tiendas.
+**Rate limit:** máximo 1 revisión manual por monitor cada 60 segundos, aplicado en la base (`claim_monitor`). Un monitor en pausa no se revisa. Insistir a mano no gasta los reintentos automáticos.
 
 ## Webhook del Merchant of Record
 

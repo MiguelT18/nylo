@@ -1,0 +1,8 @@
+{
+  "imports": {
+    "@supabase/supabase-js": "npm:@supabase/supabase-js@2.121.0",
+    "css-select": "npm:css-select@7.0.0",
+    "parse5": "npm:parse5@8.1.1",
+    "parse5-htmlparser2-tree-adapter": "npm:parse5-htmlparser2-tree-adapter@8.0.2"
+  }
+}

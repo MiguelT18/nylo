@@ -99,6 +99,9 @@ Ver la matriz completa en [Planes y cuotas](08-planes-y-cuotas.md#pruebas-de-cuo
 | T-EDGE-05 | Firma de webhook inválida | Rechazado, sin cambio de plan |
 | T-EDGE-06 | Revisión manual repetida en <60 s | Rate limit; mensaje informativo |
 | T-EDGE-07 | Monitor eliminado durante cron | Sin error fatal; no se recrea ni actualiza |
+| T-EDGE-08 | Dirección interna, también por redirección o DNS | No se abre ni se reintenta |
+| T-EDGE-09 | Tienda Shopify | Ninguna petición; si la página resulta serlo, no se reintenta |
+| T-EDGE-10 | Cambia la moneda, hay varios valores o el producto lleva a la portada | Lectura fallida; conserva `last_value` y no avisa |
 
 ## Casos de prueba — RLS y seguridad
 

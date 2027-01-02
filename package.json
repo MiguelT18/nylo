@@ -20,9 +20,13 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.4",
+    "@supabase/supabase-js": "^2.121.0",
     "@types/node": "^24.19.5",
+    "css-select": "^7.0.0",
     "linkedom": "^0.18.15",
     "oxlint": "^1.100.0",
+    "parse5": "^8.1.1",
+    "parse5-htmlparser2-tree-adapter": "^8.0.2",
     "postgres": "^4.4.0",
     "supabase": "^3.8.0",
     "typescript": "^7.0.2",

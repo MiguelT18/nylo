@@ -76,6 +76,7 @@ FIN
 
 - Compara el texto capturado con `monitors.last_value` (ambos normalizados con `trim`).
 - Se dispara con cualquier diferencia, incluyendo cambios de formato que representen el mismo importe (`$19.99` → `19,99 €`). Para reducir ruido, opcionalmente comparar primero el valor normalizado; el pseudocódigo fuente usa el texto crudo, por lo que se respeta y se documenta como comportamiento esperado.
+- En el motor, un valor que no se entiende tampoco es un cambio con `ANY`: cuenta como lectura fallida (`DEC-065`).
 
 ### `PRICE_DROP`
 

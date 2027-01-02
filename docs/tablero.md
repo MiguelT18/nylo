@@ -12,8 +12,7 @@
 
 | ID | Tarea | RF/RNF | Dependencias |
 |---|---|---|---|
-| T-006 | Motor de revisión (`check-monitors`), que lee con `elementText` el `css_selector` que guarda T-005.1, + alertas Telegram/Resend + «Última revisión» y «Revisar ahora». Al recuperar un monitor en `ERROR` con el cupo lleno, guardar la lectura con `status = 'PAUSED'` ([`05`](05-procesos-de-negocio.md#p2--evaluación-periódica-y-disparo-de-alertas-cron)) y probarlo | RF-04, RF-05, RNF-02, RNF-04 | T-002, T-003, T-004 |
-| T-007.4 | Panel: conectar «Revisar ahora» al motor de T-006, con la función `check` de `dashboard/src/lib/manage.ts`. El botón y sus avisos ya están hechos y probados con productos de ejemplo; sin `check` no se muestran. Lo demás (nombre, frecuencia, pausar, reanudar y eliminar) ya está en T-007 | RF-04, RF-06 | T-007.2 |
+| T-015 | Vincular Telegram desde el panel con un código de un solo uso ([`05`](05-procesos-de-negocio.md#vinculación-de-telegram)). El envío ya está hecho en T-006; sin vincular, solo llega el correo | RF-05 | T-006 |
 | T-007.5 | Panel: enlace a la facturación y despliegue en Vercel, con autorización de Miguel | RF-06 | T-007.3, T-008 |
 | T-008 | Cobros MoR: checkout, webhook idempotente y cambio de `plan_tier` | RF-06 | T-002, T-007.3 |
 | T-009 | Pruebas con 10 tiendas Shopify + 5 no Shopify, capturas, política de privacidad y envío a Chrome Web Store | RNF-01, RF-02, RF-03 | T-005, T-006, T-007.5 |
@@ -24,6 +23,19 @@
 Nada.
 
 ## En revisión
+
+### T-006 y T-007.4 — Motor de revisión y «Revisar ahora»
+
+- **Fecha de paso a revisión:** 2027-01-02
+- **Agente:** sesión Claude Code.
+- **Requisitos:** RF-04, RF-05, RNF-02 y RNF-04.
+- **Qué se hizo:** la función `check-monitors` reserva los monitores que tocan, lee su página, guarda la lectura y avisa por correo y, en los planes de pago, por Telegram. «Revisar ahora» del panel usa el mismo camino. Migración `0010` (`DEC-063` a `DEC-065`).
+- **Commits:** `feat(supabase): repartir y guardar las revisiones`, `feat(motor): revisar las tiendas y avisar de los cambios` y `feat(dashboard): revisar un producto al momento`.
+- **Comandos para comprobarlo:** `pnpm test`, `pnpm lint`, `pnpm typecheck`, `pnpm build`, `pnpm test:db` y `pnpm dlx deno@2 check supabase/functions/check-monitors/index.ts`.
+- **Resultados obtenidos (2027-01-02):** pasan todos. Con Deno, Supabase local, una tienda inventada y buzones de mentira: 12 productos en tres lotes, una bajada avisada por los dos canales, un 403 con reintento y una dirección interna rechazada. En el panel, con Edge: revisado, espera y fallo.
+- **Fuera de esta tarea:** Shopify (T-005, bloqueada; T-EDGE-01 y T-EDGE-02 van con ella), vincular Telegram (T-015) y «Revisar ahora» en la extensión, que aún no tiene lista de productos.
+- **Sin probar:** tiendas reales, el entorno de Supabase en la nube (despliegue, límite de CPU y consulta de DNS), y envíos reales con Resend y Telegram.
+- **Revisor:** pendiente (otra sesión).
 
 ### T-012 — Continuar con Google
 
@@ -54,7 +66,7 @@ Nada.
 - **Comandos para comprobarlo:** `pnpm test`, `pnpm lint`, `pnpm typecheck`, `pnpm build`, `pnpm test:db` y `pnpm dev:extension`, que sirve una tienda de ejemplo en <http://localhost:5181/dev/tienda.html>.
 - **Resultados obtenidos (2027-01-02):** pasan todas. Con la extensión cargada en Edge sin ventana y Supabase local: alta, duplicado, volver a elegir, cupo lleno, Shopify y sesión perdida, en una página con CSP estricta. Visto a 320, 390 y 1280 px.
 - **Sin probar:** tiendas reales, el clic en el icono de la barra (en la prueba se sustituyó `activeTab` por un permiso para `localhost`), Chrome, Brave, Opera y lector de pantalla.
-- **Límites conocidos:** no llega a lo que está dentro de un `iframe` o de un componente cerrado de la tienda. Que el servidor encuentre el mismo dato sin ejecutar el JavaScript de la página se comprueba en T-006.
+- **Límites conocidos:** no llega a lo que está dentro de un `iframe` o de un componente cerrado de la tienda. El servidor lee sin ejecutar el JavaScript de la página: un dato que solo escribe JavaScript dará error.
 - **Revisor:** pendiente (otra sesión).
 
 ### T-007 — Panel web

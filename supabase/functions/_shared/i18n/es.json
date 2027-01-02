@@ -1,0 +1,19 @@
+{
+  "alert.emailSubject": "Alerta de cambio: {title}",
+  "alert.product": "Producto",
+  "alert.before": "Antes",
+  "alert.after": "Ahora",
+  "alert.rule": "Regla",
+  "alert.url": "URL",
+  "alert.reviewedAt": "Revisado",
+  "alert.openStore": "Ver en la tienda",
+  "alert.openPanel": "Ver el historial",
+  "failure.emailSubject": "No podemos leer: {title}",
+  "failure.body": "Lo hemos intentado varias veces y no hay manera, así que hemos dejado de revisarlo. Abre la tienda y vuelve a elegir el dato con la extensión.",
+  "failure.lastValue": "Último valor",
+  "monitors.rule.any": "Cualquier cambio",
+  "monitors.rule.priceDrop": "Bajada de precio",
+  "monitors.rule.stock": "Cambio de stock",
+  "stock.IN_STOCK": "En stock",
+  "stock.OUT_OF_STOCK": "Agotado"
+}

@@ -6,6 +6,8 @@ export * from './pricing/normalize-price.ts';
 export * from './readings/element-text.ts';
 export * from './readings/page-url.ts';
 export * from './readings/read-value.ts';
+export * from './readings/selector.ts';
+export * from './shopify/detect.ts';
 export * from './shopify/parse-product.ts';
 export * from './shopify/product-url.ts';
 export type * from './types/index.ts';

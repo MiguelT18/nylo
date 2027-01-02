@@ -460,6 +460,11 @@
     }
   },
 
+  // La función comprueba por su cuenta el secreto del cron o la sesión.
+  "functions": {
+    "check-monitors": { "verify_jwt": false }
+  },
+
   "edge_runtime": {
     "enabled": true,
     // Supported request policies: `oneshot`, `per_worker`.

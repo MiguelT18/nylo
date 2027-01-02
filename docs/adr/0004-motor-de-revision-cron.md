@@ -17,6 +17,8 @@ Cada monitor tiene una frecuencia de revisión (`interval_hours` de 1, 6 o 24 h)
 - Tras una extracción exitosa: compara, inserta historial si hay cambio, evalúa la regla (`ANY` / `PRICE_DROP` / `STOCK`), dispara P3 si procede y actualiza `last_value` y `last_checked_at`.
 - La función se protege con `CRON_SECRET` para invocaciones programadas; la revisión manual usa el mismo pipeline para un único monitor con rate limit.
 
+**Concreción (T-006, `DEC-063`):** los lotes son de 5 y la función se llama a sí misma mientras salgan llenos; el límite es la CPU de cada llamada, no el tiempo. El bloqueo por monitor es la columna `attempted_at`.
+
 ## Alternativas consideradas
 
 | Alternativa | Motivo de descarte |

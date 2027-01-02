@@ -1,4 +1,4 @@
-import { elementText, readValue, type Reading } from '@nylo/shared';
+import { elementText, isShopifyHost, readValue, type Reading, SHOPIFY_MARKERS } from '@nylo/shared';
 
 export type Doubt = 'selector.empty' | 'selector.tooLong' | 'selector.several' | 'selector.split' | 'selector.unclear';
 
@@ -64,12 +64,8 @@ function narrow(target: Target): Target {
   return inner ? narrow(inner) : target;
 }
 
-/** Shopify pide permiso para leer sus tiendas: hasta tenerlo, no se vigilan. */
 export const isShopify = (page: Document, host: string): boolean =>
-  /(?:^|\.)myshopify\.com$/.test(host) ||
-  page.querySelector(
-    '#shopify-features, meta[name^="shopify-"], script[src*="cdn.shopify.com"], link[href*="cdn.shopify.com"], script[src*="/cdn/shop/"], link[href*="/cdn/shop/"]',
-  ) !== null;
+  isShopifyHost(host) || page.querySelector(SHOPIFY_MARKERS) !== null;
 
 /** El nombre que la página le da al producto. */
 export function guessTitle(page: Document): string {

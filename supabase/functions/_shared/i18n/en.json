@@ -1,0 +1,19 @@
+{
+  "alert.emailSubject": "Price alert: {title}",
+  "alert.product": "Product",
+  "alert.before": "Before",
+  "alert.after": "Now",
+  "alert.rule": "Rule",
+  "alert.url": "URL",
+  "alert.reviewedAt": "Checked",
+  "alert.openStore": "View in store",
+  "alert.openPanel": "View history",
+  "failure.emailSubject": "We can't read: {title}",
+  "failure.body": "We tried several times without luck, so we've stopped checking it. Open the store and choose the value again with the extension.",
+  "failure.lastValue": "Last value",
+  "monitors.rule.any": "Any change",
+  "monitors.rule.priceDrop": "Price drop",
+  "monitors.rule.stock": "Stock change",
+  "stock.IN_STOCK": "In stock",
+  "stock.OUT_OF_STOCK": "Out of stock"
+}

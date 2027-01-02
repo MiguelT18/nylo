@@ -134,6 +134,7 @@ dashboard/src/i18n/
 | `alert.rule` | Regla | Rule |
 | `alert.reviewedAt` | Revisado | Checked |
 | `alert.product` | Producto | Product |
+| `failure.emailSubject` | No podemos leer: {title} | We can't read: {title} |
 
 ## Formatos por locale
 
@@ -144,10 +145,10 @@ dashboard/src/i18n/
 
 ## Notificaciones
 
-- El motor de revisión resuelve las claves `alert.*` con el diccionario correspondiente a `users.language` **en el momento del envío**.
+- El motor de revisión resuelve las claves `alert.*` y `failure.*` de `supabase/functions/_shared/i18n/{es,en}.json` con el diccionario correspondiente a `users.language` **en el momento del envío**.
 - El asunto del email es `alert.emailSubject` (`es`: «Alerta de cambio: {title}»; `en`: «Price alert: {title}»).
 - El mensaje de Telegram usa el mismo cuerpo en texto plano.
-- Los enlaces al panel usan `VITE_DASHBOARD_URL` y no contienen texto traducible salvo etiquetas.
+- Los enlaces al panel usan `DASHBOARD_URL` y no contienen texto traducible salvo etiquetas.
 
 ## Convenciones para añadir textos
 

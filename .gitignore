@@ -18,6 +18,8 @@ coverage/
 supabase/.temp/
 supabase/.branches/
 supabase/functions/.env
+# Las versiones ya van exactas en deno.json.
+supabase/functions/**/deno.lock
 
 *.log
 npm-debug.log*

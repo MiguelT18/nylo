@@ -46,7 +46,8 @@ supabase secrets set \
   ALERT_EMAIL_FROM="Nylo <alertas@tudominio.com>" \
   MOR_PROVIDER=... \
   MOR_WEBHOOK_SECRET=... \
-  REVIEW_BATCH_SIZE=25 \
+  REVIEW_BATCH_SIZE=5 \
+  DASHBOARD_URL=https://<dominio del panel> \
   FETCH_TIMEOUT_MS=15000
 ```
 
@@ -54,6 +55,25 @@ supabase secrets set \
 - No versionar secretos; `.env` está en `.gitignore`.
 
 ### 3. Programación del motor de revisión
+
+La función exige su secreto o una sesión, así que se despliega con `verify_jwt = false` (ya está en `supabase/config.jsonc`). Antes de desplegarla debe estar aplicada la migración `0010`.
+
+En el SQL Editor de Supabase, con las extensiones `pg_cron` y `pg_net` activadas y el mismo valor que `CRON_SECRET`:
+
+```sql
+select vault.create_secret('<CRON_SECRET>', 'cron_secret');
+
+select cron.schedule('check-monitors', '0 * * * *', $$
+  select net.http_post(
+    url := 'https://<PROJECT_REF>.supabase.co/functions/v1/check-monitors',
+    headers := jsonb_build_object(
+      'x-cron-secret', (select decrypted_secret from vault.decrypted_secrets where name = 'cron_secret')
+    )
+  );
+$$);
+```
+
+La función responde `202` en el acto y sigue trabajando. Va por lotes de 5 porque cada llamada tiene [2 s de CPU](https://supabase.com/docs/guides/functions/limits); si uno sale lleno, pide el siguiente. Sin `RESEND_API_KEY` o `TELEGRAM_BOT_TOKEN` revisa igual, no envía nada y lo anota como `NOT_CONFIGURED`.
 
 - **Opción A (recomendada):** cron de Supabase (`pg_cron` + `pg_net`) o programación de la Edge Function cada hora (`0 * * * *`) llamando a `check-monitors` con la cabecera `x-cron-secret: <CRON_SECRET>`.
 - **Opción B:** Cloudflare Worker con Cron Trigger que invoque la misma lógica/endpoint cada hora.
